@@ -5,7 +5,7 @@ __pycache__/
 
 # work outputs, data and model files never go in git
 ratta_work/
-data/
+/data/
 *.npz
 *.parquet
 *.mat
