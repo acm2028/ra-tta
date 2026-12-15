@@ -1,0 +1,82 @@
+# RA-TTA (fast-track) — code
+
+Implementation of the RA-TTA research plan v3.0 (fast-track scope, section 0).
+This first drop covers **week 1: phase 1 and checkpoint 1** — data inspection,
+patient-ID mapping, the versioned patient-level split, raw VitalDB download and
+BP target generation (plan sections 6.1–6.3, 8).
+
+## Layout
+
+```
+configs/fasttrack.yaml   every tunable value (plan starting values) — change values here, not in code
+ratta/config.py          config loader (env overrides RATTA_WORK_DIR, RATTA_PULSEDB_VITALDB_DIR, ...)
+ratta/io/pulsedb.py      lazy h5py reader for PulseDB MATLAB v7.3 subset files; field and channel detection
+ratta/io/vitaldb_raw.py  VitalDB clinical table, track index, case download -> npz (500 Hz)
+ratta/data/mapping.py    PulseDB id -> VitalDB caseid -> patient, verified against demographics
+ratta/data/split.py      patient-level split, versioned JSON with sha1, zero-overlap assertion
+ratta/signal/filters.py  window-local zero-phase filtering, 500 -> 125 Hz anti-aliased resampling
+ratta/signal/abp.py      arterial beats, beat SBP/DBP, 10-s window medians, rejection rules (6.3)
+ratta/signal/ecg.py      NeuroKit2 R-peaks, ECG -> arterial lag, alignment check
+scripts/01..05_*.py      phase 1 pipeline (see below)
+notebooks/phase1_kaggle.ipynb   runs the whole of phase 1 on Kaggle
+tests/                   synthetic-signal tests (no data or network needed): python -m pytest -q tests
+```
+
+## Running on Kaggle
+
+The code lives in this repo; Kaggle only runs it. The notebook's first cell clones
+`main` at run time, so every run uses the latest pushed code, and the commit used is
+written to `ratta_work/code_commit.txt`.
+
+1. **One-time token.** GitHub → *Settings → Developer settings → Fine-grained tokens* →
+   new token for `acm2028/ra-tta` only, permission *Contents: Read-only*.
+   On Kaggle: *Add-ons → Secrets* → add it as `GH_TOKEN`. Never paste it into a cell.
+2. New notebook → *File → Import notebook* → *GitHub* tab (or upload
+   `notebooks/phase1_kaggle.ipynb`). Optionally *File → Link to GitHub* to save the
+   notebook back here.
+3. Settings: **Accelerator None** (phase 1 needs no GPU), **Internet On**, and tick
+   `GH_TOKEN` under *Add-ons → Secrets* for this notebook.
+4. Add input: *PulseDB Supplementary Subsets*
+   (`weinanwangrutgers/pulsedb-balanced-training-and-testing`, 19 GB, attached, not downloaded).
+5. Run all; then *Save Version → Save & Run All* and make the output a dataset (`ratta-work-phase1`).
+
+The repo is cloned to `/tmp/ra-tta`, outside `/kaggle/working`, so neither the code nor
+the token is saved with the outputs. Without a `GH_TOKEN` secret the notebook falls
+back to a private Kaggle dataset holding this code (`ratta-code`).
+
+## Pipeline (phase 1)
+
+| Script | Plan | What it does | Stops when |
+|---|---|---|---|
+| 01_inspect_pulsedb | 6.3 "inspect before fixing assumptions" | fields, segment/subject counts, channel roles from data, label sanity check, time-order fields | — |
+| 02_build_split | 6.1 steps 1–5 | verifies id mapping by age/sex/height/weight; PulseDB-VitalDB train → train, CalFree → test; picks 50 dev + 100 test raw cases without BP information, one case per patient; saves `splits/split_<sha>.json` | mapping agreement < 95% or any patient in two groups |
+| 03_fetch_raw_vitaldb | 6, 5.1 | ECG_II, PLETH, ART at 500 Hz + Orchestra infusion rates (1 Hz, analysis only) from the timeline-correct `.vital` files; resumable | — |
+| 04_make_targets | 6.3 | beat SBP/DBP, window medians (≥ 5 valid beats), rejection reasons, ECG→arterial lag check per case | — |
+| 05_checkpoint1 | 8 | GO / NO-GO per checkpoint-1 condition, with the plan's fallback | — |
+
+Design notes:
+- `vitaldb>=1.7.2` is required: it reads the versioned `.vital` file where all tracks
+  share one clock. The library notes that the older per-track CSV API could be offset
+  by a per-case constant, which would bias PAT.
+- Raw VitalDB dev patients are always new patients; raw test patients are never
+  training or dev patients. Case selection uses duration and track presence only.
+- Targets use medians of beat values (plan 6.3); PulseDB labels are means of beat
+  values (Wang et al. 2023). The difference is reported, not hidden.
+- Windows without a reliable target keep a `reject` reason; they stay usable for
+  label-free adaptation but are excluded from training and scoring.
+
+## Open items (need a decision or data before week 2)
+
+1. **PulseDB-MIMIC files.** Kaggle hosts only the VitalDB supplementary subsets.
+   The fast-track needs ~660 MIMIC-III subjects × 300 segments, which come from
+   PulseDB's per-subject Segment files (Box / Google Drive / OneDrive). Next: a
+   builder that fetches only the needed subjects' files, samples 300 segments
+   each and deletes the file. Until then the split holds VitalDB patients only;
+   `02_build_split.py --mimic-subjects ids.txt` adds MIMIC later.
+2. **PulseDB time order.** If the inspection finds no time/segment-order field,
+   PulseDB is used for training and static tests and all streams come from raw
+   VitalDB (checkpoint-1 fallback). S1a test streams would then be raw VitalDB
+   test patients.
+3. **Clinical event times** (anestart, opstart…) are seconds from case start; the
+   npz stores `t0_s` from the file start. Their equality is checked in phase 2
+   before infusion/induction periods are used to label S2 change periods.

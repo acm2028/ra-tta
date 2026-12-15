@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# work outputs, data and model files never go in git
+ratta_work/
+data/
+*.npz
+*.parquet
+*.mat
+*.h5
+*.hdf5
+*.vital
+*.pt
+*.pth
+*.ckpt
+
+# secrets
+.env
+*.token
+kaggle.json

@@ -1,0 +1,100 @@
+# RA-TTA fast-track configuration (plan v3.0).
+# Every numeric value here is a STARTING value from the plan; each is fixed on
+# development patients before any test patient is processed (plan 5.8, 7.6).
+# Change values here, never inside code.
+
+version: "ft-0.1"
+seed: 20261215
+
+paths:
+  # Kaggle defaults; override with RATTA_* environment variables or --config.
+  pulsedb_vitaldb_dir: /kaggle/input/pulsedb-balanced-training-and-testing
+  pulsedb_mimic_dir: /kaggle/input/pulsedb-mimic-segments   # filled later (see README, open items)
+  work_dir: /kaggle/working/ratta_work                      # caches, splits, reports
+
+pulsedb:
+  # Supplementary VitalDB subsets on Kaggle (DOI 10.34740/KAGGLE/DS/2447469).
+  vitaldb_train_file: VitalDB_Train_Subset.mat
+  vitaldb_calfree_test_file: VitalDB_CalFree_Test_Subset.mat
+  subset_group: Subset            # top-level struct name inside the .mat (verified by inspection)
+  # Field names are auto-detected by scripts/01_inspect_pulsedb.py; set them here
+  # once the inspection report confirms them.
+  fields:
+    subject: null
+    signals: null
+    sbp: null
+    dbp: null
+    age: null
+    gender: null
+    height: null
+    weight: null
+  fs: 125
+  window_s: 10
+
+vitaldb:
+  dataset_version: "1.0.1"        # vitaldb>=1.7.2 reads the timeline-correct .vital file
+  tracks:
+    ecg: SNUADC/ECG_II
+    ppg: SNUADC/PLETH
+    art: SNUADC/ART
+  infusion_track_regex: "^Orchestra/.+_RATE$"   # analysis only, never model input
+  fs_native: 500
+  min_case_hours: 1.0
+  n_dev_cases: 50
+  n_test_cases: 100
+  one_case_per_patient: true
+  download_workers: 4
+
+mapping:
+  # PulseDB-VitalDB subject id -> VitalDB caseid hypothesis is VERIFIED against
+  # the clinical table demographics; it is never assumed (plan 6.1 step 1).
+  min_demographic_agreement: 0.95
+  height_tol_cm: 0.6
+  weight_tol_kg: 0.6
+  age_tol_years: 0
+
+split:
+  mimic_n_train: 600
+  mimic_n_dev: 60
+  mimic_segments_per_subject: 300
+
+targets:                          # plan 6.3
+  sbp_range: [60, 220]
+  dbp_range: [30, 130]
+  min_pulse_pressure: 10
+  min_valid_beats: 5
+  max_beat_sbp_range: 40          # mmHg within a window
+  flat_run_s: 2.0                 # sustained non-pulsatile segment -> reject window
+  flat_pp_mmhg: 5.0
+  saturation_high: 300
+  saturation_low: -10
+  min_beat_interval_s: 0.3
+  max_beat_interval_s: 2.0
+
+alignment:                        # ECG R-peak -> arterial steepest upstroke (plan 6.3)
+  lag_range_s: [0.08, 0.50]
+  max_lag_iqr_s: 0.05             # IQR of per-minute median lags
+  min_matched_fraction: 0.5
+
+window:
+  fs_model: 125
+  window_s: 10
+
+quality:                          # plan 5.2 (used from phase 2)
+  q1: 0.80
+  q2: 0.90
+  min_template_beats: 5
+
+witness:                          # plan 5.8 (phase 2-3)
+  n_min_beats_per_minute: 30
+  t_cal_min: 15
+  n_cal_min: 10
+
+verification:                     # plan 5.9 (phase 6)
+  t_v_min: 20
+  n_min_minutes: 10
+
+harm:                             # plan 7.4, pre-registered
+  h_mmhg: 2.0
+  m_mmhg: 2.0
+  horizon_min: 30

@@ -1,0 +1,10 @@
+numpy
+scipy
+pandas
+pyarrow
+h5py
+pyyaml
+vitaldb>=1.7.2
+neurokit2
+matplotlib
+pytest
