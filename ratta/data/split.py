@@ -114,7 +114,13 @@ def save_split(doc: dict, path: Path) -> Path:
 
 def load_split(work_dir: Path) -> dict:
     work_dir = Path(work_dir)
-    name = (work_dir / "splits" / "split_latest.txt").read_text().strip()
+    latest = work_dir / "splits" / "split_latest.txt"
+    if not latest.exists():
+        raise FileNotFoundError(
+            f"no saved split in {latest.parent}: run scripts/02_build_split.py first and check that it "
+            "finished (it stops without a split if the ID mapping is not verified; see "
+            "reports/split_report.json)")
+    name = latest.read_text().strip()
     doc = json.loads((work_dir / "splits" / name).read_text())
     assert_no_overlap(doc)
     return doc
