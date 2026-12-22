@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from synth import synth_record, write_fake_subset  # noqa: E402
 
 from ratta.config import load_config  # noqa: E402
-from ratta.data.mapping import map_pulsedb_vitaldb, per_subject_demographics  # noqa: E402
+from ratta.data.mapping import id_digits, map_pulsedb_vitaldb, per_subject_demographics  # noqa: E402
 from ratta.data.split import (SplitError, assert_no_overlap, assign, build_split_doc,  # noqa: E402
                               select_raw_cases, split_mimic)
 from ratta.io.pulsedb import PulseDBSubset, guess_fields, identify_channels  # noqa: E402
@@ -77,6 +77,25 @@ def test_mapping_rejected_when_demographics_disagree():
     clin = _clin([101, 102, 203], [70, 71, 72])
     _, rep = map_pulsedb_vitaldb(st, clin, CFG.mapping)
     assert not rep["accepted"]
+
+
+def test_id_digits_real_format():
+    assert id_digits("p000001_1") == 1 and id_digits("p000203_1") == 203     # suffix is not the id
+    assert id_digits("p000101") == 101 and id_digits(12.0) == 12 and id_digits("??") is None
+
+
+def test_mapping_with_suffixed_ids():
+    st = per_subject_demographics(["p000101_1", "p000102_1", "p000203_1"], [41, 42, 43],
+                                  ["M", "F", "M"], [170.0] * 3, [65.0] * 3)
+    m, rep = map_pulsedb_vitaldb(st, _clin([101, 102, 203], [41, 42, 43]), CFG.mapping)
+    assert rep["accepted"] and rep["hypotheses"]["caseid"]["agreement"] == 1.0
+    assert m.vitaldb_patient.tolist() == [1010, 1020, 2030]
+
+
+def test_mapping_stops_on_id_collision():
+    st = per_subject_demographics(["p000101_1", "p000101_2"], [41, 42], ["M", "F"], [170.0] * 2, [65.0] * 2)
+    with pytest.raises(ValueError):
+        map_pulsedb_vitaldb(st, _clin([101, 102], [41, 42]), CFG.mapping)
 
 
 # ---------------- split ----------------

@@ -18,8 +18,10 @@ def id_digits(s) -> int | None:
         return int(s)
     if isinstance(s, float) and np.isfinite(s):
         return int(s)
-    m = re.findall(r"\d+", str(s))
-    return int(m[-1]) if m else None
+    # Real ids look like 'p000001_1': letters, the number, then an optional '_<n>'
+    # suffix. The number is the FIRST digit run; the suffix is not part of it.
+    m = re.fullmatch(r"[A-Za-z]*0*(\d+)(?:_\d+)?", str(s).strip())
+    return int(m.group(1)) if m else None
 
 
 def per_subject_demographics(subject: list, age, gender, height, weight) -> pd.DataFrame:
@@ -62,6 +64,7 @@ def test_hypothesis(subj: pd.DataFrame, clin: pd.DataFrame, key: str, tol) -> pd
     h_ok = close(m.height, m.height_clin, tol["height_tol_cm"])
     w_ok = close(m.weight, m.weight_clin, tol["weight_tol_kg"])
     m["found"] = found
+    m["age_ok"], m["sex_ok"], m["height_ok"], m["weight_ok"] = age_ok, sex_ok, h_ok, w_ok
     m["agree"] = found & age_ok & sex_ok & h_ok & w_ok
     return m
 
@@ -72,18 +75,29 @@ def map_pulsedb_vitaldb(subj: pd.DataFrame, clin: pd.DataFrame, cfg_map) -> tupl
         if col not in clin.columns:
             raise KeyError(f"clinical table lacks '{col}'")
     clin = clin.rename(columns={"age": "age_clin", "height": "height_clin", "weight": "weight_clin"})
+    nums = subj.pulsedb_id.map(id_digits)
+    if nums.isna().any():
+        raise ValueError(f"unparsed PulseDB ids: {subj.pulsedb_id[nums.isna()].head(5).tolist()}")
+    if nums.nunique() != subj.pulsedb_id.nunique():
+        raise ValueError(f"id parsing is not one-to-one: {subj.pulsedb_id.nunique()} PulseDB ids -> "
+                         f"{nums.nunique()} numbers; check id_digits")
     results = {}
     tables = {}
     for key in ("caseid", "subjectid"):
         m = test_hypothesis(subj, clin, key, cfg_map)
         tables[key] = m
         results[key] = {"n_subjects": int(len(m)), "found": float(m.found.mean()),
-                        "agreement": float(m.agree.mean())}
+                        "agreement": float(m.agree.mean()),
+                        "agreement_by_field": {k: float((m.found & m[f"{k}_ok"]).mean())
+                                               for k in ("age", "sex", "height", "weight")}}
     best = max(results, key=lambda k: results[k]["agreement"])
     accepted = results[best]["agreement"] >= cfg_map["min_demographic_agreement"]
     report = {"hypotheses": results, "best": best, "accepted": bool(accepted),
               "threshold": cfg_map["min_demographic_agreement"]}
     m = tables[best]
+    cols = ["pulsedb_id", "num", "age", "age_clin", "gender", "sex", "height", "height_clin",
+            "weight", "weight_clin"]
+    report["disagreeing_rows"] = m.loc[~m.agree, cols].head(8).astype(str).to_dict("records")
     if best == "caseid":
         out = m[["pulsedb_id", "num", "subjectid", "agree"]].rename(columns={"num": "caseid"})
     else:
