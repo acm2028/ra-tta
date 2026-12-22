@@ -8,6 +8,7 @@ range requests. Every member is checked against the CRC stored in the zip.
 from __future__ import annotations
 
 import io
+import os
 import struct
 import time
 import zipfile
@@ -20,14 +21,25 @@ import requests
 class SplitHTTP(io.RawIOBase):
     """Read-only, seekable view of the parts joined together."""
 
-    def __init__(self, urls: list[str], retries: int = 6, timeout: float = 60):
+    def __init__(self, urls: list[str], retries: int = 8, timeout: float = 60):
         self.urls, self.retries, self.timeout = list(urls), retries, timeout
-        self.s = requests.Session()
+        self._s, self._pid = None, None
         self.sizes = [self._size(u) for u in self.urls]
         self.starts = [sum(self.sizes[:i]) for i in range(len(self.sizes))]
         self.size = sum(self.sizes)
         self.pos = 0
         self.bytes_read = 0
+
+    @property
+    def s(self) -> requests.Session:
+        """One connection pool per process. A forked worker inherits its parent's open
+        connections; if several workers use the same one, they read each other's replies."""
+        if self._s is None or self._pid != os.getpid():
+            self.reset()
+        return self._s
+
+    def reset(self):
+        self._s, self._pid = requests.Session(), os.getpid()
 
     def _get(self, url, a, b):
         """Response streaming bytes a..b inclusive of one part."""
@@ -36,14 +48,20 @@ class SplitHTTP(io.RawIOBase):
             try:
                 r = self.s.get(url, headers={"Range": f"bytes={a}-{b}", "Accept-Encoding": "identity"},
                                stream=True, timeout=self.timeout)
-                if r.status_code == 206:
+                got = r.headers.get("Content-Range", "")
+                if r.status_code == 206 and got.startswith(f"bytes {a}-{b}/"):
                     return r
-                err = f"HTTP {r.status_code} (a range request must return 206)"
+                err = (f"HTTP {r.status_code} (a range request must return 206)" if r.status_code != 206
+                       else f"asked for bytes {a}-{b}, got '{got}'")
+                wait = r.headers.get("Retry-After", "")
                 r.close()
+                if wait.isdigit():
+                    time.sleep(min(120, int(wait)))
                 if r.status_code in (200, 401, 403, 404):
                     break                                        # retrying will not help
             except requests.RequestException as e:
                 err = repr(e)
+            self.reset()
             time.sleep(min(60, 2 ** k))
         raise IOError(f"cannot read bytes {a}-{b} of {url}: {err}")
 
@@ -75,11 +93,7 @@ class SplitHTTP(io.RawIOBase):
                 raise IOError(f"no data at offset {start}")
 
     def __getstate__(self):                                      # each worker process opens its own connection
-        return {k: v for k, v in self.__dict__.items() if k != "s"}
-
-    def __setstate__(self, d):
-        self.__dict__.update(d)
-        self.s = requests.Session()
+        return {**self.__dict__, "_s": None, "_pid": None}
 
     # file-like interface, used by zipfile to read the table of contents
     def readable(self):
@@ -111,8 +125,19 @@ class RemoteZip:
         with zipfile.ZipFile(io.BufferedReader(self.f, 1 << 20)) as z:
             self.members = {i.filename: i for i in z.infolist() if not i.is_dir()}
 
-    def extract(self, name: str, dest: Path) -> Path:
-        """Stream one member to `dest`; raises if its size or CRC does not match."""
+    def extract(self, name: str, dest: Path, attempts: int = 4) -> Path:
+        """Stream one member to `dest`. Retried on a fresh connection; raises if the
+        size or CRC still does not match."""
+        for k in range(attempts):
+            try:
+                return self._extract(name, dest)
+            except (IOError, zlib.error) as e:
+                if k == attempts - 1:
+                    raise IOError(f"{name}: failed {attempts} times, last: {e}") from e
+                self.f.reset()
+                time.sleep(5 * k)
+
+    def _extract(self, name: str, dest: Path) -> Path:
         m = self.members[name]
         head = b"".join(self.f.stream(m.header_offset, 30))
         if head[:4] != b"PK\x03\x04":

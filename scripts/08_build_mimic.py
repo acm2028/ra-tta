@@ -2,9 +2,11 @@
 
 Patients are drawn at random from all PulseDB-MIMIC files large enough to hold 300
 segments. Each patient's file is streamed out of the official split zip, 300 segments
-are kept and the file is deleted, so disk use stays small. A download problem stops
-the run; it is never treated as 'patient not usable'. Finished patients are kept in
-<work>/mimic_parts, so a rerun in the same session continues.
+are kept and the file is deleted, so disk use stays small. A file that cannot be
+downloaded is tried again at the end; if it still fails it is replaced by the next
+patient in the random order and listed in the report (more than MAX_FAILED stops the
+run). Finished patients are kept in <work>/mimic_parts, so a rerun in the same session
+continues.
 
 Output: <work>/train/mimic.npz, a new split version, reports/mimic_build.json
 
@@ -29,6 +31,7 @@ from ratta.io.pulsedb_segments import MIMIC_PARTS, read_subject, subject_id  # n
 from ratta.io.remote_zip import RemoteZip  # noqa: E402
 
 _Z = None
+MAX_FAILED = 10
 
 
 def _init(z):
@@ -43,7 +46,11 @@ def job(args):
     if out.exists() or skip.exists():
         return sid, out.exists(), 0
     with tempfile.TemporaryDirectory() as d:
-        p = _Z.extract(name, Path(d) / "s.mat")
+        try:
+            p = _Z.extract(name, Path(d) / "s.mat")
+        except IOError as e:
+            print(f"download problem: {e}", flush=True)
+            return sid, None, 0
         r = read_subject(p, cfg.split.mimic_segments_per_subject, cfg)
     if r is None:
         skip.touch()
@@ -70,19 +77,30 @@ def main():
                  if n.endswith(".mat") and m.file_size >= S.mimic_segments_per_subject * cfg.mimic.bytes_per_segment)
     order = [big[i] for i in np.random.default_rng(cfg.seed).permutation(len(big))]
     print(f"{len(z.members)} patient files, {len(big)} large enough; {need} wanted", flush=True)
-    good, bad, t0, done, i = [], [], time.time(), 0, 0
+    state, t0, done, i = {}, time.time(), 0, 0                    # sid -> True (kept) | False (too few segments) | None (failed)
+    name = {subject_id(n): n for n in order}
+    n_of = lambda v: sum(x is v for x in state.values())
     with ProcessPoolExecutor(cfg.mimic.workers, initializer=_init, initargs=(z,)) as ex:
-        while len(good) < need and i < len(order):               # batches in the random order, so speed cannot bias it
-            batch = order[i:i + max(cfg.mimic.workers, need - len(good))]
-            i += len(batch)
-            for sid, ok, n in ex.map(job, [(b, str(parts), cfg) for b in batch]):
-                (good if ok else bad).append(sid)
+        def go(names):
+            nonlocal done
+            for sid, ok, n in ex.map(job, [(b, str(parts), cfg) for b in names]):
+                state[sid] = ok
                 done += n
-                if (len(good) + len(bad)) % 20 == 0 or a.limit:
-                    m = (time.time() - t0) / 60
-                    print(f"[{len(good)}/{need}] kept, {len(bad)} without 300 valid segments, "
-                          f"{done / 1e9:.1f} GB read, {m:.0f} min", flush=True)
-    good = good[:need]
+                if len(state) % 20 == 0 or a.limit:
+                    print(f"[{n_of(True)}/{need}] kept, {n_of(False)} without 300 valid segments, {n_of(None)} download "
+                          f"problems, {done / 1e9:.1f} GB read, {(time.time() - t0) / 60:.0f} min", flush=True)
+
+        while n_of(True) < need and i < len(order):               # batches in the random order, so speed cannot bias it
+            batch = order[i:i + max(cfg.mimic.workers, need - n_of(True))]
+            i += len(batch)
+            go(batch)
+            again = [name[s] for s, v in state.items() if v is None]
+            if again:
+                go(again)
+            if n_of(None) > MAX_FAILED:
+                sys.exit(f"{n_of(None)} files could not be downloaded; rerun this cell to continue")
+    pick = lambda v: [subject_id(n) for n in order[:i] if state[subject_id(n)] is v]     # always in the random order
+    good, bad, failed = pick(True)[:need], pick(False), pick(None)
     if a.limit:
         for sid in good[:2]:
             r = np.load(parts / f"{sid}.npz")
@@ -99,7 +117,7 @@ def main():
          "subject": np.repeat(good, k), "group": np.repeat([doc["patients"][f"mimic:{s}"] for s in good], k)}
     np.savez(work_path(cfg, "train", "mimic.npz"), **d)
     diff = d["pulsedb"] - d["own"]
-    rep = {"patients": len(good), "segments": len(d["x"]), "skipped_too_few_valid": bad, "gb_read": round(done / 1e9, 1),
+    rep = {"patients": len(good), "segments": len(d["x"]), "skipped_too_few_valid": bad, "download_failed": failed, "gb_read": round(done / 1e9, 1),
            "minutes": round((time.time() - t0) / 60, 1), "split_file": out.name, "counts": doc["counts"],
            "label_pulsedb_minus_own_median": np.median(diff, 0).tolist(),
            "label_abs_difference_p95": np.percentile(np.abs(diff), 95, 0).tolist(),
