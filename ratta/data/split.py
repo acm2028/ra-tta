@@ -124,3 +124,13 @@ def load_split(work_dir: Path) -> dict:
     doc = json.loads((work_dir / "splits" / name).read_text())
     assert_no_overlap(doc)
     return doc
+
+
+def extend_with_mimic(doc: dict, subjects: list[str], n_train: int, n_dev: int, seed: int) -> dict:
+    """Add MIMIC patients to an existing split; VitalDB patients keep their groups."""
+    if any(p.startswith("mimic:") for p in doc["patients"]):
+        raise SplitError("split already holds MIMIC patients")
+    pg = dict(doc["patients"])
+    pg.update(assign(split_mimic(subjects, n_train, n_dev, seed)))
+    cp = {int(k): v for k, v in doc["case_patient"].items()}
+    return build_split_doc(pg, doc["raw_vitaldb_cases"], cp, meta={**doc["meta"], "extends": doc["sha1"]})

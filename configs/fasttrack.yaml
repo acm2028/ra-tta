@@ -58,6 +58,12 @@ split:
   mimic_n_dev: 60
   mimic_segments_per_subject: 300
 
+mimic:                            # phase 4 training data, official PulseDB archive on Box
+  bytes_per_segment: 120000       # lower bound measured in the probe; pre-selects files that can hold 300 segments
+  n_candidates: 450               # evenly spaced segments checked per patient before 300 are kept
+  labels: pulsedb                 # pulsedb: supplied SegSBP/SegDBP (plan 6.3); own: medians of beat values
+  workers: 8
+
 targets:                          # plan 6.3
   sbp_range: [60, 220]
   dbp_range: [30, 130]
@@ -75,6 +81,34 @@ alignment:                        # ECG R-peak -> arterial steepest upstroke (pl
   lag_range_s: [0.08, 0.50]
   max_lag_iqr_s: 0.05             # IQR of per-minute median lags
   min_matched_fraction: 0.5
+
+model_input:                      # same steps for every source, inside each window (plan 5.1)
+  ecg_band: [0.5, 40.0]
+  ppg_band: [0.5, 8.0]
+  filter_order: 2
+  clip_sd: 8.0
+
+model:                            # plan 0: residual 1D-CNN, adapter, linear head, extra heads
+  widths: [32, 64, 96, 128, 128]
+  kernel: 7
+  latent: 128
+  adapter_hidden: 32
+  dropout: 0.1
+
+train:
+  seeds: [0, 1, 2]
+  epochs: 30
+  patience: 6
+  batch: 512
+  lr: 0.001
+  weight_decay: 0.01
+  recon_weight: 0.1
+  nig_weight: 0.1
+  nig_reg: 0.01
+  mask_frac: 0.3
+  mask_patch: 50
+  vitaldb_segments_per_subject: 300
+  vitaldb_internal_val_patients: 60   # taken from the training group, for early stopping only
 
 window:
   fs_model: 125

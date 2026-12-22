@@ -32,10 +32,30 @@ def filt_window(x: np.ndarray, fs: float, lo: float | None, hi: float | None,
 
 def resample_500_to_125(x: np.ndarray) -> np.ndarray:
     """Anti-aliased decimation by 4 (FIR, zero-phase) along the last axis."""
-    return ss.resample_poly(x, up=1, down=4, axis=-1)
+    return ss.resample_poly(x, up=1, down=4, axis=-1, padtype="edge")   # not zeros: PLETH and ART have a large mean
 
 
 def windows(n_samples: int, fs: float, window_s: float) -> np.ndarray:
     """Start indices of non-overlapping windows that fit completely."""
     L = int(round(fs * window_s))
     return np.arange(0, n_samples - L + 1, L, dtype=np.int64)
+
+
+def model_input(ecg: np.ndarray, ppg: np.ndarray, cfg) -> tuple[np.ndarray, np.ndarray]:
+    """Model input at 125 Hz from unfiltered windows (..., L): band-pass inside the
+    window, then zero mean and unit SD per window and channel, so the units and gain
+    of the recording do not matter. Returns (..., 2, L) float32 and an ok mask
+    (False where a channel is missing or flat)."""
+    m, fs = cfg.model_input, cfg.window.fs_model
+    out, ok = [], True
+    for x, band in ((ecg, m.ecg_band), (ppg, m.ppg_band)):
+        x = np.asarray(x, np.float64)
+        fin = np.isfinite(x).all(-1)
+        y = filt_window(np.where(fin[..., None], x, 0.0), fs, *band, order=m.filter_order)
+        y = y - y.mean(-1, keepdims=True)
+        sd = y.std(-1, keepdims=True)
+        good = fin & (sd[..., 0] > 1e-6 * (1 + np.abs(np.where(fin[..., None], x, 0)).max(-1)))
+        y = np.clip(y / np.where(sd > 0, sd, 1), -m.clip_sd, m.clip_sd)
+        out.append(np.where(good[..., None], y, 0.0))
+        ok = ok & good
+    return np.stack(out, axis=-2).astype(np.float32), np.asarray(ok)

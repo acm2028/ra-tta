@@ -8,3 +8,5 @@ vitaldb>=1.7.2
 neurokit2
 matplotlib
 pytest
+torch
+requests

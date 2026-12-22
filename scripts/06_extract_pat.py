@@ -27,30 +27,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ratta.config import load_config, work_path  # noqa: E402
 from ratta.data.split import load_split  # noqa: E402
 from ratta.io.vitaldb_raw import load_case_npz  # noqa: E402
-from ratta.signal.ecg import r_peaks  # noqa: E402
 from ratta.signal.filters import resample_500_to_125, windows  # noqa: E402
 from ratta.signal.pat import frame_period, match_beats, pat_steps, record_lag  # noqa: E402
-from ratta.signal.pulse import ppg_quality, pulse_fiducials  # noqa: E402
+from ratta.signal.pulse import pulse_fiducials  # noqa: E402
+from ratta.signal.quality import window_quality  # noqa: E402
 from ratta.witness import bootstrap_median  # noqa: E402
 
 FID = ("foot", "upstroke")
-
-
-def ecg_class(seg, rpk, fs):
-    """Zhao and Zhang (2018) class; 'error' is counted in the report, never hidden."""
-    import neurokit2 as nk
-    if len(rpk) < 3:
-        return "Unacceptable"
-    try:
-        return str(nk.ecg_quality(nk.ecg_clean(seg, sampling_rate=int(fs)), rpeaks=rpk, sampling_rate=int(fs),
-                                  method="zhao2018", approach="fuzzy"))
-    except Exception:
-        return "error"
-
-
-def longest_gap(x):
-    b = np.flatnonzero(np.diff(np.r_[0, ~np.isfinite(x), 0]))
-    return int((b[1::2] - b[::2]).max()) if len(b) else 0
 
 
 def process_case(args):
@@ -61,29 +44,20 @@ def process_case(args):
     if not p.exists():
         return {"caseid": caseid, "status": "no_raw_file"}
     d = load_case_npz(p)
-    fs, C, Q = cfg.vitaldb.fs_native, cfg.pat, cfg.quality
+    fs, C = cfg.vitaldb.fs_native, cfg.pat
     ecg, ppg, art = (d[k].astype(np.float64) for k in ("ecg", "ppg", "art"))
     L = int(cfg.window.window_s * fs)
     per_min = int(60 // cfg.window.window_s)
     wins = []
     for w, s in enumerate(windows(len(ecg), fs, cfg.window.window_s)):
         e, x, a = ecg[s:s + L], ppg[s:s + L], art[s:s + L]
-        r = {"w": w, "minute": w // per_min, "level": "abstain", "gap": False}
+        q = window_quality(e, x, fs, cfg)
+        r = {"w": w, "minute": w // per_min, **{k: q[k] for k in ("level", "gap", "ecg_class", "ppg_q") if k in q}}
         wins.append(r)
-        if max(longest_gap(e), longest_gap(x)) > C.max_gap_s * fs:
-            r["gap"] = True
+        if r["level"] == "abstain":
             continue
-        e, x = (np.interp(np.arange(L), np.flatnonzero(np.isfinite(v)), v[np.isfinite(v)]) for v in (e, x))
-        f = pulse_fiducials(x, fs, cfg.pulse)
-        q = ppg_quality(x, fs, f["foot"], cfg.pulse, Q.min_template_beats)
-        rp = r_peaks(e, fs, chunk_s=cfg.window.window_s)
-        ec = ecg_class(e, rp, fs)
-        r["ecg_class"], r["ppg_q"] = ec, q
-        if ec in ("Unacceptable", "error") or not q >= Q.q1:
-            continue
-        r["level"] = "adaptation" if ec == "Excellent" and q >= Q.q2 else "inference"
-        r["r"] = rp / fs
-        r["ppg"] = f
+        x = q["ppg_filled"]
+        r["r"], r["ppg"] = q["rp"] / fs, q["fid"]
         m125 = pulse_fiducials(resample_500_to_125(x), cfg.window.fs_model, cfg.pulse)  # morphology at 125 Hz
         r["rt"], r["pw50"] = m125["rt"], m125["pw50"]
         r["art"] = pulse_fiducials(a, fs, cfg.pulse) if use_art and np.isfinite(a).all() else None

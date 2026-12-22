@@ -24,7 +24,16 @@ ratta/witness.py         witness variants 1-3, concordance with SBP changes
 scripts/06_extract_pat.py       phase 2: PAT per minute, fiducial choice (development patients)
 notebooks/phase1_kaggle.ipynb   runs the whole of phase 1 on Kaggle
 scripts/07_checkpoint3.py       phase 3 and checkpoint 3 (development patients)
+ratta/io/remote_zip.py          single files out of a split zip on the web (range requests, CRC checked)
+ratta/io/pulsedb_segments.py    PulseDB v2 per-patient files -> 300 evenly spaced valid segments
+ratta/signal/quality.py         signal-quality level of one window (used by phase 2 and the streams)
+ratta/model.py                  residual 1D-CNN, adapter, linear head, NIG head, reconstruction decoder
+ratta/metrics.py                per-subject MAE, offset, tracking; relative MAE against the median
+scripts/08_build_mimic.py       phase 4: 660 random MIMIC patients, extends the split
+scripts/09_build_streams.py     phase 4: raw VitalDB cases as model-ready streams
+scripts/10_train_frozen.py      phase 4: train and score one frozen model
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
+notebooks/phase4a_data_kaggle.ipynb, phase4b_train_kaggle.ipynb   phase 4 (data on CPU, training on GPU)
 notebooks/phase3_kaggle.ipynb   PAT extraction + checkpoint 3; needs the phase 1 notebook output as input
 tests/                   synthetic-signal tests (no data or network needed): python -m pytest -q tests
 ```

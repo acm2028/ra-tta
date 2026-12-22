@@ -1,0 +1,114 @@
+"""Phase 4, step 1: MIMIC training and development data (plan 0: 600 + 60 patients x 300 segments).
+
+Patients are drawn at random from all PulseDB-MIMIC files large enough to hold 300
+segments. Each patient's file is streamed out of the official split zip, 300 segments
+are kept and the file is deleted, so disk use stays small. A download problem stops
+the run; it is never treated as 'patient not usable'. Finished patients are kept in
+<work>/mimic_parts, so a rerun in the same session continues.
+
+Output: <work>/train/mimic.npz, a new split version, reports/mimic_build.json
+
+    python scripts/08_build_mimic.py [--limit 6]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ratta.config import load_config, work_path  # noqa: E402
+from ratta.data.split import extend_with_mimic, load_split, save_split  # noqa: E402
+from ratta.io.pulsedb_segments import MIMIC_PARTS, read_subject, subject_id  # noqa: E402
+from ratta.io.remote_zip import RemoteZip  # noqa: E402
+
+_Z = None
+
+
+def _init(z):
+    global _Z
+    _Z = z
+
+
+def job(args):
+    name, parts, cfg = args
+    sid = subject_id(name)
+    out, skip = Path(parts) / f"{sid}.npz", Path(parts) / f"{sid}.skip"
+    if out.exists() or skip.exists():
+        return sid, out.exists(), 0
+    with tempfile.TemporaryDirectory() as d:
+        p = _Z.extract(name, Path(d) / "s.mat")
+        r = read_subject(p, cfg.split.mimic_segments_per_subject, cfg)
+    if r is None:
+        skip.touch()
+    else:
+        tmp = out.with_suffix(".tmp.npz")
+        np.savez(tmp, **r)
+        tmp.replace(out)
+    return sid, r is not None, _Z.members[name].compress_size
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config")
+    ap.add_argument("--limit", type=int, help="smoke test: this many patients, nothing is assembled")
+    ap.add_argument("--urls", nargs="*", default=MIMIC_PARTS)
+    a = ap.parse_args()
+    cfg = load_config(a.config)
+    S = cfg.split
+    split = load_split(Path(cfg.paths.work_dir))
+    need = a.limit or S.mimic_n_train + S.mimic_n_dev
+    parts = work_path(cfg, "mimic_parts", "x").parent
+    z = RemoteZip(a.urls)
+    big = sorted(n for n, m in z.members.items()
+                 if n.endswith(".mat") and m.file_size >= S.mimic_segments_per_subject * cfg.mimic.bytes_per_segment)
+    order = [big[i] for i in np.random.default_rng(cfg.seed).permutation(len(big))]
+    print(f"{len(z.members)} patient files, {len(big)} large enough; {need} wanted", flush=True)
+    good, bad, t0, done, i = [], [], time.time(), 0, 0
+    with ProcessPoolExecutor(cfg.mimic.workers, initializer=_init, initargs=(z,)) as ex:
+        while len(good) < need and i < len(order):               # batches in the random order, so speed cannot bias it
+            batch = order[i:i + max(cfg.mimic.workers, need - len(good))]
+            i += len(batch)
+            for sid, ok, n in ex.map(job, [(b, str(parts), cfg) for b in batch]):
+                (good if ok else bad).append(sid)
+                done += n
+                if (len(good) + len(bad)) % 20 == 0 or a.limit:
+                    m = (time.time() - t0) / 60
+                    print(f"[{len(good)}/{need}] kept, {len(bad)} without 300 valid segments, "
+                          f"{done / 1e9:.1f} GB read, {m:.0f} min", flush=True)
+    good = good[:need]
+    if a.limit:
+        for sid in good[:2]:
+            r = np.load(parts / f"{sid}.npz")
+            print(sid, r["x"].shape, r["x"].dtype, "SBP own/PulseDB", np.median(r["own"][:, 0]), np.median(r["pulsedb"][:, 0]))
+        return
+    if len(good) < need:
+        sys.exit(f"only {len(good)} usable MIMIC patients")
+    doc = extend_with_mimic(split, good, S.mimic_n_train, S.mimic_n_dev, cfg.seed)
+    out = save_split(doc, work_path(cfg, "splits", "split.json"))
+    R = {s: dict(np.load(parts / f"{s}.npz")) for s in good}
+    k = S.mimic_segments_per_subject
+    cat = lambda f: np.concatenate([R[s][f] for s in good])
+    d = {"x": cat("x"), "own": cat("own"), "pulsedb": cat("pulsedb"), "t_s": cat("t_s"), "segment": cat("segment"),
+         "subject": np.repeat(good, k), "group": np.repeat([doc["patients"][f"mimic:{s}"] for s in good], k)}
+    np.savez(work_path(cfg, "train", "mimic.npz"), **d)
+    diff = d["pulsedb"] - d["own"]
+    rep = {"patients": len(good), "segments": len(d["x"]), "skipped_too_few_valid": bad, "gb_read": round(done / 1e9, 1),
+           "minutes": round((time.time() - t0) / 60, 1), "split_file": out.name, "counts": doc["counts"],
+           "label_pulsedb_minus_own_median": np.median(diff, 0).tolist(),
+           "label_abs_difference_p95": np.percentile(np.abs(diff), 95, 0).tolist(),
+           "sbp_median_train_dev": [float(np.median(d["pulsedb"][d["group"] == g, 0])) for g in ("train", "dev")],
+           "segments_available_median": float(np.median([R[s]["n_available"] for s in good])),
+           "age_median": float(np.median([R[s]["age"] for s in good]))}
+    work_path(cfg, "reports", "mimic_build.json").write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep, indent=1))
+
+
+if __name__ == "__main__":
+    main()
