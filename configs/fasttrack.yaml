@@ -85,6 +85,24 @@ quality:                          # plan 5.2 (used from phase 2)
   q2: 0.90
   min_template_beats: 5
 
+pulse:                            # plan 5.1, 5.8 feature table
+  band_hz: [0.5, 8.0]
+  filter_order: 2
+  min_ibi_s: 0.3
+  min_slope_frac: 0.3             # upstroke slope vs the window's 98th percentile slope
+  rt_range_s: [0.05, 0.50]
+  max_beat_len_dev: 0.20
+
+pat:                              # plan 5.1 step 1 and fast-track timing flags
+  lag_bin_s: 0.01
+  max_lag_s: 1.5
+  match_tol_s: 0.15
+  match_tol_rr: 0.4
+  step_hold_beats: 10
+  step_rel_range: [0.5, 1.5]      # flagged step size, in measured frame periods
+  step_fallback_s: [0.008, 0.050] # used and reported when no frame period is identifiable
+  max_gap_s: 0.004                # longer run of missing samples -> minute flagged
+
 witness:                          # plan 5.8 (phase 2-3)
   n_min_beats_per_minute: 30
   t_cal_min: 15

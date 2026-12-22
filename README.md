@@ -17,8 +17,12 @@ ratta/data/split.py      patient-level split, versioned JSON with sha1, zero-ove
 ratta/signal/filters.py  window-local zero-phase filtering, 500 -> 125 Hz anti-aliased resampling
 ratta/signal/abp.py      arterial beats, beat SBP/DBP, 10-s window medians, rejection rules (6.3)
 ratta/signal/ecg.py      NeuroKit2 R-peaks, ECG -> arterial lag, alignment check
+ratta/signal/pulse.py    pulse fiducials (foot, steepest upstroke, peak, RT, PW50), PPG template quality
+ratta/signal/pat.py      record lag, one-to-one beat matching, oximeter frame period, PAT step flags
 scripts/01..05_*.py      phase 1 pipeline (see below)
+scripts/06_extract_pat.py       phase 2: PAT per minute, fiducial choice (development patients)
 notebooks/phase1_kaggle.ipynb   runs the whole of phase 1 on Kaggle
+notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
 tests/                   synthetic-signal tests (no data or network needed): python -m pytest -q tests
 ```
 
@@ -53,6 +57,7 @@ back to a private Kaggle dataset holding this code (`ratta-code`).
 | 03_fetch_raw_vitaldb | 6, 5.1 | ECG_II, PLETH, ART at 500 Hz + Orchestra infusion rates (1 Hz, analysis only) from the timeline-correct `.vital` files; resumable | — |
 | 04_make_targets | 6.3 | beat SBP/DBP, window medians (≥ 5 valid beats), rejection reasons, ECG→arterial lag check per case | — |
 | 05_checkpoint1 | 8 | GO / NO-GO per checkpoint-1 condition, with the plan's fallback | — |
+| 06_extract_pat | 5.1, 5.2, 5.8 (phase 2) | signal quality levels, delay-aware PAT per minute, step and gap flags, PPG vs arterial timing at the same fiducial, fiducial choice | ECG quality fails on > 5% of a case's windows |
 
 Design notes:
 - `vitaldb>=1.7.2` is required: it reads the versioned `.vital` file where all tracks
