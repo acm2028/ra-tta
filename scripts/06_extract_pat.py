@@ -31,6 +31,7 @@ from ratta.signal.ecg import r_peaks  # noqa: E402
 from ratta.signal.filters import resample_500_to_125, windows  # noqa: E402
 from ratta.signal.pat import frame_period, match_beats, pat_steps, record_lag  # noqa: E402
 from ratta.signal.pulse import ppg_quality, pulse_fiducials  # noqa: E402
+from ratta.witness import bootstrap_median  # noqa: E402
 
 FID = ("foot", "upstroke")
 
@@ -117,12 +118,12 @@ def process_case(args):
         beats.append(pd.DataFrame(row))
     B = pd.concat(beats, ignore_index=True)
 
-    # timing flags: a one-frame step seen in BOTH fiducials, or missing samples
-    rng = [f * fr["period_s"] for f in C.step_rel_range] if np.isfinite(fr["period_s"]) else list(C.step_fallback_s)
+    # timing flags: a held step of step_range_s seen in BOTH fiducials, or missing samples.
+    # The frame period is only reported: it is not identified reliably enough to set the range.
     hit = {}
     for k in FID:
         b = B[B[f"pat_{k}"].notna()]
-        hit[k] = b.t.values[pat_steps(b[f"pat_{k}"].values, rng, C.step_hold_beats)]
+        hit[k] = b.t.values[pat_steps(b[f"pat_{k}"].values, list(C.step_range_s), C.step_hold_beats)]
     steps = [t for t in hit["upstroke"] if len(hit["foot"]) and np.abs(hit["foot"] - t).min() <= 3]
     flagged = {int(t // 60) for t in steps} | {r["minute"] for r in wins if r["gap"]}
 
@@ -220,15 +221,23 @@ def main():
              "drift_ms_per_min_{}"]
     q = lambda c: [None if np.isnan(z) else round(float(z), 3) for z in ok[c].quantile([.5, .25, .75])]
     rep["median_q1_q3"] = {c: q(c) for c in base + [n.format(k) for n in names for k in FID]}
-    m = {k: (ok[f"rho_{k}"].median(), ok[f"resid_ms_{k}"].median()) for k in FID}
-    f, u = m["foot"], m["upstroke"]
-    rep["fiducial"] = ("upstroke" if u[0] >= f[0] and u[1] <= f[1] else
-                       "foot" if f[0] >= u[0] and f[1] <= u[1] else
-                       "undecided: agreement and timing noise favour different fiducials")
+    # fiducial: paired by patient; a difference counts only if its 95% interval excludes 0
+    cmp = {}
+    for n in ("rho", "resid_ms"):
+        x = (ok[f"{n}_upstroke"] - ok[f"{n}_foot"]).dropna()
+        cmp[n] = {"upstroke_minus_foot": float(x.median()), "ci": bootstrap_median(x, 10000, cfg.seed), "patients": len(x)}
+    side = lambda c, better: 0 if not (c["ci"][0] > 0 or c["ci"][1] < 0) else better * (1 if c["ci"][0] > 0 else -1)
+    votes = {side(cmp["rho"], 1), side(cmp["resid_ms"], -1)} - {0}
+    rep["fiducial_comparison"] = cmp
+    rep["fiducial"] = ("upstroke" if votes == {1} else "foot" if votes == {-1} else
+                       f"tied; '{cfg.witness.fiducial}' used (set in the config before any PAT-SBP result)")
     work_path(cfg, "reports", "pat_report.json").write_text(json.dumps(rep, indent=1))
     md = ["# Phase 2: PAT on development patients", "", f"Cases analysed: {len(ok)} of {len(S)}",
           f"Primary fiducial by the plan's rule: **{rep['fiducial']}**", "",
           "| Measure | median | Q1 | Q3 |", "|---|---|---|---|"]
+    for n, c in cmp.items():
+        md.insert(4, f"- {n}, upstroke minus foot: {c['upstroke_minus_foot']:.3f} "
+                     f"(95% CI {c['ci'][0]:.3f} to {c['ci'][1]:.3f}, {c['patients']} patients)")
     md += [f"| {c} | {v[0]} | {v[1]} | {v[2]} |" for c, v in rep["median_q1_q3"].items()]
     md += ["", "rho: Spearman of minute-to-minute changes, PPG timing vs arterial timing at the same fiducial. "
            "resid_ms: noise of one minute value. The simplified timing check can miss slow frame drift; "

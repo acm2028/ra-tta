@@ -25,7 +25,7 @@ scripts/06_extract_pat.py       phase 2: PAT per minute, fiducial choice (develo
 notebooks/phase1_kaggle.ipynb   runs the whole of phase 1 on Kaggle
 scripts/07_checkpoint3.py       phase 3 and checkpoint 3 (development patients)
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
-notebooks/phase3_kaggle.ipynb   runs checkpoint 3; needs the phase 2 notebook output as input
+notebooks/phase3_kaggle.ipynb   PAT extraction + checkpoint 3; needs the phase 1 notebook output as input
 tests/                   synthetic-signal tests (no data or network needed): python -m pytest -q tests
 ```
 

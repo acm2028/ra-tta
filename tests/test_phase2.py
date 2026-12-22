@@ -147,4 +147,5 @@ def test_phase2_end_to_end(tmp_path, group):
     if group == "dev":
         assert (S.rho_upstroke > 0.8).all() and "sbp" in M, S.T.to_string()
         assert 20 not in M.index
-        assert "Primary fiducial" in (tmp_path / "reports" / "pat_report.md").read_text()
+        t = (tmp_path / "reports" / "pat_report.md").read_text()
+        assert "Primary fiducial" in t and "upstroke minus foot" in t
