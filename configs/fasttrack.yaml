@@ -107,6 +107,22 @@ witness:                          # plan 5.8 (phase 2-3)
   n_min_beats_per_minute: 30
   t_cal_min: 15
   n_cal_min: 10
+  fiducial: foot                  # fixed 2026-12-22 on development patients, before any PAT-SBP result (see log)
+  features: [rt, pw50, hr]        # fast-track morphology set (plan 0)
+  min_pairs: 30                   # consecutive-minute pairs per patient
+  min_sbp_change: 1.0             # median |minute-to-minute SBP change|, mmHg
+  min_patients_beta: 30
+  beta_min: 0.1
+  sign_match_min: 0.60
+  s_floor_pct: 10
+
+checkpoint3:                      # plan 8, fixed before phase 3 results are seen
+  min_patients: 30
+  min_pat_coverage: 0.50
+  rho_lower_bound: 0.2
+  reversed_rho: -0.2
+  max_reversed_frac: 0.25
+  n_boot: 10000
 
 verification:                     # plan 5.9 (phase 6)
   t_v_min: 20
