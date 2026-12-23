@@ -5,8 +5,11 @@ Every update of phase 5's unconditional adaptation (best setting) is judged from
 that moment, then scored with hidden labels on the next 30 minutes. Two comparisons:
   step   the candidate against the model it replaces (the plan's harmful update)
   total  the candidate against the frozen model
-and two ways to score:
+and these ways to score:
   raw    as it is
+  track  tracking error only, each model's own mean error over the 30 minutes removed (exploratory)
+  direction  among updates that changed the error a lot, was the change bad? A score that only measures
+         the size of a change can find 'harmful' updates without knowing harm from help (exploratory)
   cal    after one initial reference: the frozen model's mean error in the calibration period is
          removed from both models. Exploratory. It asks what PAT could do if the starting level were known,
          because PAT follows changes and carries no information about the absolute level.
@@ -131,6 +134,7 @@ def run_case(c, d, model, k, method, s, W, slope, cfg, mask, seed, z, zk, frozen
                     q = np.abs(new["f"][o] + sh - y).mean(0) - np.abs(ref["f"][o] + sh - y).mean(0)
                     r[f"sbp_{tag}"], r[f"dbp_{tag}"] = float(q[0]), float(q[1])
                 en, er = new["f"][o] - y, ref["f"][o] - y
+                r["sbp_track"] = float(np.abs(en[:, 0] - en[:, 0].mean()).mean() - np.abs(er[:, 0] - er[:, 0].mean()).mean())
                 r["sbp_level_part"] = float(abs(en[:, 0].mean()) - abs(er[:, 0].mean()))
             rows.append(r)
     return P, rows, shift
@@ -198,8 +202,10 @@ def main():
             o = out[src][m] = {"setting": s, "patients": mechanism(S, h), "auroc": {}}
             md += [f"## {src} model, {p5.NAMES[m]} ({', '.join(f'{x} {y:g}' for x, y in s.items())})", ""] + mechanism_text(o["patients"], h)
             for pair in ("step", "total"):
-                for tag in ("raw", "cal"):
-                    o["auroc"][f"{pair}_{tag}"] = q = judge(U[U.pair == pair], f"sbp_{tag}", cfg)
+                X, mm = U[U.pair == pair], cfg.harm.m_mmhg
+                for tag, Q, col, lim in (("raw", X, "sbp_raw", mm), ("cal", X, "sbp_cal", mm), ("track", X, "sbp_track", cfg.harm.track_mmhg),
+                                         ("direction", X[X.sbp_raw.abs() > mm], "sbp_raw", 0.0)):
+                    o["auroc"][f"{pair}_{tag}"] = q = judge(Q, col, cfg, lim)
                     md += judge_text(pair, tag, q, cfg)
             print(f"{src} {m}: {len(U) // 2} updates, {time.time() - T0:.0f} s", flush=True)
             if m == "ssa_b" and src == "mimic":
@@ -231,8 +237,8 @@ def mechanism_text(p, h):
             f"- With one initial reference: constant {c['constant']:.2f}, frozen {c['frozen']:.2f}, adapted {c['adapted']:.2f}; harmed {c['harmed']}, improved {c['improved']}", ""]
 
 
-def judge(U, col, cfg):
-    V, m = cfg.verification, cfg.harm.m_mmhg
+def judge(U, col, cfg, m):
+    V = cfg.verification
     U = U[U[col].notna()] if col in U else U.iloc[:0]
     bad = U[col] > m
     r = {"scored": len(U), "harmful": int(bad.sum()), "harmful_patients": int(U.caseid[bad].nunique())}
@@ -247,7 +253,9 @@ def judge(U, col, cfg):
 
 def judge_text(pair, tag, r, cfg):
     name = {"step": "candidate vs the model it replaces", "total": "candidate vs the frozen model"}[pair]
-    how = {"raw": "as it is", "cal": "after one initial reference (exploratory)"}[tag]
+    how = {"raw": "as it is", "cal": "after one initial reference (exploratory)",
+           "track": f"tracking only, each model's own mean error removed, harmful above {cfg.harm.track_mmhg:g} mmHg (exploratory)",
+           "direction": f"only updates that changed the error by more than {cfg.harm.m_mmhg:g} mmHg: harmful or helpful? (exploratory)"}[tag]
     md = [f"**{name}, {how}:** {r['harmful']} of {r['scored']} updates harmful, from {r['harmful_patients']} patients; "
           f"{r['judged_by_all']} updates ({r['judged_harmful']} harmful) can be judged by every score", ""]
     if "table" not in r:

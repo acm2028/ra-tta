@@ -47,9 +47,9 @@ STAGES = {
     },
     "phase6": {                                                    # attach phases 3, 4a and 5 (phase 5's output holds the models)
         "gpu": True,
-        "need": {"train/vitaldb.npz": ("streams",)},
+        "need": {"train/vitaldb.npz": ("streams", "train")},
         "copy": {"train/vitaldb.npz": ("splits",), "reports/checkpoint3.json": ("minutes",), "reports/phase5_seed0.json": ("models", "reports")},
-        "steps": [("15_verify_updates.py", "--seed", "0")],
+        "steps": [("16_cross_source.py", "--seed", "0"), ("15_verify_updates.py", "--seed", "0")],
         "show": ["reports/phase6.png"],
     }, "phase7": None, "phase9": None,      # filled in as each phase is written
 }

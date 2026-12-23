@@ -210,4 +210,5 @@ verification:                     # plan 5.9 (phase 6); fixed 2026-12-23 before 
 harm:                             # plan 7.4, pre-registered
   h_mmhg: 2.0
   m_mmhg: 2.0
+  track_mmhg: 1.0                 # exploratory, added 2026-12-23 after the first phase 6 result
   horizon_min: 30

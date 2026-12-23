@@ -88,3 +88,29 @@ def test_phase6_end_to_end(tmp_path):
     S = pd.read_csv(tmp_path / "reports" / "verify_mimic_ssa_b_seed0_patients.csv").set_index("caseid")
     y = np.load(tmp_path / "streams" / "3.npz")["y"]
     assert abs(S.true_mean[3] - y[90:, 0].mean()) < .01
+
+
+def test_cross_source_diagnostic(tmp_path):
+    from test_phase5 import M
+    from ratta.model import BPModel, source_statistics
+    import yaml
+    c = yaml.safe_load((ROOT / "configs" / "fasttrack.yaml").read_text()); c["model"].update(M); c["train"]["vitaldb_internal_val_patients"] = 5
+    (tmp_path / "c.yaml").write_text(yaml.safe_dump(c))
+    for d in ("splits", "streams", "models", "reports", "train"):
+        (tmp_path / d).mkdir()
+    rng = np.random.default_rng(0)
+    subj = np.repeat([f"vitaldb:{i}" for i in range(10, 22)], 40)
+    x, y = rng.normal(size=(480, 2, 1250)).astype(np.float16), rng.normal([120, 70], 10, (480, 2)).astype("f4")
+    np.savez(tmp_path / "train" / "vitaldb.npz", x=x, y=y, subject=subj)
+    np.savez(tmp_path / "streams" / "1.npz", x=x[:100], y=y[:100], level=np.full(100, 2, np.int8), minute=np.arange(100) // 6)
+    doc = {"patients": {**{q: "train" for q in subj}, "vitaldb:1": "dev"}, "raw_vitaldb_cases": {"dev": [1]}, "sha1": "s" * 40, "case_patient": {"1": "vitaldb:1"}}
+    (tmp_path / "splits" / "split_x.json").write_text(json.dumps(doc)); (tmp_path / "splits" / "split_latest.txt").write_text("split_x.json")
+    m = BPModel(M, (120., 70.), (15., 10.)).eval()
+    for n in ("mimic_reg_small", "mimic_base", "vitaldb_reg", "vitaldb_base"):
+        torch.save({"state": m.state_dict(), "model_cfg": M, "ssa": {}, "reference": np.array([120., 70.]), "split": "s" * 40}, tmp_path / "models" / f"{n}_seed0.pt")
+    (tmp_path / "reports" / "settings.json").write_text(json.dumps({"mimic": {"chosen": "reg_small"}, "vitaldb": {"chosen": "reg"}}))
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "16_cross_source.py"), "--config", str(tmp_path / "c.yaml")],
+                       capture_output=True, text=True, env={**os.environ, "RATTA_WORK_DIR": str(tmp_path)})
+    assert r.returncode == 0, r.stderr[-3000:]
+    d = {q["model"]: q for q in json.loads((tmp_path / "reports" / "cross_source_seed0.json").read_text())}
+    assert set(d) == {"mimic_base_seed0", "mimic_reg_small_seed0", "vitaldb_reg_seed0"} and abs(d["mimic_base_seed0"]["pulsedb_vitaldb_sbp"]["reference"] - 8) < 1.5
