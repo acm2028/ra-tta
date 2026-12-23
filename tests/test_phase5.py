@@ -125,3 +125,7 @@ def test_phase5_end_to_end(tmp_path):
     b = d["methods"]["ssa_b"]["best"]
     assert b["either"]["harmed_n"] == int((S[["sbp_change", "dbp_change"]] > 2).any(axis=1).sum()) and b["patients"] == 3
     assert (tmp_path / "reports" / "phase5.png").exists() and "Checkpoint 5" in r.stdout
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "18_seed_summary.py"), "--config", str(tmp_path / "c.yaml")],
+                       capture_output=True, text=True, env={**os.environ, "RATTA_WORK_DIR": str(tmp_path)})
+    assert r.returncode == 0, r.stderr[-3000:]
+    assert "Same source" in r.stdout and "no results here" in r.stdout

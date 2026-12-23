@@ -212,3 +212,15 @@ harm:                             # plan 7.4, pre-registered
   m_mmhg: 2.0
   track_mmhg: 1.0                 # exploratory, added 2026-12-23 after the first phase 6 result
   horizon_min: 30
+
+opposite:                         # S1b: surgery model on ICU patients; fixed 2026-12-23 before any result of it
+  # MIMIC patients are 300 separate 10-s segments spread over hours or days, not a continuous stream. The
+  # batch is SSA's (as in tta), and an update sees 30 new segments, the same as in S1a (every second minute of 10).
+  batch: 64
+  every_segments: 30
+  horizon_segments: 60            # single updates are judged on the next 60 segments
+  max_patients: 0                 # 0 = all development patients
+
+direction:                        # hypothesis formed on S1a, seed 0: the level is pulled one way for everybody, and
+  min_harmed: 10                  # harm sits at the matching end of the BP range. Supported: the 95% patient interval
+                                  # of the AUROC of true mean BP is above 0.5; tested only with this many harmed patients

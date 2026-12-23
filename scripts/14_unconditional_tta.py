@@ -27,6 +27,7 @@ from ratta.data.split import load_split  # noqa: E402
 from ratta.metrics import subject_metrics  # noqa: E402
 from ratta.model import BPModel  # noqa: E402
 from ratta.tta import METHODS, run_stream, schedule  # noqa: E402
+from ratta.verify import auroc  # noqa: E402
 
 NAMES = {"ssa_b": "SSA on the adapter (stage B)", "ssa_a": "SSA on normalization layers (stage A)", "ssl": "Jo-inspired reconstruction"}
 
@@ -68,6 +69,10 @@ def compare(D, P, F, ref):
     return pd.DataFrame(rows)
 
 
+def by_subject_frozen(D, keep, ref):
+    return pd.DataFrame([{"subject": c, **subject_metrics(d["y"][d["ok"]], keep[c]["frozen"][d["ok"]], ref, d["minute"][d["ok"]])} for c, d in D.items()])
+
+
 def describe(S, U, cfg):
     h, out = cfg.harm.h_mmhg, {"patients": len(S), "patients_with_updates": int((S.updates > 0).sum()), "updates": int(S.updates.sum())}
     for o in ("sbp", "dbp"):
@@ -85,7 +90,7 @@ def describe(S, U, cfg):
     return out
 
 
-def harmful_updates(D, logs, cfg):
+def harmful_updates(D, logs, cfg, min_scored=60):
     """Candidate against the model it replaces on the same following minutes (plan 7.4)."""
     rows = []
     for c, L in logs.items():
@@ -93,7 +98,7 @@ def harmful_updates(D, logs, cfg):
         for r in L:
             w = slice(r["t"], r["t"] + len(r["current"]))
             ok = d["ok"][w]
-            if ok.sum() < 60:                                     # at least 10 minutes of scored windows
+            if ok.sum() < min_scored:                             # default: 10 minutes of scored windows
                 continue
             e = [np.abs(r[k][ok] - d["y"][w][ok]).mean(0) for k in ("candidate", "current")]
             q = {"caseid": c, "t": r["t"], "scored": int(ok.sum()), "loss_first": r["loss_first"], "loss_last": r["loss_last"]}
@@ -102,6 +107,93 @@ def harmful_updates(D, logs, cfg):
                 q[f"{o}_harmful"] = bool(q[f"{o}_change"] > cfg.harm.m_mmhg)
             rows.append(q)
     return pd.DataFrame(rows)
+
+
+def adapt_all(model, k, D, cfg, seed, tag_out, H, min_scored=60, extra=None, save=None, note=""):
+    """Every method on every patient of D: tries its grid, then keeps the best setting (lowest mean
+    per-patient SBP + DBP MAE), SSA's original setting and the settings in `extra` ({tag: setting})."""
+    C, ref, T0 = cfg.tta, k["reference"], time.time()
+    mask = (cfg.train.mask_frac, cfg.train.mask_patch)
+    with torch.no_grad():
+        Z = {c: torch.cat([model.encoder(d["x"][i:i + 2048]) for i in range(0, len(d["x"]), 2048)]) for c, d in D.items()}
+        F = {c: (model.head(model.adapter(Z[c])) * model.y_sd + model.y_mean).cpu().numpy() for c in D}
+    methods, frames, keep = {}, {}, {c: {"frozen": F[c]} for c in D}
+    go = lambda m, s, hz=0: {c: run_stream(model, k["ssa"], d["x"], d["sch"], m, s["lr"], s["steps"], s["var_frac"], hz, mask, seed, Z[c])
+                             for c, d in D.items()}
+    for m in METHODS:
+        tried = []
+        for v in itertools.product(*C.grid[m].values()):
+            s = dict(zip(C.grid[m], v))
+            S = compare(D, {c: r[0] for c, r in go(m, s).items()}, F, ref)
+            bad = int((S[["sbp_change", "dbp_change"]] > cfg.harm.h_mmhg).any(axis=1).sum())
+            tried.append({**s, "mae": float((S.sbp_mae + S.dbp_mae).mean()), "change": float((S.sbp_change + S.dbp_change).mean()), "harmed": bad})
+            if not np.isfinite(tried[-1]["mae"]):
+                tried[-1]["mae"] = np.inf
+        best = min(tried, key=lambda q: q["mae"])
+        methods[m] = {"grid": tried}
+        tags = {"best": {q: best[q] for q in C.grid[m]}, "original": dict(C.original)} | {t: dict(q[m]) for t, q in (extra or {}).items()}
+        for tag, s in tags.items():
+            R = go(m, s, H)
+            S, U = compare(D, {c: r[0] for c, r in R.items()}, F, ref), harmful_updates(D, {c: r[1] for c, r in R.items()}, cfg, min_scored)
+            frames[m, tag] = S
+            S.to_csv(work_path(cfg, "reports", f"tta_{tag_out}_{m}_{tag}_seed{seed}.csv"), index=False)
+            U.to_csv(work_path(cfg, "reports", f"tta_{tag_out}_{m}_{tag}_seed{seed}_updates.csv"), index=False)
+            methods[m][tag] = {"setting": s, **describe(S, U, cfg)}
+            for c, r in R.items():
+                keep[c][f"{m}_{tag}"] = r[0]
+            if save and m == "ssa_b":
+                save(tag, R)
+            methods[m][tag]["direction"] = {o: pull(D, F, {c: r[0] for c, r in R.items()}, S, o, float(k["y_mean"][j]) if "y_mean" in k else float(ref[j]), cfg)
+                                            for j, o in enumerate(("sbp", "dbp"))}
+            q = methods[m][tag]
+            print(f"{note or tag_out:7s} {m} {tag:8s} {s}: SBP {q['sbp']['frozen_mae']:.2f} -> {q['sbp']['mae']:.2f}, DBP {q['dbp']['frozen_mae']:.2f} -> "
+                  f"{q['dbp']['mae']:.2f}; harmed {q['either']['harmed_n']}/{q['patients']}, {time.time() - T0:.0f} s", flush=True)
+    return methods, frames, keep
+
+
+def pull(D, F, P, S, o, source_mean, cfg, n_boot=2000):
+    """Which way the update moves the predicted level, and whether harm sits at the matching end of
+    the BP range. The direction is the sign of the mean shift over patients, which needs no label.
+    If the level is pulled up, patients with a low true mean should be harmed, and the reverse."""
+    j, h = ("sbp", "dbp").index(o), cfg.harm.h_mmhg
+    m = lambda V: np.array([V[c][D[c]["ok"], j].mean() for c in D])
+    y, f, a = m({c: d["y"] for c, d in D.items()}), m(F), m(P)
+    shift, bad = a - f, (S[f"{o}_change"] > h).values
+    s = float(np.sign(shift.mean()))
+    toward = np.abs(a - source_mean) < np.abs(f - source_mean)
+    out = {"source_mean": source_mean, "true_mean": float(y.mean()), "true_sd": float(y.std()), "frozen_mean": float(f.mean()), "frozen_sd": float(f.std()),
+           "adapted_mean": float(a.mean()), "adapted_sd": float(a.std()), "mean_shift": float(shift.mean()), "share_same_direction": float((np.sign(shift) == s).mean()),
+           "share_moved_toward_source_mean": float(toward.mean()), "toward_ci": exact_ci(int(toward.sum()), len(toward)), "harmed": int(bad.sum()),
+           "true_mean_harmed_median": float(np.median(y[bad])) if bad.any() else None, "true_mean_others_median": float(np.median(y[~bad])) if (~bad).any() else None}
+    risk, q = -s * y, np.quantile(y, [0, .25, .5, .75, 1])
+    out["by_true_mean_quarter"] = [{"from": float(q[i]), "to": float(q[i + 1]), "patients": int(w.sum()), "harmed": int((w & bad).sum()),
+                                    "mean_change": float(S[f"{o}_change"].values[w].mean()) if w.any() else None}
+                                   for i in range(4) for w in [(y >= q[i]) & ((y < q[i + 1]) if i < 3 else (y <= q[4]))]]
+    if bad.sum() >= cfg.direction.min_harmed and (~bad).sum() >= cfg.direction.min_harmed:
+        i = np.random.default_rng(cfg.seed).integers(0, len(y), (n_boot, len(y)))
+        b = [auroc(risk[r], bad[r]) for r in i if 0 < bad[r].sum() < len(y)]
+        ci = [float(v) for v in np.percentile(b, [2.5, 97.5])]
+        out |= {"auroc": auroc(risk, bad), "auroc_ci": ci, "supported": bool(ci[0] > 0.5)}
+    return out
+
+
+def direction_table(methods, cfg):
+    md = ["Which way the level moves, and where the harm is (hypothesis: harm sits at the low end if the level is pulled up, at the high end if pulled down). "
+          "AUROC: how well the true mean BP alone, in that direction, separates harmed patients; only with at least "
+          f"{cfg.direction.min_harmed} harmed.", "",
+          "| Method | output | source mean | true mean (SD) | frozen mean (SD) | adapted mean (SD) | moved toward source mean (95% CI) | harmed | "
+          "true mean of harmed / others (median) | harmed by quarter of true mean, low to high | AUROC (95% CI) | supported |", "|" + "---|" * 12]
+    for m, r in methods.items():
+        for tag in (t for t in r if t not in ("grid", "original")):
+            for o in ("sbp", "dbp"):
+                d = r[tag]["direction"][o]
+                g = lambda v: "-" if v is None else f"{v:.0f}"
+                md.append(f"| {NAMES[m]}, {tag} | {o.upper()} | {d['source_mean']:.0f} | {d['true_mean']:.1f} ({d['true_sd']:.1f}) | {d['frozen_mean']:.1f} ({d['frozen_sd']:.1f}) | "
+                          f"{d['adapted_mean']:.1f} ({d['adapted_sd']:.1f}) | {d['share_moved_toward_source_mean']:.0%} ({d['toward_ci'][0]:.0%}-{d['toward_ci'][1]:.0%}) | {d['harmed']} | "
+                          f"{g(d['true_mean_harmed_median'])} / {g(d['true_mean_others_median'])} | "
+                          + ", ".join(f"{q['harmed']}/{q['patients']}" for q in d["by_true_mean_quarter"])
+                          + (f" | {d['auroc']:.2f} ({d['auroc_ci'][0]:.2f}-{d['auroc_ci'][1]:.2f}) | {'yes' if d['supported'] else 'no'} |" if "auroc" in d else " | too few | - |"))
+    return md + [""]
 
 
 def main():
@@ -124,53 +216,36 @@ def main():
                         "first": s["updates"][0]["t"] if s["updates"] else len(ok)}
     print(f"{len(D)} development streams, {sum(bool(d['sch']['updates']) for d in D.values())} long and clean enough to adapt, "
           f"{sum(len(d['sch']['updates']) for d in D.values())} updates per method; device {dev}", flush=True)
-    out, md, H = {}, ["# Phase 5: unconditional label-free adaptation on development patients", ""], 6 * cfg.harm.horizon_min
+    out, md, H = {}, [f"# Phase 5: unconditional label-free adaptation on development patients, seed {a.seed}", ""], 6 * cfg.harm.horizon_min
     for src, sel in chosen.items():
-        T0, p = time.time(), W / "models" / f"{src}_{sel['chosen']}_seed{a.seed}.pt"
+        p = W / "models" / f"{src}_{sel['chosen']}_seed{a.seed}.pt"
         model, k = load_model(p, split, dev)
-        ref, mask = k["reference"], (cfg.train.mask_frac, cfg.train.mask_patch)
-        with torch.no_grad():
-            Z = {c: torch.cat([model.encoder(d["x"][i:i + 2048]) for i in range(0, len(d["x"]), 2048)]) for c, d in D.items()}
-            F = {c: (model.head(model.adapter(Z[c])) * model.y_sd + model.y_mean).cpu().numpy() for c in D}
-        res, keep = {"model": p.stem, "usable": sel["usable"], "methods": {}}, {c: {"frozen": F[c]} for c in D}
-        go = lambda m, s, hz=0: {c: run_stream(model, k["ssa"], d["x"], d["sch"], m, s["lr"], s["steps"], s["var_frac"], hz, mask, a.seed, Z[c])
-                                 for c, d in D.items()}
-        for m in METHODS:
-            tried = []
-            for v in itertools.product(*C.grid[m].values()):
-                s = dict(zip(C.grid[m], v))
-                S = compare(D, {c: r[0] for c, r in go(m, s).items()}, F, ref)
-                bad = int((S[["sbp_change", "dbp_change"]] > cfg.harm.h_mmhg).any(axis=1).sum())
-                tried.append({**s, "mae": float((S.sbp_mae + S.dbp_mae).mean()), "change": float((S.sbp_change + S.dbp_change).mean()), "harmed": bad})
-                if not np.isfinite(tried[-1]["mae"]):
-                    tried[-1]["mae"] = np.inf
-            best = min(tried, key=lambda q: q["mae"])
-            res["methods"][m] = {"grid": tried}
-            for tag, s in (("best", {q: best[q] for q in C.grid[m]}), ("original", dict(C.original))):
-                R = go(m, s, H)
-                S, U = compare(D, {c: r[0] for c, r in R.items()}, F, ref), harmful_updates(D, {c: r[1] for c, r in R.items()}, cfg)
-                S.to_csv(work_path(cfg, "reports", f"tta_{src}_{m}_{tag}_seed{a.seed}.csv"), index=False)
-                U.to_csv(work_path(cfg, "reports", f"tta_{src}_{m}_{tag}_seed{a.seed}_updates.csv"), index=False)
-                res["methods"][m][tag] = {"setting": s, **describe(S, U, cfg)}
-                for c, r in R.items():
-                    keep[c][f"{m}_{tag}"] = r[0]
-                if m == "ssa_b":                                    # phase 6 judges these candidates
-                    work_path(cfg, "tta", "x").parent.mkdir(parents=True, exist_ok=True)
-                    torch.save({c: [{q: z for q, z in u.items() if q != "current"} for u in r[1]] for c, r in R.items()},
-                               W / "tta" / f"updates_{src}_{tag}_seed{a.seed}.pt")
-                q = res["methods"][m][tag]
-                print(f"{src:7s} {m} {tag:8s} {s}: SBP {q['sbp']['frozen_mae']:.2f} -> {q['sbp']['mae']:.2f}, DBP {q['dbp']['frozen_mae']:.2f} -> "
-                      f"{q['dbp']['mae']:.2f}; harmed {q['either']['harmed_n']}/{q['patients']}, {time.time() - T0:.0f} s", flush=True)
+
+        def save(tag, R, src=src):                                 # phase 6 judges these candidates
+            torch.save({c: [{q: z for q, z in u.items() if q != "current"} for u in r[1]] for c, r in R.items()},
+                       work_path(cfg, "tta", f"updates_{src}_{tag}_seed{a.seed}.pt"))
+
+        res = {"model": p.stem, "usable": usable(cfg, src, sel, a.seed)}
+        res["methods"], _, keep = adapt_all(model, k, D, cfg, a.seed, src, H, save=save)
         for c in D:
             np.savez_compressed(work_path(cfg, "tta", f"predictions_{src}_seed{a.seed}_{c}.npz"), **keep[c])
         ck = res["methods"][cfg.checkpoint5.method]["best"]["either"]
         res["checkpoint5_pass"] = bool(ck["harmed"] >= cfg.checkpoint5.min_harmed_share)
         out[src] = res
-        md += table(src, res, cfg)
+        md += table(src, res, cfg) + direction_table(res["methods"], cfg)
     work_path(cfg, "reports", f"phase5_seed{a.seed}.json").write_text(json.dumps(out, indent=1))
     work_path(cfg, "reports", f"phase5_seed{a.seed}.md").write_text("\n".join(md))
     print("\n".join(md))
     plot(out, W / "reports", a.seed)
+
+
+def usable(cfg, src, sel, seed):
+    """The rule of script 12, applied to this seed's own model when its report is there."""
+    f = Path(cfg.paths.work_dir) / "reports" / f"frozen_{src}_{sel['chosen']}_seed{seed}.json"
+    if not f.exists():
+        return sel["usable"]
+    o = json.loads(f.read_text())["early_stopping_patients"]["sbp"]
+    return bool(o["relative_mae_ci"][1] < 1 and o["relative_tracking_ci"][1] < 1)
 
 
 def table(src, res, cfg):
@@ -179,7 +254,7 @@ def table(src, res, cfg):
           f"| Method | setting | SBP MAE change (95% CI) | DBP MAE change (95% CI) | harmed > {h} mmHg, SBP or DBP (95% CI) | improved > {h} | "
           "SBP harmed | DBP harmed | SBP abs. offset | SBP tracking | harmful updates SBP / DBP |", "|" + "---|" * 11]
     for m, r in res["methods"].items():
-        for tag in ("best", "original"):
+        for tag in (t for t in r if t != "grid"):
             q = r[tag]
             f = lambda o: f"{q[o]['mean_change']:+.2f} ({q[o]['mean_change_ci'][0]:+.2f} to {q[o]['mean_change_ci'][1]:+.2f})"
             e, u = q["either"], q.get("harmful_updates")

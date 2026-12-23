@@ -37,6 +37,9 @@ scripts/12_select_setting.py    phase 4: compare the training settings and choos
 scripts/13_extend_test.py       phase 7 data: 300 raw VitalDB test cases, nobody changes group
 scripts/14_unconditional_tta.py phase 5: label-free adaptation on development streams, harm per patient, checkpoint 5
 scripts/15_verify_updates.py    phase 6: PAT against model-internal checks on every update (AUROC), and what kind of harm adaptation does
+scripts/16_cross_source.py      phase 6 diagnostic: is the ICU model weak on VitalDB because of the source or our processing?
+scripts/17_opposite_direction.py  S1b: the surgery model adapts to ICU development patients, harm per patient and by BP level
+scripts/18_seed_summary.py      the same experiments over all training seeds, and one setting per method for the test run
 ratta/tta.py                    SSA (stages A and B), reconstruction adaptation, buffers and update schedule
 ratta/verify.py                 label-free scores for an update, AUROC with a patient-level bootstrap
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input

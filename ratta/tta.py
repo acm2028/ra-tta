@@ -63,6 +63,12 @@ def schedule(level: np.ndarray, C) -> dict:
     return out
 
 
+def segment_schedule(n: int, batch: int, every: int) -> list:
+    """Updates for a patient known only from n separate segments in recorded order (PulseDB-MIMIC):
+    one update every `every` segments on the latest `batch` of them, always before segment t is read."""
+    return [{"t": t, "buffer": np.arange(t - batch, t)} for t in range(batch, n, every)]
+
+
 class Adapter:
     """Holds one patient's copy of the model and applies updates to the allowed parameters only."""
 

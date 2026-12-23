@@ -51,7 +51,25 @@ STAGES = {
         "copy": {"train/vitaldb.npz": ("splits",), "reports/checkpoint3.json": ("minutes",), "reports/phase5_seed0.json": ("models", "reports")},
         "steps": [("16_cross_source.py", "--seed", "0"), ("15_verify_updates.py", "--seed", "0")],
         "show": ["reports/phase6.png"],
-    }, "phase7": None, "phase9": None,      # filled in as each phase is written
+    },
+    # S1b, seed 0: the surgery model on ICU development patients. Runs in ra-tta-phase-9; attach phases 4a and 5.
+    "opposite": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train",)},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/phase5_seed0.json": ("models", "reports")},
+        "steps": [("17_opposite_direction.py", "--seed", "0")],
+        "show": ["reports/opposite_seed0.png"],
+    },
+    # Seeds 1 and 2 of both chosen settings, then phase 5 for every seed (seed 0 again, so that all use the
+    # schedule of commit 0a0b3ca) and S1b for seeds 1 and 2. Runs in ra-tta-phase-7; attach phases 4a and 4b.
+    "seeds": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams")},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/settings.json": ("models", "reports")},
+        "keep_going": [("10_train_frozen.py", "--source", c, "--setting", t, "--seed", s) for s in "12" for c, t in (("mimic", "reg_small"), ("vitaldb", "reg_mixup"))]
+        + [("14_unconditional_tta.py", "--seed", s) for s in "012"] + [("17_opposite_direction.py", "--seed", s) for s in "12"],
+        "steps": [("18_seed_summary.py",)],
+    }, "phase7": None, "phase9": None,      # the final test run and the paper's statistics, once their rules are agreed
 }
 
 
