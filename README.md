@@ -34,6 +34,9 @@ scripts/09_build_streams.py     phase 4: raw VitalDB cases as model-ready stream
 scripts/10_train_frozen.py      phase 4: train and score one frozen model (--setting from the config)
 scripts/11_build_vitaldb.py     phase 4: PulseDB-VitalDB training patients as one array (CPU)
 scripts/12_select_setting.py    phase 4: compare the training settings and choose one per model
+scripts/13_extend_test.py       phase 7 data: 300 raw VitalDB test cases, nobody changes group
+scripts/14_unconditional_tta.py phase 5: label-free adaptation on development streams, harm per patient, checkpoint 5
+ratta/tta.py                    SSA (stages A and B), reconstruction adaptation, buffers and update schedule
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
 launch/run.py                   what each Kaggle notebook does; the notebooks only clone the repo and call main('<stage>')
 notebooks/thin_template.ipynb   that three-line notebook
