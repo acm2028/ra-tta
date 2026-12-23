@@ -134,3 +134,14 @@ def extend_with_mimic(doc: dict, subjects: list[str], n_train: int, n_dev: int, 
     pg.update(assign(split_mimic(subjects, n_train, n_dev, seed)))
     cp = {int(k): v for k, v in doc["case_patient"].items()}
     return build_split_doc(pg, doc["raw_vitaldb_cases"], cp, meta={**doc["meta"], "extends": doc["sha1"]})
+
+
+def add_patients(doc: dict, groups: dict[str, list[str]]) -> dict:
+    """Add new patients; nobody already in the split changes group."""
+    new = assign({g: set(v) for g, v in groups.items()})
+    known = set(new) & set(doc["patients"])
+    if known:
+        raise SplitError(f"already in the split: {sorted(known)[:3]}")
+    cp = {int(k): v for k, v in doc["case_patient"].items()}
+    return build_split_doc({**doc["patients"], **new}, doc["raw_vitaldb_cases"], cp,
+                           meta={**doc["meta"], "extends": doc["sha1"]})

@@ -90,6 +90,22 @@ def test_metrics_separate_offset_from_tracking():
     assert s["subjects"] == 3 and s["sbp"]["mae_ci"][0] <= s["sbp"]["mae"] <= s["sbp"]["mae_ci"][1]
 
 
+def test_augment_mixes_labels_with_inputs():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("t10", ROOT / "scripts" / "10_train_frozen.py")
+    t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+    v = torch.arange(64.)
+    x, y = v[:, None, None].expand(64, 2, 1250).clone(), torch.stack([v, 2 * v], 1)
+    c = load_config(ROOT / "configs" / "fasttrack.yaml", {"train": {"mixup": .4}}).train
+    xa, ya = t.augment(x, y, c)
+    torch.testing.assert_close(xa[:, 0, 0], ya[:, 0]); torch.testing.assert_close(ya[:, 1], 2 * ya[:, 0])
+    assert not torch.equal(xa, x)
+    xa, ya = t.augment(x + 1, y, load_config(ROOT / "configs" / "fasttrack.yaml", {"train": {"ecg_drop": .5}}).train)
+    assert torch.equal(ya, y) and torch.equal(xa[:, 1], x[:, 1] + 1) and 10 < (xa[:, 0, 0] == 0).sum() < 54
+    xa, ya = t.augment(x, y, CFG.train)
+    assert torch.equal(xa, x) and torch.equal(ya, y)                     # base setting changes nothing
+
+
 def toy(n, rng):
     """Pulse width carries BP, so a working model must beat the median."""
     from test_phase2 import pulse_train
@@ -126,8 +142,27 @@ def test_training_end_to_end(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "10_train_frozen.py"), "--source", "mimic", "--epochs", "8", "--config",
                         str(tmp_path / "c.yaml")], capture_output=True, text=True, env={**os.environ, "RATTA_WORK_DIR": str(tmp_path)})
     assert r.returncode == 0, r.stderr[-3000:]
-    d = json.loads((tmp_path / "reports" / "frozen_mimic_seed0.json").read_text())
+    d = json.loads((tmp_path / "reports" / "frozen_mimic_base_seed0.json").read_text())
     assert d["early_stopping_patients"]["subjects"] == 5 and d["early_stopping_patients"]["sbp"]["relative_mae"] < .6, r.stdout
     assert d["raw_vitaldb_development"]["windows"] == 231                     # abstained and unlabelled windows are not scored
-    k = torch.load(tmp_path / "models" / "mimic_seed0.pt", weights_only=False)
+    k = torch.load(tmp_path / "models" / "mimic_base_seed0.pt", weights_only=False)
     assert k["ssa"]["n"] == 1000 and not k["state"]["adapter.w2.weight"].any()
+    c["settings"]["reg_mixup"] = {"train": {**c["settings"]["reg_mixup"]["train"], "ema": .9, "lr": .004}}
+    (tmp_path / "c.yaml").write_text(yaml.safe_dump(c))
+    env = {**os.environ, "RATTA_WORK_DIR": str(tmp_path)}
+    cmd = lambda f, *a: subprocess.run([sys.executable, str(ROOT / "scripts" / f), "--config", str(tmp_path / "c.yaml"), *a],
+                                       capture_output=True, text=True, env=env)
+    r = cmd("10_train_frozen.py", "--source", "mimic", "--setting", "reg_mixup", "--epochs", "8")
+    assert r.returncode == 0, r.stderr[-3000:]
+    d2 = json.loads((tmp_path / "reports" / "frozen_mimic_reg_mixup_seed0.json").read_text())
+    assert d2["early_stopping_patients"]["sbp"]["relative_mae"] < .9, r.stdout
+    k = torch.load(tmp_path / "models" / "mimic_reg_mixup_seed0.pt", weights_only=False)
+    m = BPModel(k["model_cfg"]).eval(); m.load_state_dict(k["state"])          # the saved weights are the scored ones
+    p = m(torch.tensor(x[1000:].astype(np.float32))).detach().numpy()
+    assert np.abs(p[:, 0] - y[1000:, 0]).mean() == pytest.approx(d2["early_stopping_patients"]["sbp"]["mae"], abs=.05)
+    r = cmd("12_select_setting.py")
+    assert r.returncode == 0, r.stderr[-3000:]
+    o = json.loads((tmp_path / "reports" / "settings.json").read_text())["mimic"]
+    tot = {s: j["early_stopping_patients"]["sbp"]["mae"] + j["early_stopping_patients"]["dbp"]["mae"] for s, j in (("base", d), ("reg_mixup", d2))}
+    assert o["chosen"] == min(tot, key=tot.get) and o["missing"] == ["reg", "reg_small"]
+    assert cmd("10_train_frozen.py", "--source", "mimic", "--setting", "nope").returncode != 0

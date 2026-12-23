@@ -57,6 +57,9 @@ split:
   mimic_n_train: 600
   mimic_n_dev: 60
   mimic_segments_per_subject: 300
+  mimic_first_split: 445fb2d1     # split of the first 660 patients (2026-12-22); the build stops if they come out differently
+  mimic_use_all: true             # 2026-12-23: also use every other usable patient, because 600 overfitted
+  mimic_extra_train: 700          # of those, in random order; the rest join the development group
 
 mimic:                            # phase 4 training data, official PulseDB archive on Box
   bytes_per_segment: 120000       # lower bound measured in the probe; pre-selects files that can hold 300 segments
@@ -98,7 +101,8 @@ model:                            # plan 0: residual 1D-CNN, adapter, linear hea
 train:
   seeds: [0, 1, 2]
   epochs: 30
-  patience: 6
+  evals_per_epoch: 2
+  patience: 10                    # evaluations without improvement
   batch: 512
   lr: 0.001
   weight_decay: 0.01
@@ -108,7 +112,26 @@ train:
   mask_frac: 0.3
   mask_patch: 50
   vitaldb_segments_per_subject: 300
-  vitaldb_internal_val_patients: 60   # taken from the training group, for early stopping only
+  ema: 0.0                        # weight averaging; 0 = off
+  noise_sd: 0.0                   # input noise, up to this SD
+  cutout_frac: 0.0                # share of 0.4-s patches blanked per channel
+  ecg_drop: 0.0                   # chance that a segment is shown without its ECG
+  mixup: 0.0                      # Beta(a, a) mixing of segment pairs and their labels
+  vitaldb_internal_val_patients: 150  # taken from the training group, for early stopping only
+
+# Training settings compared on 2026-12-23, fixed before the runs. Selection: lowest mean
+# per-patient SBP + DBP MAE on the early-stopping patients of the model's own source.
+settings:
+  base: {}
+  reg:
+    train: {epochs: 15, lr: 0.0003, weight_decay: 0.05, ema: 0.999, noise_sd: 0.1, cutout_frac: 0.15, ecg_drop: 0.15}
+    model: {dropout: 0.3}
+  reg_small:
+    train: {epochs: 15, lr: 0.0003, weight_decay: 0.05, ema: 0.999, noise_sd: 0.1, cutout_frac: 0.15, ecg_drop: 0.15}
+    model: {dropout: 0.3, widths: [16, 32, 48, 64, 64]}
+  reg_mixup:
+    train: {epochs: 15, lr: 0.0003, weight_decay: 0.05, ema: 0.999, noise_sd: 0.1, cutout_frac: 0.15, ecg_drop: 0.15, mixup: 0.4}
+    model: {dropout: 0.3}
 
 window:
   fs_model: 125

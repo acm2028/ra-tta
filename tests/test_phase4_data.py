@@ -115,14 +115,24 @@ def test_mimic_build_end_to_end(tmp_path):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     import yaml
     c = yaml.safe_load((ROOT / "configs" / "fasttrack.yaml").read_text())
-    c["split"].update(mimic_n_train=4, mimic_n_dev=2, mimic_segments_per_subject=20)
+    c["split"].update(mimic_n_train=3, mimic_n_dev=1, mimic_extra_train=1, mimic_first_split=None, mimic_segments_per_subject=20)
     c["mimic"].update(bytes_per_segment=10_000, workers=2, n_candidates=22)
     (tmp_path / "c.yaml").write_text(yaml.safe_dump(c))
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "08_build_mimic.py"), "--config", str(tmp_path / "c.yaml"), "--urls",
-                        *[f"http://127.0.0.1:{srv.server_port}/{k}" for k in range(len(parts))]], capture_output=True, text=True,
-                       env={**os.environ, "RATTA_WORK_DIR": str(W), "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"})
-    srv.shutdown()
+    def build(W, **split):
+        c["split"].update(split); (tmp_path / "c.yaml").write_text(yaml.safe_dump(c))
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "08_build_mimic.py"), "--config", str(tmp_path / "c.yaml"), "--urls",
+                               *[f"http://127.0.0.1:{srv.server_port}/{k}" for k in range(len(parts))]], capture_output=True, text=True,
+                              env={**os.environ, "RATTA_WORK_DIR": str(W), "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"})
+    F = tmp_path / "first"; write_split(F, [1])
+    r = build(F, mimic_use_all=False)
     assert r.returncode == 0, r.stderr[-3000:]
+    first = load_split(F)
+    r = build(W, mimic_use_all=True, mimic_first_split=first["sha1"][:8])
+    assert r.returncode == 0, r.stderr[-3000:]
+    B = tmp_path / "bad"; write_split(B, [1])
+    assert build(B, mimic_first_split="00000000").returncode != 0              # stops if the first groups would change
+    srv.shutdown()
+    assert first["patients"].items() <= load_split(W)["patients"].items()      # earlier patients keep their groups
     d, doc = np.load(W / "train" / "mimic.npz"), load_split(W)
     assert d["x"].shape == (120, 2, 1250) and not {"p000003", "p000004"} & set(d["subject"])
     assert (d["group"] == "train").sum() == 80 and doc["counts"] == {"train": 4, "dev": 3, "test": 0}

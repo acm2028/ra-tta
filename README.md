@@ -29,9 +29,11 @@ ratta/io/pulsedb_segments.py    PulseDB v2 per-patient files -> 300 evenly space
 ratta/signal/quality.py         signal-quality level of one window (used by phase 2 and the streams)
 ratta/model.py                  residual 1D-CNN, adapter, linear head, NIG head, reconstruction decoder
 ratta/metrics.py                per-subject MAE, offset, tracking; relative MAE against the median
-scripts/08_build_mimic.py       phase 4: 660 random MIMIC patients, extends the split
+scripts/08_build_mimic.py       phase 4: all usable MIMIC patients, extends the split
 scripts/09_build_streams.py     phase 4: raw VitalDB cases as model-ready streams
-scripts/10_train_frozen.py      phase 4: train and score one frozen model
+scripts/10_train_frozen.py      phase 4: train and score one frozen model (--setting from the config)
+scripts/11_build_vitaldb.py     phase 4: PulseDB-VitalDB training patients as one array (CPU)
+scripts/12_select_setting.py    phase 4: compare the training settings and choose one per model
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
 notebooks/phase4a_data_kaggle.ipynb, phase4b_train_kaggle.ipynb   phase 4 (data on CPU, training on GPU)
 notebooks/phase3_kaggle.ipynb   PAT extraction + checkpoint 3; needs the phase 1 notebook output as input

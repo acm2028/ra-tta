@@ -1,4 +1,8 @@
-"""Phase 4, step 1: MIMIC training and development data (plan 0: 600 + 60 patients x 300 segments).
+"""Phase 4, step 1: MIMIC training and development data (300 segments per patient).
+
+The first 600 + 60 patients (plan 0) keep the groups they got on 2026-12-22. With
+split.mimic_use_all every other usable patient is added: mimic_extra_train of them to
+training, the rest to development, in the same random order.
 
 Patients are drawn at random from all PulseDB-MIMIC files large enough to hold 300
 segments. Each patient's file is streamed out of the official split zip, 300 segments
@@ -26,7 +30,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ratta.config import load_config, work_path  # noqa: E402
-from ratta.data.split import extend_with_mimic, load_split, save_split  # noqa: E402
+from ratta.data.split import add_patients, extend_with_mimic, load_split, save_split  # noqa: E402
 from ratta.io.pulsedb_segments import MIMIC_PARTS, read_subject, subject_id  # noqa: E402
 from ratta.io.remote_zip import RemoteZip  # noqa: E402
 
@@ -70,12 +74,13 @@ def main():
     cfg = load_config(a.config)
     S = cfg.split
     split = load_split(Path(cfg.paths.work_dir))
-    need = a.limit or S.mimic_n_train + S.mimic_n_dev
+    base = S.mimic_n_train + S.mimic_n_dev
     parts = work_path(cfg, "mimic_parts", "x").parent
     z = RemoteZip(a.urls)
     big = sorted(n for n, m in z.members.items()
                  if n.endswith(".mat") and m.file_size >= S.mimic_segments_per_subject * cfg.mimic.bytes_per_segment)
     order = [big[i] for i in np.random.default_rng(cfg.seed).permutation(len(big))]
+    need = a.limit or (len(order) if S.mimic_use_all else base)
     print(f"{len(z.members)} patient files, {len(big)} large enough; {need} wanted", flush=True)
     state, t0, done, i = {}, time.time(), 0, 0                    # sid -> True (kept) | False (too few segments) | None (failed)
     name = {subject_id(n): n for n in order}
@@ -106,9 +111,14 @@ def main():
             r = np.load(parts / f"{sid}.npz")
             print(sid, r["x"].shape, r["x"].dtype, "SBP own/PulseDB", np.median(r["own"][:, 0]), np.median(r["pulsedb"][:, 0]))
         return
-    if len(good) < need:
+    if len(good) < base:
         sys.exit(f"only {len(good)} usable MIMIC patients")
-    doc = extend_with_mimic(split, good, S.mimic_n_train, S.mimic_n_dev, cfg.seed)
+    doc = extend_with_mimic(split, good[:base], S.mimic_n_train, S.mimic_n_dev, cfg.seed)
+    if S.mimic_first_split and not doc["sha1"].startswith(S.mimic_first_split):
+        sys.exit(f"the first {base} patients give split {doc['sha1'][:8]}, not {S.mimic_first_split}: groups would change")
+    extra = [f"mimic:{s}" for s in good[base:]]
+    if extra:
+        doc = add_patients(doc, {"train": extra[:S.mimic_extra_train], "dev": extra[S.mimic_extra_train:]})
     out = save_split(doc, work_path(cfg, "splits", "split.json"))
     R = {s: dict(np.load(parts / f"{s}.npz")) for s in good}
     k = S.mimic_segments_per_subject
@@ -117,7 +127,7 @@ def main():
          "subject": np.repeat(good, k), "group": np.repeat([doc["patients"][f"mimic:{s}"] for s in good], k)}
     np.savez(work_path(cfg, "train", "mimic.npz"), **d)
     diff = d["pulsedb"] - d["own"]
-    rep = {"patients": len(good), "segments": len(d["x"]), "skipped_too_few_valid": bad, "download_failed": failed, "gb_read": round(done / 1e9, 1),
+    rep = {"patients": len(good), "patients_by_group": {g: int(np.sum(d["group"] == g)) // k for g in ("train", "dev")}, "segments": len(d["x"]), "skipped_too_few_valid": bad, "download_failed": failed, "gb_read": round(done / 1e9, 1),
            "minutes": round((time.time() - t0) / 60, 1), "split_file": out.name, "counts": doc["counts"],
            "label_pulsedb_minus_own_median": np.median(diff, 0).tolist(),
            "label_abs_difference_p95": np.percentile(np.abs(diff), 95, 0).tolist(),
