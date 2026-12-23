@@ -38,7 +38,14 @@ STAGES = {
         "steps": [("13_extend_test.py",), ("03_fetch_raw_vitaldb.py", "--group", "test"),
                   ("04_make_targets.py", "--group", "test", "--workers", "4")],
     },
-    "phase5": None, "phase6": None, "phase7": None, "phase9": None,      # filled in as each phase is written
+    "phase5": {                                                    # attach phase 4a and phase 4b
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("streams",)},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/settings.json": ("models", "reports")},
+        "steps": [("14_unconditional_tta.py", "--seed", "0")],
+        "show": ["reports/phase5.png"],
+    },
+    "phase6": None, "phase7": None, "phase9": None,      # filled in as each phase is written
 }
 
 

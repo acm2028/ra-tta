@@ -182,6 +182,23 @@ checkpoint3:                      # plan 8, fixed before phase 3 results are see
   max_reversed_frac: 0.25
   n_boot: 10000
 
+tta:                              # phase 5, fixed 2026-12-23 before any adaptation result
+  t_cal_min: 15                   # minutes' worth of adaptation-level windows before anything adapts
+  every_min: 10                   # one decision every 10 minutes
+  batch: 64                       # adaptation buffer (SSA's batch size), about 21 minutes of clean signal
+  min_new: 16                     # buffer windows that must be new since the last update
+  # Each method gets its best development setting: lowest mean per-patient SBP + DBP MAE.
+  grid:
+    ssa_b: {lr: [0.0003, 0.001, 0.003], steps: [1, 10, 30], var_frac: [0.95, 0.99]}
+    ssa_a: {lr: [0.0003, 0.001, 0.003], steps: [1, 10], var_frac: [0.95]}
+    ssl: {lr: [0.0003, 0.001, 0.003], steps: [1, 10, 30], var_frac: [0.95]}
+  original: {lr: 0.001, steps: 1, var_frac: 0.95}   # SSA's published learning rate, one step per batch; reported next to the best setting
+
+checkpoint5:                      # "non-trivial share", fixed 2026-12-23 before any adaptation result
+  method: ssa_b
+  min_harmed_share: 0.15          # of development patients, SBP or DBP worse by more than h; with 40 patients the
+                                  # exact 95% lower bound is then above 0.05
+
 verification:                     # plan 5.9 (phase 6)
   t_v_min: 20
   n_min_minutes: 10
