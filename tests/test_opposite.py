@@ -100,3 +100,19 @@ def test_opposite_and_summary_end_to_end(tmp_path):
     q = json.loads((tmp_path / "reports" / "seeds.json").read_text())
     q = q["S1b: surgery model on ICU patients"]["methods"]["ssa_b"]
     assert len(q["harmed_per_seed"]) == 2 and q["harmed_in_every_seed"] <= q["harmed_in_any_seed"] <= 6
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "19_who_is_harmed.py"), "--config", str(tmp_path / "c.yaml")], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr[-3000:]
+    q = json.loads((tmp_path / "reports" / "who_is_harmed.json").read_text())
+    assert {k.split("/")[2] for k in q} == {f"{m}_{t}" for m in ("ssa_b", "ssa_a", "ssl") for t in ("best", "s1a")} and q["opposite/1/ssa_b_best/sbp"]["patients"] == 6
+
+
+def test_harm_at_both_ends_is_found_by_distance_not_by_direction():
+    W = script("19_who_is_harmed.py")
+    b = np.linspace(100, 140, 80)
+    P = []
+    for t in b:                                                     # a model that reads each patient half right; the update puts everybody at 120
+        y = np.full((50, 2), [t, 70.])
+        P.append((y, {"frozen": np.full((50, 2), [120 + .5 * (t - 120), 70.]), "ssa_b_best": np.full((50, 2), [120.2, 70.])}))
+    r = W.analyse(P, "ssa_b_best", 0, 120., CFG)
+    assert r["auroc"]["distance"][0] > .95 and .35 < r["auroc"]["direction"][0] < .65
+    assert min(r["harmed_low_high"]) > 20 and r["harmed_otherwise"].startswith("0/") and r["sd_adapted"] < 1 < r["sd_frozen"]

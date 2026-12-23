@@ -69,6 +69,14 @@ STAGES = {
         "keep_going": [("10_train_frozen.py", "--source", c, "--setting", t, "--seed", s) for s in "12" for c, t in (("mimic", "reg_small"), ("vitaldb", "reg_mixup"))]
         + [("14_unconditional_tta.py", "--seed", s) for s in "012"] + [("17_opposite_direction.py", "--seed", s) for s in "12"],
         "steps": [("18_seed_summary.py",)],
+    },
+    # After "seeds": S1b seed 0 once more (its first output is replaced here), all seeds side by side, and who is
+    # harmed. Runs in ra-tta-phase-9; attach phase 4a and the output of ra-tta-phase-7.
+    "harmed": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams")},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/seeds.json": ("models", "reports", "tta")},
+        "steps": [("17_opposite_direction.py", "--seed", "0"), ("18_seed_summary.py",), ("19_who_is_harmed.py",)],
     }, "phase7": None, "phase9": None,      # the final test run and the paper's statistics, once their rules are agreed
 }
 

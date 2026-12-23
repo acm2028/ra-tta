@@ -129,3 +129,8 @@ def test_phase5_end_to_end(tmp_path):
                        capture_output=True, text=True, env={**os.environ, "RATTA_WORK_DIR": str(tmp_path)})
     assert r.returncode == 0, r.stderr[-3000:]
     assert "Same source" in r.stdout and "no results here" in r.stdout
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "19_who_is_harmed.py"), "--config", str(tmp_path / "c.yaml")],
+                       capture_output=True, text=True, env={**os.environ, "RATTA_WORK_DIR": str(tmp_path)})
+    assert r.returncode == 0, r.stderr[-3000:]
+    q = json.loads((tmp_path / "reports" / "who_is_harmed.json").read_text())["vitaldb/0/ssa_b_best/sbp"]
+    assert q["patients"] == 3 and q["harmed"] == int((S.sbp_change > 2).sum())
