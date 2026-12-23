@@ -49,7 +49,7 @@ def schedule(level: np.ndarray, C) -> dict:
     out = {"calibration": cal, "start": None, "role": np.zeros(len(level), np.int8), "updates": []}
     if len(cal) < per * C.t_cal_min:
         return out
-    s = out["start"] = int(cal[-1]) + 1
+    s = out["start"] = -(-(int(cal[-1]) + 1) // per) * per             # next whole minute, so that these blocks are the witness's minutes
     mi = (np.arange(len(level)) - s) // per
     whole = (np.arange(len(level)) >= s) & (mi < (len(level) - s) // per)
     out["role"][ada & whole & (mi % 2 == 0)] = 1                       # adaptation
@@ -100,6 +100,24 @@ class Adapter:
     def predict(self, x, z=None):
         h = self.m.features(x) if self.method == "ssa_a" else self.m.adapter(z)
         return (self.m.head(h) * self.m.y_sd + self.m.y_mean).cpu().numpy()
+
+    @torch.no_grad()
+    def predict_dropout(self, x, k, zk=None):
+        """k predictions with dropout active in the encoder (model-internal checks only). zk: k sets
+        of frozen-encoder features drawn with dropout, for the adapter methods."""
+        if self.method != "ssa_a":
+            return np.stack([self.predict(None, z) for z in zk])
+        drop = [q for q in self.m.modules() if isinstance(q, nn.Dropout)]
+        for q in drop:
+            q.train()
+        out = np.stack([self.predict(x) for _ in range(k)])
+        self.m.eval()
+        return out
+
+    @torch.no_grad()
+    def alignment(self, x, z=None):
+        """SSA loss on windows that were not used for the update."""
+        return float(ssa_loss(self.m.features(x) if self.method == "ssa_a" else self.m.adapter(z), self.S))
 
     def state(self):
         return [p.detach().cpu().numpy().copy() for p in self.params]

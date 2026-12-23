@@ -45,7 +45,13 @@ STAGES = {
         "steps": [("14_unconditional_tta.py", "--seed", "0")],
         "show": ["reports/phase5.png"],
     },
-    "phase6": None, "phase7": None, "phase9": None,      # filled in as each phase is written
+    "phase6": {                                                    # attach phases 3, 4a and 5 (phase 5's output holds the models)
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("streams",)},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/checkpoint3.json": ("minutes",), "reports/phase5_seed0.json": ("models", "reports")},
+        "steps": [("15_verify_updates.py", "--seed", "0")],
+        "show": ["reports/phase6.png"],
+    }, "phase7": None, "phase9": None,      # filled in as each phase is written
 }
 
 

@@ -199,9 +199,13 @@ checkpoint5:                      # "non-trivial share", fixed 2026-12-23 before
   min_harmed_share: 0.15          # of development patients, SBP or DBP worse by more than h; with 40 patients the
                                   # exact 95% lower bound is then above 0.05
 
-verification:                     # plan 5.9 (phase 6)
-  t_v_min: 20
+verification:                     # plan 5.9 (phase 6); fixed 2026-12-23 before any verification result
+  t_v_min: 20                     # latest verification minutes used (every second minute, so about 40 minutes of time)
   n_min_minutes: 10
+  dropout_passes: 10
+  deadband: 0.2                   # witness changes smaller than this (in calibration MADs) carry no direction
+  primary: pat_rank               # PAT score that decides; the others are reported
+  min_events: 10                  # AUROC only with at least this many harmful updates from at least 5 patients
 
 harm:                             # plan 7.4, pre-registered
   h_mmhg: 2.0

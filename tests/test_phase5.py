@@ -48,7 +48,7 @@ def test_schedule_keeps_buffers_apart_and_causal():
     lev[::7] = 1
     lev[600:640] = 0
     s = schedule(lev, CFG.tta)
-    assert len(s["calibration"]) == 90 and s["start"] == s["calibration"][-1] + 1 and len(s["updates"]) > 5
+    assert len(s["calibration"]) == 90 and 0 <= s["start"] - s["calibration"][-1] - 1 < 6 and s["start"] % 6 == 0 and len(s["updates"]) > 5
     assert not (s["role"][: s["start"]]).any() and (lev[s["role"] > 0] == 2).all()
     for u in s["updates"]:
         b = u["buffer"]
