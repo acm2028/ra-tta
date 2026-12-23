@@ -1,0 +1,113 @@
+"""Everything a Kaggle notebook does, so the notebook itself is three short lines:
+
+    import subprocess, sys; from kaggle_secrets import UserSecretsClient
+    subprocess.run(['git', 'clone', '-q', '--depth', '1', 'https://x-access-token:' + UserSecretsClient().get_secret('GH_TOKEN') + '@github.com/acm2028/ra-tta.git', '/tmp/ra-tta'], capture_output=True)
+    sys.path.insert(0, '/tmp/ra-tta'); from launch.run import main; main('phase4b')
+
+main() raises on failure, so Kaggle marks the run as failed ('%run' would hide it).
+The clone hides git's output because an error message could contain the token.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+
+# need: file that identifies an attached output -> folders linked from it into the work folder
+# copy: folders copied instead (they are written to). steps: (script, args...).
+# keep_going: a failed step does not stop the others; the run fails only if all of them fail.
+SETTINGS = ("base", "reg", "reg_small", "reg_mixup")
+STAGES = {
+    "phase4b": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams")}, "copy": {"splits/split_latest.txt": ("splits",)},
+        "keep_going": [("10_train_frozen.py", "--source", s, "--setting", t, "--seed", "0") for s in ("mimic", "vitaldb") for t in SETTINGS],
+        "steps": [("12_select_setting.py", "--seed", "0")],
+        "show": ["reports/settings.png"],
+    },
+    "phase5": None, "phase6": None, "phase7data": None, "phase7": None, "phase9": None,      # filled in as each phase is written
+}
+
+
+def sh(*cmd, **kw):
+    return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
+
+
+def run(script, *args, env=None):
+    p = subprocess.Popen([sys.executable, "-u", str(REPO / "scripts" / script), *map(str, args)],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+    for line in p.stdout:
+        print(line, end="", flush=True)
+    if p.wait() != 0:
+        raise RuntimeError(f"{' '.join((script, *map(str, args)))} failed (exit code {p.returncode}); see the output above")
+
+
+def find(root: Path, rel: str) -> Path:
+    """The attached ratta_work folder that holds `rel`; the newest file wins if several do."""
+    hits = glob.glob(str(root / "**" / "ratta_work" / rel), recursive=True)
+    if not hits:
+        raise RuntimeError(f"no attached input holds ratta_work/{rel}: the output of the phase that makes it is not attached")
+    best = max(hits, key=os.path.getmtime)
+    return Path(best[: -len(rel) - 1])
+
+
+def main(stage: str, root="/kaggle/input", work="/kaggle/working/ratta_work", install=True):
+    if stage not in STAGES:
+        raise ValueError(f"unknown stage {stage}; choose from {list(STAGES)}")
+    if (REPO / ".git").exists():
+        sh("git", "-C", REPO, "remote", "set-url", "origin", "https://github.com/acm2028/ra-tta.git")      # drop the token
+    commit = sh("git", "-C", REPO, "rev-parse", "--short", "HEAD").stdout.strip() or "unknown"
+    S = STAGES[stage]
+    if S is None:
+        raise RuntimeError(f"{stage} is not written yet (code {commit}); nothing was run")
+    if install:
+        r = sh(sys.executable, "-m", "pip", "install", "-q", "vitaldb>=1.7.2", "neurokit2", "pyyaml")
+        if r.returncode:
+            raise RuntimeError("pip install failed: " + r.stderr[-800:])
+    root, W, links = Path(root), Path(work), []
+    W.mkdir(parents=True, exist_ok=True)
+    for rel, dirs in S.get("need", {}).items():
+        src = find(root, rel)
+        for d in dirs:
+            if not (W / d).exists():
+                (W / d).symlink_to(src / d)
+                links.append(W / d)
+        print(f"input {', '.join(dirs)}: {src}")
+    for rel, dirs in S.get("copy", {}).items():
+        src = find(root, rel)
+        for d in dirs:
+            shutil.copytree(src / d, W / d, dirs_exist_ok=True)
+    (W / "code_commit.txt").write_text(commit + "\n")
+    if S.get("gpu"):
+        import torch
+        if not torch.cuda.is_available() and install:
+            raise RuntimeError("no GPU: set Accelerator to GPU T4")
+    print(f"stage {stage} | code {commit}", flush=True)
+    env, failed = {**os.environ, "RATTA_WORK_DIR": str(W)}, []
+    many = S.get("keep_going", [])
+    for step in many:
+        print(f"\n===== {' '.join(step)} =====", flush=True)
+        try:
+            run(*step, env=env)
+        except RuntimeError as e:
+            failed.append(" ".join(step))
+            print("FAILED:", e, flush=True)
+    if many and len(failed) == len(many):
+        raise RuntimeError("every run failed")
+    for step in S.get("steps", []):
+        run(*step, env=env)
+    for x in links:                                              # links to the input are not part of the output
+        x.unlink()
+    for f in S.get("show", []):
+        try:
+            from IPython.display import Image, display
+            display(Image(str(W / f)))
+        except (ImportError, FileNotFoundError) as e:
+            print(f"cannot show {f}: {e}")
+    print("\nFAILED RUNS:", failed or "none")
+    print(sh("du", "-sh", *sorted(W.iterdir())).stdout)

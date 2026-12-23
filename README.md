@@ -35,6 +35,8 @@ scripts/10_train_frozen.py      phase 4: train and score one frozen model (--set
 scripts/11_build_vitaldb.py     phase 4: PulseDB-VitalDB training patients as one array (CPU)
 scripts/12_select_setting.py    phase 4: compare the training settings and choose one per model
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
+launch/run.py                   what each Kaggle notebook does; the notebooks only clone the repo and call main('<stage>')
+notebooks/thin_template.ipynb   that three-line notebook
 notebooks/phase4a_data_kaggle.ipynb, phase4b_train_kaggle.ipynb   phase 4 (data on CPU, training on GPU)
 notebooks/phase3_kaggle.ipynb   PAT extraction + checkpoint 3; needs the phase 1 notebook output as input
 tests/                   synthetic-signal tests (no data or network needed): python -m pytest -q tests

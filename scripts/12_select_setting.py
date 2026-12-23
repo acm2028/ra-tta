@@ -70,6 +70,26 @@ def main():
     work_path(cfg, "reports", "settings.json").write_text(json.dumps(out, indent=1))
     work_path(cfg, "reports", "settings.md").write_text("\n".join(md))
     print("\n".join(md))
+    plot(R, cfg, a.seed)
+
+
+def plot(R, cfg, seed):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(1, 2, figsize=(13, 4))
+    for x, src in zip(ax, ("mimic", "vitaldb")):
+        for s in cfg.settings:
+            p = R / f"frozen_{src}_{s}_seed{seed}.json"
+            if p.exists():
+                l = json.loads(p.read_text())["log"]
+                x.plot([q["epoch"] for q in l], [q["val_sbp_mae"] + q["val_dbp_mae"] for q in l], ".-", label=s)
+                x.legend(fontsize=8)
+        x.set_title(f"{src}: early-stopping patients")
+        x.set_xlabel("epoch")
+        x.set_ylabel("SBP + DBP MAE (mmHg)")
+    fig.tight_layout()
+    fig.savefig(R / "settings.png", dpi=110)
 
 
 if __name__ == "__main__":
