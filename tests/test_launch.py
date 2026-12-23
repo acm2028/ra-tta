@@ -45,6 +45,16 @@ def test_missing_input_is_named(box):
         box[0]("good", "empty")
 
 
+def test_two_different_versions_of_an_input_are_refused(box, tmp_path):
+    b = tmp_path / "input" / "nb-b" / "ratta_work" / "splits"
+    b.mkdir(parents=True)
+    (b / "split_latest.txt").write_text("s")
+    box[0]("good")                                               # the same file twice is fine
+    (b / "split_latest.txt").write_text("older split")
+    with pytest.raises(RuntimeError, match="different versions"):
+        box[0]("good")
+
+
 def test_every_script_of_every_stage_exists():
     for s in filter(None, L.STAGES.values()):
         for step in s.get("keep_going", []) + s.get("steps", []):

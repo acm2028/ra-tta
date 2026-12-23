@@ -31,6 +31,16 @@ def assign(groups: dict[str, set[str]]) -> dict[str, str]:
     return out
 
 
+def _case_order(clin: pd.DataFrame, eligible_cases: set[int], min_hours: float, seed: int, one_per_patient: bool) -> pd.DataFrame:
+    """Eligible cases in the one fixed random order every raw-case choice uses."""
+    c = clin[clin.caseid.isin(eligible_cases)].copy()
+    if {"casestart", "caseend"} <= set(c.columns):
+        c = c[(c.caseend - c.casestart) >= min_hours * 3600]
+    c["pkey"] = "vitaldb:" + c.subjectid.astype(int).astype(str)
+    c = c.iloc[np.random.default_rng(seed).permutation(len(c))]
+    return c.drop_duplicates("pkey") if one_per_patient else c
+
+
 def select_raw_cases(clin: pd.DataFrame, eligible_cases: set[int], taken: dict[str, str],
                      n_dev: int, n_test: int, min_hours: float, seed: int,
                      one_per_patient: bool = True) -> tuple[list[int], list[int]]:
@@ -38,14 +48,7 @@ def select_raw_cases(clin: pd.DataFrame, eligible_cases: set[int], taken: dict[s
     Dev patients must be new (in no group); test patients may already be test
     (e.g. PulseDB calibration-free test patients) but never train or dev.
     Selection uses no BP information."""
-    c = clin[clin.caseid.isin(eligible_cases)].copy()
-    if {"casestart", "caseend"} <= set(c.columns):
-        c = c[(c.caseend - c.casestart) >= min_hours * 3600]
-    c["pkey"] = "vitaldb:" + c.subjectid.astype(int).astype(str)
-    rng = np.random.default_rng(seed)
-    c = c.iloc[rng.permutation(len(c))]
-    if one_per_patient:
-        c = c.drop_duplicates("pkey")
+    c = _case_order(clin, eligible_cases, min_hours, seed, one_per_patient)
     fresh = c[~c.pkey.isin(taken)]
     dev = fresh.head(n_dev)
     rest = c[~c.pkey.isin(dev.pkey) & c.pkey.map(lambda p: taken.get(p, "test") == "test")]
@@ -144,4 +147,19 @@ def add_patients(doc: dict, groups: dict[str, list[str]]) -> dict:
         raise SplitError(f"already in the split: {sorted(known)[:3]}")
     cp = {int(k): v for k, v in doc["case_patient"].items()}
     return build_split_doc({**doc["patients"], **new}, doc["raw_vitaldb_cases"], cp,
+                           meta={**doc["meta"], "extends": doc["sha1"]})
+
+
+def add_test_cases(doc: dict, clin: pd.DataFrame, eligible_cases: set[int], n_total: int,
+                   min_hours: float, seed: int) -> dict:
+    """Bring the raw VitalDB test cases to n_total with patients who are in no group yet: the
+    next ones in the random order phase 1 used. Nobody changes group; no BP information is used."""
+    c = _case_order(clin, eligible_cases, min_hours, seed, True)
+    old = doc["raw_vitaldb_cases"]["test"]
+    new = c[~c.pkey.isin(doc["patients"])].head(max(0, n_total - len(old)))
+    if len(old) + len(new) < n_total:
+        raise SplitError(f"only {len(new)} new patients for {n_total - len(old)} more test cases")
+    cp = {int(k): v for k, v in doc["case_patient"].items()} | {int(r.caseid): r.pkey for r in new.itertuples()}
+    return build_split_doc({**doc["patients"], **{p: "test" for p in new.pkey}},
+                           {**doc["raw_vitaldb_cases"], "test": old + new.caseid.astype(int).tolist()}, cp,
                            meta={**doc["meta"], "extends": doc["sha1"]})

@@ -23,11 +23,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config")
     ap.add_argument("--limit", type=int, default=None, help="only the first N cases (smoke test)")
+    ap.add_argument("--group", choices=("dev", "test"), help="default: both")
     args = ap.parse_args()
     cfg = load_config(args.config)
     split = load_split(Path(cfg.paths.work_dir))
     trks = load_track_index(work_path(cfg, "cache", "vitaldb_trks.csv"))
-    cases = split["raw_vitaldb_cases"]["dev"] + split["raw_vitaldb_cases"]["test"]
+    cases = [c for g in ([args.group] if args.group else ("dev", "test")) for c in split["raw_vitaldb_cases"][g]]
     if args.limit:
         cases = cases[: args.limit]
     out_dir = work_path(cfg, "raw_vitaldb", "x").parent

@@ -67,10 +67,11 @@ def main():
     ap.add_argument("--config")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--group", choices=("dev", "test"), help="default: both")
     args = ap.parse_args()
     cfg = load_config(args.config)
     split = load_split(Path(cfg.paths.work_dir))
-    jobs = [(c, g, cfg) for g in ("dev", "test") for c in split["raw_vitaldb_cases"][g]]
+    jobs = [(c, g, cfg) for g in ([args.group] if args.group else ("dev", "test")) for c in split["raw_vitaldb_cases"][g]]
     if args.limit:
         jobs = jobs[: args.limit]
     res = []

@@ -9,6 +9,7 @@ The clone hides git's output because an error message could contain the token.
 """
 from __future__ import annotations
 
+import filecmp
 import glob
 import os
 import shutil
@@ -30,7 +31,14 @@ STAGES = {
         "steps": [("12_select_setting.py", "--seed", "0")],
         "show": ["reports/settings.png"],
     },
-    "phase5": None, "phase6": None, "phase7data": None, "phase7": None, "phase9": None,      # filled in as each phase is written
+    # test cases, waveforms and reference BP only. Quality levels and PAT come in phase 7, after every
+    # threshold is fixed on development patients (plan 5.8).
+    "phase7data": {
+        "copy": {"train/vitaldb.npz": ("splits",), "cache/vitaldb_trks.csv": ("cache", "raw_vitaldb")},
+        "steps": [("13_extend_test.py",), ("03_fetch_raw_vitaldb.py", "--group", "test"),
+                  ("04_make_targets.py", "--group", "test", "--workers", "4")],
+    },
+    "phase5": None, "phase6": None, "phase7": None, "phase9": None,      # filled in as each phase is written
 }
 
 
@@ -48,12 +56,14 @@ def run(script, *args, env=None):
 
 
 def find(root: Path, rel: str) -> Path:
-    """The attached ratta_work folder that holds `rel`; the newest file wins if several do."""
+    """The attached ratta_work folder that holds `rel`. Different files of that name in two inputs
+    are an error: file dates say nothing in /kaggle/input, so guessing could pick an old split."""
     hits = glob.glob(str(root / "**" / "ratta_work" / rel), recursive=True)
     if not hits:
         raise RuntimeError(f"no attached input holds ratta_work/{rel}: the output of the phase that makes it is not attached")
-    best = max(hits, key=os.path.getmtime)
-    return Path(best[: -len(rel) - 1])
+    if any(not filecmp.cmp(hits[0], h, shallow=False) for h in hits[1:]):
+        raise RuntimeError(f"attached inputs hold different versions of ratta_work/{rel}: {sorted(hits)}")
+    return Path(hits[0][: -len(rel) - 1])
 
 
 def main(stage: str, root="/kaggle/input", work="/kaggle/working/ratta_work", install=True):

@@ -41,7 +41,8 @@ vitaldb:
   fs_native: 500
   min_case_hours: 1.0
   n_dev_cases: 50
-  n_test_cases: 100
+  n_test_cases: 100               # phase 1 draw; kept so that split 2918b881 can be rebuilt
+  n_test_cases_total: 300         # 2026-12-23, before any test result: 84 usable test patients were too few
   one_case_per_patient: true
   download_workers: 4
 

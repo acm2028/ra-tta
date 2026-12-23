@@ -15,7 +15,7 @@ from synth import synth_record, write_fake_subset  # noqa: E402
 
 from ratta.config import load_config  # noqa: E402
 from ratta.data.mapping import id_digits, map_pulsedb_vitaldb, per_subject_demographics  # noqa: E402
-from ratta.data.split import (SplitError, assert_no_overlap, assign, build_split_doc,  # noqa: E402
+from ratta.data.split import (add_test_cases, SplitError, assert_no_overlap, assign, build_split_doc,  # noqa: E402
                               select_raw_cases, split_mimic)
 from ratta.io.pulsedb import PulseDBSubset, guess_fields, identify_channels  # noqa: E402
 from ratta.signal.abp import detect_abp_beats, window_targets  # noqa: E402
@@ -123,6 +123,23 @@ def test_raw_case_selection_and_doc():
     bad["patients"][cp[dev[0]]] = "train"
     with pytest.raises(SplitError):
         assert_no_overlap(bad)
+
+
+def test_added_test_cases_are_the_next_in_the_same_order():
+    clin = pd.DataFrame({"caseid": range(1, 401), "subjectid": [i // 2 for i in range(1, 401)],
+                         "casestart": 0, "caseend": [7200] * 400})
+    cp = {int(r.caseid): f"vitaldb:{r.subjectid}" for r in clin.itertuples()}
+    base = {"train": {f"vitaldb:{i}" for i in range(50)}, "test": {f"vitaldb:{i}" for i in range(50, 60)}}
+    pick = lambda n: select_raw_cases(clin, set(range(1, 401)), assign(base), 20, n, 1.0, seed=1)
+    dev, test = pick(40)
+    pg = assign({"train": base["train"], "dev": {cp[c] for c in dev}, "test": base["test"] | {cp[c] for c in test}})
+    old = build_split_doc(pg, {"dev": dev, "test": test}, {c: cp[c] for c in dev + test}, meta={})
+    new = add_test_cases(old, clin, set(range(1, 401)), 90, 1.0, seed=1)
+    assert set(new["raw_vitaldb_cases"]["test"]) == set(pick(90)[1]) and new["raw_vitaldb_cases"]["dev"] == sorted(dev)
+    assert all(new["patients"][p] == g for p, g in old["patients"].items())
+    assert new["counts"]["test"] == old["counts"]["test"] + 50 and new["counts"]["train"] == 50
+    with pytest.raises(SplitError):
+        add_test_cases(old, clin, set(range(1, 401)), 300, 1.0, seed=1)
 
 
 def test_mimic_split():
