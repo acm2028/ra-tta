@@ -66,6 +66,29 @@ ICU model on surgery patients, stage B, 384 updates, 42 harmful, seed 0.
 The model-internal checks find large updates, not bad ones: among large updates none separates harm from
 help. The harm is in the BP level, and PAT carries no level information.
 
+## Can the harm be avoided? (remedy round, 24 December) Not by what was tried
+
+`scripts/20_remedy.py`; three seeds; only windows after the first scheduled update; rules fixed before the run. Error = SBP + DBP
+error against the frozen model. Harmed against the frozen model, averaged over the seeds.
+
+| Method | ICU model, 37 surgery patients: error, harmed | Surgery model, 192 ICU patients: error, harmed | Surgery model, 37 surgery patients: error, harmed |
+|---|---|---|---|
+| Update from one patient, stage B | -3.75, 24% | +0.21, 22% | 0.00, 0% |
+| Update from one patient, stage A | -7.10, 30% | -1.06, 19% | -0.14, 24% |
+| Update from many patients, stage B | -5.31, 27% | -0.70, 1% | 0.00, 0% |
+| Update from many patients, stage A | -8.68, 32% | -2.47, 37% | -0.08, 5% |
+| One cuff reading, kept as it is | -7.19, 27% | -11.35, 31% | +5.73, 68% |
+| One cuff reading + frozen model's changes | -8.46, 32% | -9.54, 33% | -1.80, 43% |
+| One cuff reading + stage B's changes | -4.93, 43% | -8.10, 41% | -1.80, 43% |
+
+- **Updating from many patients of the new hospital** does not harm fewer patients in S1a (10 against 9 for stage B, 12 against 11 for
+  stage A). In S1b stage B harms far fewer (1 against 43) but also gains little, and stage A harms more (71 against 37).
+- **One cuff reading before the first update** lowers the average error a lot between hospitals, but about a third of the patients still get
+  worse, above the 10% limit of the rule. One early reading does not stay valid while BP moves for hours.
+- **After a reading, updating makes the average worse:** +3.5 (stage B) and +3.3 (stage A) in S1a, +1.4 and +0.4 in S1b, all intervals above 0.
+- **The model adds to the reading** only where it was trained: -7.5 (-11.1 to -4.5) at the same hospital, -1.3 (-2.6 to -0.1) for the ICU
+  model on surgery patients. For the surgery model on ICU patients, keeping the reading alone is better by 1.8 (0.8 to 2.9).
+
 ## Limits
 
 - 40 surgery development patients; the ICU model is weak.

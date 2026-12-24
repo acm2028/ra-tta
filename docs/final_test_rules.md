@@ -1,7 +1,7 @@
 # Final test: draft rules
 
 **Draft of 24 December 2026, not agreed yet.** Nothing runs on the kept-apart patients before the student
-and the supervisor agree. If a remedy works on development patients, it is added here first.
+and the supervisor agree. No remedy tried on development patients removed the harm (24 December), so none is added here.
 
 | | Test A (main) | Test B |
 |---|---|---|

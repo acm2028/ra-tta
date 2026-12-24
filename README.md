@@ -18,7 +18,7 @@ worse when such a model updates itself, and does the average hide it?**
 | 5 | Label-free updates and the patients they harm | done, checkpoint 5 passed for the ICU model on surgery patients |
 | 6 | Can PAT find harmful updates? | done, **no** |
 | S1b | Opposite direction: surgery model on ICU patients | done, mixed result |
-| Remedy | Hospital-level updates; one cuff reading | running, development patients |
+| Remedy | Hospital-level updates; one cuff reading | done, neither removes the harm |
 | Final test | 240 surgery test patients and 1,300 ICU patients kept apart | not started; waits for the rules to be agreed |
 
 No model or PAT result has been computed on the 240 test patients.
