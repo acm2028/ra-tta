@@ -4,6 +4,8 @@ ssa_b  SSA loss on the adapter output; only the residual adapter moves (proposed
 ssa_a  SSA loss on the encoder output; affine parameters of the normalization layers move, and
        those layers use and store batch statistics during an update (the original's image setting)
 ssl    masked reconstruction through the frozen decoder; only the adapter moves (Jo-inspired)
+bn     no learning: the statistics of the normalization layers become a mix of the source's and the
+       patient's (lr = weight of the patient's), layer by layer, always starting from the source's
 
 Written from the SSA paper (Adachi et al., ICLR 2025); no code of the authors is used.
 Nothing here ever receives a blood pressure label.
@@ -77,13 +79,18 @@ class Adapter:
         self.m.requires_grad_(False)
         self.S = subspace(ssa, self.m.head, var_frac)
         self.bn = [q for q in self.m.encoder.modules() if isinstance(q, nn.BatchNorm1d)]
-        self.params = ([p for q in self.bn for p in (q.weight, q.bias)] if method == "ssa_a" else list(self.m.adapter.parameters()))
+        self.full = method in ("ssa_a", "bn")                              # the encoder itself changes
+        self.params = ([p for q in self.bn for p in (q.weight, q.bias)] if method == "ssa_a" else [] if method == "bn" else list(self.m.adapter.parameters()))
+        self.source_stats = [(q.running_mean.clone(), q.running_var.clone()) for q in self.bn]
         for p in self.params:
             p.requires_grad_(True)
         self.gen = torch.Generator(device=self.S["mean"].device).manual_seed(seed)
 
     def update(self, x, z=None):
         """x: buffer windows; z: their frozen-encoder features (adapter methods only)."""
+        if self.method == "bn":
+            self.mix_statistics(x)
+            return float("nan"), float("nan")
         opt, losses = torch.optim.Adam(self.params, lr=self.lr), []
         for q in self.bn if self.method == "ssa_a" else []:
             q.train()
@@ -101,6 +108,20 @@ class Adapter:
             losses.append(float(loss.detach()))
         self.m.eval()
         return losses[0], losses[-1]
+
+    @torch.no_grad()
+    def mix_statistics(self, x):
+        """Every layer sees inputs that the layers before it have already normalized with the mix."""
+        def before(q, inp, k):
+            (m, v), b = self.source_stats[k], inp[0]
+            q.running_mean.copy_((1 - self.lr) * m + self.lr * b.mean((0, 2)))
+            q.running_var.copy_((1 - self.lr) * v + self.lr * b.var((0, 2), unbiased=False))
+        hooks = [q.register_forward_pre_hook(lambda q, inp, k=k: before(q, inp, k)) for k, q in enumerate(self.bn)]
+        try:
+            self.m.encoder(x)
+        finally:
+            for h in hooks:
+                h.remove()
 
     def update_cohort(self, X, Z, steps, batch, seed):
         """Hospital-level update: the same loss, but every batch mixes windows of many patients, so a
@@ -120,7 +141,7 @@ class Adapter:
 
     @torch.no_grad()
     def predict(self, x, z=None):
-        h = self.m.features(x) if self.method == "ssa_a" else self.m.adapter(z)
+        h = self.m.features(x) if self.full else self.m.adapter(z)
         return (self.m.head(h) * self.m.y_sd + self.m.y_mean).cpu().numpy()
 
     @torch.no_grad()
@@ -149,7 +170,9 @@ def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=
     """Unconditional adaptation: every update is kept. Returns predictions made with the parameters
     in force when each window was read and, with horizon > 0, the candidate and the previous model
     on the windows after every update. With probe (window indices) a third array holds, for every
-    window, the mean prediction on the probe windows by the model in force at that window."""
+    window, the mean prediction on the probe windows by the model in force at that window. probe can
+    also be {name: [indices per stretch]}, stretch 0 being the windows before the first update; the
+    third result is then {name: array}."""
     if z is None and method != "ssa_a":
         with torch.no_grad():
             z = model.encoder(x)
@@ -158,10 +181,15 @@ def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=
     ends = [u["t"] for u in sch["updates"]] + [len(x)]
     P, log = np.zeros((len(x), 2), np.float32), []
     P[: ends[0]] = A.predict(x[: ends[0]], sub(z, slice(0, ends[0])))
-    R = np.zeros_like(P)
-    at_probe = lambda: A.predict(x[probe], sub(z, probe)).mean(0) if probe is not None else 0
-    R[: ends[0]] = at_probe()
-    for u, e in zip(sch["updates"], ends[1:]):
+    many = probe if isinstance(probe, dict) else {} if probe is None else {"": [probe] * len(ends)}
+    R = {k: np.zeros_like(P) for k in many}
+
+    def at_probe(k, w):
+        for name, i in many.items():
+            R[name][w] = A.predict(x[i[k]], sub(z, i[k])).mean(0)
+
+    at_probe(0, slice(0, ends[0]))
+    for n, (u, e) in enumerate(zip(sch["updates"], ends[1:]), 1):
         t, w = u["t"], slice(u["t"], u["t"] + horizon)
         old = A.predict(x[w], sub(z, w)) if horizon else None
         b = torch.as_tensor(u["buffer"], device=x.device)
@@ -171,5 +199,5 @@ def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=
             r |= {"current": old, "candidate": A.predict(x[w], sub(z, w)), "state": A.state()}
         log.append(r)
         P[t:e] = A.predict(x[t:e], sub(z, slice(t, e)))
-        R[t:e] = at_probe()
-    return (P, log) if probe is None else (P, log, R)
+        at_probe(n, slice(t, e))
+    return (P, log) if probe is None else (P, log, R if isinstance(probe, dict) else R[""])

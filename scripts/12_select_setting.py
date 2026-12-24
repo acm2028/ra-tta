@@ -38,7 +38,7 @@ def main():
     f = lambda r, k, ci: f"{r[k]:.2f} ({r[ci][0]:.2f}-{r[ci][1]:.2f})"
     for src in ("mimic", "vitaldb"):
         J, C = {}, {}
-        for s in cfg.settings:
+        for s in cfg.compared_settings:
             p = R / f"frozen_{src}_{s}_seed{a.seed}.json"
             if p.exists():
                 J[s] = json.loads(p.read_text())
@@ -50,7 +50,7 @@ def main():
         o = J[best]["early_stopping_patients"]["sbp"]
         usable = o["relative_mae_ci"][1] < 1 and o["relative_tracking_ci"][1] < 1
         out[src] = {"chosen": best, "usable": bool(usable), "settings_run": list(J),
-                    "missing": [s for s in cfg.settings if s not in J],
+                    "missing": [s for s in cfg.compared_settings if s not in J],
                     "chosen_minus_other": {s: paired(C[best], C[s], cfg.seed) for s in C if s != best}}
         md += [f"## {src}: chosen **{best}**, usable: **{'yes' if usable else 'NO'}**", "",
                "| Setting | best epoch | SBP+DBP MAE | SBP rel. MAE | SBP rel. tracking | DBP rel. MAE | DBP rel. tracking | "
@@ -79,7 +79,7 @@ def plot(R, cfg, seed):
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(1, 2, figsize=(13, 4))
     for x, src in zip(ax, ("mimic", "vitaldb")):
-        for s in cfg.settings:
+        for s in cfg.compared_settings:
             p = R / f"frozen_{src}_{s}_seed{seed}.json"
             if p.exists():
                 l = json.loads(p.read_text())["log"]

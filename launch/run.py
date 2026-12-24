@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 # need: file that identifies an attached output -> folders linked from it into the work folder
 # copy: folders copied instead (they are written to). steps: (script, args...).
+# first: steps before those of keep_going.
 # keep_going: a failed step does not stop the others; the run fails only if all of them fail.
 SETTINGS = ("base", "reg", "reg_small", "reg_mixup")
 STAGES = {
@@ -85,6 +86,16 @@ STAGES = {
         "need": {"train/vitaldb.npz": ("train", "streams"), "reports/seeds.json": ("models",)},
         "copy": {"train/vitaldb.npz": ("splits",), "reports/seeds.json": ("reports",)},
         "steps": [("20_remedy.py", "--seeds", "0", "1", "2")],
+    },
+    # Second architecture, then the final test's own code on development patients (both architectures).
+    # Runs in ra-tta-phase-9; attach phase 4a and the output of ra-tta-phase-7.
+    "rehearsal": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams")},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/seeds.json": ("models", "reports")},
+        "first": [("21_final_test.py", "--group", "dev", "--net", "resnet")],
+        "keep_going": [("10_train_frozen.py", "--source", c, "--setting", t, "--seed", s) for s in "012" for c, t in (("mimic", "inception"), ("vitaldb", "inception_mixup"))],
+        "steps": [("21_final_test.py", "--group", "dev", "--net", "inception")],
     }, "phase7": None, "phase9": None,      # the final test run and the paper's statistics, once their rules are agreed
 }
 
@@ -146,6 +157,8 @@ def main(stage: str, root="/kaggle/input", work="/kaggle/working/ratta_work", in
             raise RuntimeError("no GPU: set Accelerator to GPU T4")
     print(f"stage {stage} | code {commit}", flush=True)
     env, failed = {**os.environ, "RATTA_WORK_DIR": str(W)}, []
+    for step in S.get("first", []):
+        run(*step, env=env)
     many = S.get("keep_going", [])
     for step in many:
         print(f"\n===== {' '.join(step)} =====", flush=True)

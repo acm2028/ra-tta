@@ -71,7 +71,7 @@ ratta/data/mapping.py           PulseDB id -> VitalDB patient, checked against d
 ratta/data/split.py             patient-level split, versioned with a sha1, zero overlap asserted
 ratta/data/vitaldb_train.py     PulseDB-VitalDB training patients as one array
 ratta/signal/                   filters, arterial beats, R-peaks, pulse fiducials, PAT, signal quality
-ratta/model.py                  residual 1D-CNN, residual adapter, linear head, evidential head, decoder
+ratta/model.py                  residual 1D-CNN and inception network, residual adapter, linear head, evidential head, decoder
 ratta/tta.py                    SSA (stages A and B), reconstruction, update schedules, hospital-level update
 ratta/metrics.py                per-patient error, split into level (offset) and tracking
 ratta/witness.py                PAT and pulse-shape witnesses, agreement with SBP changes
@@ -100,6 +100,7 @@ ratta/verify.py                 label-free scores of an update, AUROC with a pat
 | `18_seed_summary` | seeds | all training seeds side by side; one setting per method |
 | `19_who_is_harmed` | seeds | exploratory: harm against distance from the source's average BP |
 | `20_remedy` | remedy | hospital-level updates and one cuff reading |
+| `21_final_test` | final | the final test, and its rehearsal on development patients with the same code |
 
 ## Rules the code keeps
 

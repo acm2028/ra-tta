@@ -42,12 +42,12 @@ def load(name):
     return m
 
 
-def patients(d, split, cfg, dev):
-    """Development patients as sequences in recorded order, and how those sequences lie in time."""
+def patients(d, split, cfg, dev, which="dev"):
+    """Patients of one group (development unless asked otherwise) as sequences in recorded order, and how those sequences lie in time."""
     O, D, T = cfg.opposite, {}, []
     sub = d["subject"].astype(str)
     group = np.array([split["patients"].get(f"mimic:{s}") for s in np.unique(sub)])
-    ids = np.unique(sub)[group == "dev"]
+    ids = np.unique(sub)[group == which]
     y = d["pulsedb"] if cfg.mimic.labels == "pulsedb" else d["own"]
     X = d["x"]
     for s in ids[: O.max_patients or None]:

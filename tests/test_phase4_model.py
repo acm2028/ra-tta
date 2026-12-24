@@ -166,3 +166,11 @@ def test_training_end_to_end(tmp_path):
     tot = {s: j["early_stopping_patients"]["sbp"]["mae"] + j["early_stopping_patients"]["dbp"]["mae"] for s, j in (("base", d), ("reg_mixup", d2))}
     assert o["chosen"] == min(tot, key=tot.get) and o["missing"] == ["reg", "reg_small"]
     assert cmd("10_train_frozen.py", "--source", "mimic", "--setting", "nope").returncode != 0
+    c["model"].update(inception_filters=8, inception_kernels=[19, 9, 5])
+    c["settings"]["inception"]["train"].update(ema=.9, lr=.004)
+    (tmp_path / "c.yaml").write_text(yaml.safe_dump(c))
+    r = cmd("10_train_frozen.py", "--source", "mimic", "--setting", "inception", "--epochs", "6")              # the second architecture learns the same task
+    assert r.returncode == 0, r.stderr[-3000:]
+    d3 = json.loads((tmp_path / "reports" / "frozen_mimic_inception_seed0.json").read_text())
+    assert d3["early_stopping_patients"]["sbp"]["relative_mae"] < .9, r.stdout
+    assert torch.load(tmp_path / "models" / "mimic_inception_seed0.pt", weights_only=False)["model_cfg"]["backbone"] == "inception"

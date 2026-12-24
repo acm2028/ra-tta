@@ -39,6 +39,46 @@ class Encoder(nn.Module):
         return self.proj(torch.cat([h.mean(-1), h.amax(-1)], 1))
 
 
+class InceptionBlock(nn.Module):
+    """Three kernel lengths side by side plus a pooled path (InceptionTime)."""
+
+    def __init__(self, i, f, kernels, drop):
+        super().__init__()
+        self.neck = nn.Conv1d(i, f, 1, bias=False)
+        self.convs = nn.ModuleList([nn.Conv1d(f, f, k, padding=k // 2, bias=False) for k in kernels])
+        self.pool = nn.Conv1d(i, f, 1, bias=False)
+        self.norm, self.drop = nn.BatchNorm1d(f * (len(kernels) + 1)), nn.Dropout(drop)
+
+    def forward(self, x):
+        h = self.neck(x)
+        return self.drop(F.relu(self.norm(torch.cat([c(h) for c in self.convs] + [self.pool(F.max_pool1d(x, 3, 1, 1))], 1))))
+
+
+class InceptionEncoder(nn.Module):
+    """Second architecture: six inception blocks with a shortcut around every three, pooled and
+    projected like the residual network, so that every update method applies to it unchanged."""
+
+    def __init__(self, m):
+        super().__init__()
+        f, ks = m["inception_filters"], m["inception_kernels"]
+        w = f * (len(ks) + 1)
+        self.stem = nn.Sequential(nn.Conv1d(2, f, 15, stride=2, padding=7, bias=False), nn.BatchNorm1d(f), nn.ReLU())
+        self.blocks = nn.ModuleList([InceptionBlock(f if k == 0 else w, f, ks, m["dropout"]) for k in range(6)])
+        self.skips = nn.ModuleList([nn.Sequential(nn.Conv1d(i, w, 1, bias=False), nn.BatchNorm1d(w)) for i in (f, w)])
+        self.proj = nn.Linear(2 * w, m["latent"])
+
+    def forward(self, x):
+        h = F.max_pool1d(self.stem(x), 2)
+        for g in range(2):
+            r = h
+            for b in self.blocks[3 * g: 3 * g + 3]:
+                h = b(h)
+            h = F.relu(h + self.skips[g](r))
+            if g == 0:
+                h = F.max_pool1d(h, 2)
+        return self.proj(torch.cat([h.mean(-1), h.amax(-1)], 1))
+
+
 class Adapter(nn.Module):
     """a(z) = z + W2 sigma(W1 z), W2 initialised to zero (plan 5.6, stage B)."""
 
@@ -67,7 +107,7 @@ class BPModel(nn.Module):
     def __init__(self, m, y_mean=(0., 0.), y_sd=(1., 1.)):
         super().__init__()
         d = m["latent"]
-        self.encoder, self.adapter, self.head = Encoder(m), Adapter(d, m["adapter_hidden"]), nn.Linear(d, 2)
+        self.encoder, self.adapter, self.head = {"resnet": Encoder, "inception": InceptionEncoder}[m.get("backbone", "resnet")](m), Adapter(d, m["adapter_hidden"]), nn.Linear(d, 2)
         self.nig, self.decoder = nn.Linear(d, 8), Decoder(d)
         self.register_buffer("y_mean", torch.tensor(y_mean, dtype=torch.float32))
         self.register_buffer("y_sd", torch.tensor(y_sd, dtype=torch.float32))

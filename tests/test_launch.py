@@ -56,5 +56,5 @@ def test_two_different_versions_of_an_input_are_refused(box, tmp_path):
 
 def test_every_script_of_every_stage_exists():
     for s in filter(None, L.STAGES.values()):
-        for step in s.get("keep_going", []) + s.get("steps", []):
+        for step in s.get("first", []) + s.get("keep_going", []) + s.get("steps", []):
             assert (ROOT / "scripts" / step[0]).exists(), step

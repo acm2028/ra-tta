@@ -44,7 +44,7 @@ def boot(v, seed, n=5000):
 
 def load_model(path, split, dev):
     k = torch.load(path, map_location="cpu", weights_only=False)
-    if k["split"] != split["sha1"]:
+    if k["split"] not in (split["sha1"], split.get("meta", {}).get("extends")):      # a later split only adds patients; nobody changes group
         sys.exit(f"{path.name} was trained on split {k['split'][:8]}, not {split['sha1'][:8]}")
     m = BPModel(k["model_cfg"]).to(dev).eval()
     m.load_state_dict(k["state"])

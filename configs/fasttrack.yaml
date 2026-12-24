@@ -98,6 +98,9 @@ model:                            # plan 0: residual 1D-CNN, adapter, linear hea
   latent: 128
   adapter_hidden: 32
   dropout: 0.1
+  backbone: resnet                # resnet or inception (second architecture, 2026-12-24)
+  inception_filters: 32
+  inception_kernels: [39, 19, 9]
 
 train:
   seeds: [0, 1, 2]
@@ -122,6 +125,7 @@ train:
 
 # Training settings compared on 2026-12-23, fixed before the runs. Selection: lowest mean
 # per-patient SBP + DBP MAE on the early-stopping patients of the model's own source.
+compared_settings: [base, reg, reg_small, reg_mixup]
 settings:
   base: {}
   reg:
@@ -133,6 +137,13 @@ settings:
   reg_mixup:
     train: {epochs: 15, lr: 0.0003, weight_decay: 0.05, ema: 0.999, noise_sd: 0.1, cutout_frac: 0.15, ecg_drop: 0.15, mixup: 0.4}
     model: {dropout: 0.3}
+  # Second architecture, 2026-12-24: the training values of the setting chosen for each source, not compared again.
+  inception:                      # MIMIC (values of reg_small)
+    train: {epochs: 15, lr: 0.0003, weight_decay: 0.05, ema: 0.999, noise_sd: 0.1, cutout_frac: 0.15, ecg_drop: 0.15}
+    model: {dropout: 0.3, backbone: inception}
+  inception_mixup:                # VitalDB (values of reg_mixup)
+    train: {epochs: 15, lr: 0.0003, weight_decay: 0.05, ema: 0.999, noise_sd: 0.1, cutout_frac: 0.15, ecg_drop: 0.15, mixup: 0.4}
+    model: {dropout: 0.3, backbone: inception}
 
 window:
   fs_model: 125
@@ -239,3 +250,26 @@ remedy:                           # script 20; fixed 2026-12-24 before any resul
     same: {ssa_b: {lr: 0.0003, steps: 1, var_frac: 0.95}, ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}}
   max_harmed: 0.10
   max_extra_error: 1.0            # mmHg, SBP + DBP MAE, against the patient-level update
+
+final:                            # script 21: the final test, rehearsed on development patients with the same code
+  models: {resnet: {mimic: reg_small, vitaldb: reg_mixup}, inception: {mimic: inception, vitaldb: inception_mixup}}
+  updates:                        # one setting per method for all seeds and both architectures, chosen on development patients
+    s1a:
+      ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}
+      ssa_a: {lr: 0.0003, steps: 10, var_frac: 0.95}
+      ssl: {lr: 0.001, steps: 30, var_frac: 0.95}
+      bn: {lr: null, steps: 1, var_frac: 0.95}       # set after the rehearsal, by the lowest error
+    s1b:
+      ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99} # carried over from S1a: the best setting here changes nothing
+      ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}
+      ssl: {lr: 0.001, steps: 30, var_frac: 0.95}
+      bn: {lr: null, steps: 1, var_frac: 0.95}
+  bn_tried: [0.1, 0.3, 1.0]
+  primary: {s1a: ssa_b, s1b: ssa_a}
+  min_share: 0.10                 # harm is confirmed above this share (exact 95% lower limit)
+  max_rise: 1.0                   # mmHg: the average hides it if the mean error rises by less than this
+  ref_windows: 3                  # one cuff reading = mean of the last three scored windows
+  reading_every: [0, 3, 1]        # a new reading at every n-th update; 0 = only before the first
+  gate_margin: [0.0, 5.0]         # mmHg by which the update must be closer to the reading than the frozen model
+  low_sbp: 90
+  high_sbp: 140
