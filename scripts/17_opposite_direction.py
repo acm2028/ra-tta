@@ -55,7 +55,7 @@ def patients(d, split, cfg, dev):
         i = i[np.argsort(d["segment"][i], kind="stable")]
         n, t = len(i), d["t_s"][i]
         u = segment_schedule(n, O.batch, O.every_segments)
-        D[str(s)] = {"x": torch.as_tensor(X[i]).to(dev).float(), "y": y[i], "ok": np.ones(n, bool), "minute": 2 * np.arange(n),      # no neighbouring minutes
+        D[str(s)] = {"x": torch.as_tensor(X[i]).to(dev).float(), "y": y[i], "ok": np.ones(n, bool), "clean": np.ones(n, bool), "minute": 2 * np.arange(n),      # no neighbouring minutes
                      "sch": {"updates": u}, "first": u[0]["t"] if u else n}
         g = np.diff(t)
         T.append((np.nanmean(g > 0) if np.isfinite(g).any() else np.nan, np.nanmedian(g[g > 0]) if (g > 0).any() else np.nan, float((d["segment"][i][-1] - d["segment"][i][0]) / max(n - 1, 1))))

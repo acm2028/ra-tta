@@ -224,3 +224,18 @@ opposite:                         # S1b: surgery model on ICU patients; fixed 20
 direction:                        # hypothesis formed on S1a, seed 0: the level is pulled one way for everybody, and
   min_harmed: 10                  # harm sits at the matching end of the BP range. Supported: the 95% patient interval
                                   # of the AUROC of true mean BP is above 0.5; tested only with this many harmed patients
+
+remedy:                           # script 20; fixed 2026-12-24 before any result of it
+  folds: 5                        # hospital-level statistics never include the patient who is scored
+  windows_per_patient: 64
+  ref_windows: 3                  # one cuff reading = mean of the last three scored windows before the first update
+  cuff_noise_sd: 5.0              # mmHg, repeated with this random cuff error
+  hospital:                       # settings tried; the lowest mean SBP + DBP MAE over the three seeds is used
+    ssa_b: {lr: 0.001, var_frac: 0.99, steps: [30, 100, 300]}
+    ssa_a: {lr: 0.0003, var_frac: 0.95, steps: [10, 30, 100]}
+  patient:                        # patient-level settings, one for all seeds, chosen on 2026-12-23
+    s1a: {ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}, ssa_a: {lr: 0.0003, steps: 10, var_frac: 0.95}}
+    s1b: {ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}, ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}}   # stage B: S1a's setting, because the best one changes nothing
+    same: {ssa_b: {lr: 0.0003, steps: 1, var_frac: 0.95}, ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}}
+  max_harmed: 0.10
+  max_extra_error: 1.0            # mmHg, SBP + DBP MAE, against the patient-level update

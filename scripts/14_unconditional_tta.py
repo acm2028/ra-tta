@@ -109,6 +109,21 @@ def harmful_updates(D, logs, cfg, min_scored=60):
     return pd.DataFrame(rows)
 
 
+def streams(W, split, cfg, dev, group="dev"):
+    """Raw VitalDB streams of one group with their update schedule."""
+    D = {}
+    for c in split["raw_vitaldb_cases"][group]:                    # development patients unless asked otherwise
+        f = W / "streams" / f"{c}.npz"
+        if f.exists():
+            d = np.load(f)
+            ok = (d["level"] >= 1) & np.isfinite(d["y"]).all(1)
+            if ok.sum() >= 30:
+                s = schedule(d["level"], cfg.tta)
+                D[c] = {"x": torch.as_tensor(d["x"]).to(dev).float(), "y": d["y"], "ok": ok, "minute": d["minute"], "sch": s, "clean": d["level"] == 2,
+                        "first": s["updates"][0]["t"] if s["updates"] else len(ok)}
+    return D
+
+
 def adapt_all(model, k, D, cfg, seed, tag_out, H, min_scored=60, extra=None, save=None, note=""):
     """Every method on every patient of D: tries its grid, then keeps the best setting (lowest mean
     per-patient SBP + DBP MAE), SSA's original setting and the settings in `extra` ({tag: setting})."""
@@ -202,18 +217,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     cfg, dev = load_config(a.config), "cuda" if torch.cuda.is_available() else "cpu"
-    W, C, split = Path(cfg.paths.work_dir), cfg.tta, load_split(Path(cfg.paths.work_dir))
+    W, split = Path(cfg.paths.work_dir), load_split(Path(cfg.paths.work_dir))
     chosen = json.loads((W / "reports" / "settings.json").read_text())
-    D = {}
-    for c in split["raw_vitaldb_cases"]["dev"]:                    # development patients only
-        f = W / "streams" / f"{c}.npz"
-        if f.exists():
-            d = np.load(f)
-            ok = (d["level"] >= 1) & np.isfinite(d["y"]).all(1)
-            if ok.sum() >= 30:
-                s = schedule(d["level"], C)
-                D[c] = {"x": torch.as_tensor(d["x"]).to(dev).float(), "y": d["y"], "ok": ok, "minute": d["minute"], "sch": s,
-                        "first": s["updates"][0]["t"] if s["updates"] else len(ok)}
+    D = streams(W, split, cfg, dev)
     print(f"{len(D)} development streams, {sum(bool(d['sch']['updates']) for d in D.values())} long and clean enough to adapt, "
           f"{sum(len(d['sch']['updates']) for d in D.values())} updates per method; device {dev}", flush=True)
     out, md, H = {}, [f"# Phase 5: unconditional label-free adaptation on development patients, seed {a.seed}", ""], 6 * cfg.harm.horizon_min

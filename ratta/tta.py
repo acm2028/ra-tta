@@ -102,6 +102,22 @@ class Adapter:
         self.m.eval()
         return losses[0], losses[-1]
 
+    def update_cohort(self, X, Z, steps, batch, seed):
+        """Hospital-level update: the same loss, but every batch mixes windows of many patients, so a
+        population is compared with a population. X: windows, or Z: their frozen-encoder features."""
+        opt, A = torch.optim.Adam(self.params, lr=self.lr), self.method == "ssa_a"
+        D = X if A else Z
+        g = torch.Generator().manual_seed(seed)
+        for q in self.bn if A else []:
+            q.train()
+        for _ in range(steps):
+            b = D[torch.randint(0, len(D), (batch,), generator=g).to(D.device)]
+            loss = ssa_loss(self.m.features(b) if A else self.m.adapter(b), self.S)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+        self.m.eval()
+
     @torch.no_grad()
     def predict(self, x, z=None):
         h = self.m.features(x) if self.method == "ssa_a" else self.m.adapter(z)
@@ -129,10 +145,11 @@ class Adapter:
         return [p.detach().cpu().numpy().copy() for p in self.params]
 
 
-def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=(0.3, 50), seed=0, z=None):
+def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=(0.3, 50), seed=0, z=None, probe=None):
     """Unconditional adaptation: every update is kept. Returns predictions made with the parameters
     in force when each window was read and, with horizon > 0, the candidate and the previous model
-    on the windows after every update."""
+    on the windows after every update. With probe (window indices) a third array holds, for every
+    window, the mean prediction on the probe windows by the model in force at that window."""
     if z is None and method != "ssa_a":
         with torch.no_grad():
             z = model.encoder(x)
@@ -141,6 +158,9 @@ def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=
     ends = [u["t"] for u in sch["updates"]] + [len(x)]
     P, log = np.zeros((len(x), 2), np.float32), []
     P[: ends[0]] = A.predict(x[: ends[0]], sub(z, slice(0, ends[0])))
+    R = np.zeros_like(P)
+    at_probe = lambda: A.predict(x[probe], sub(z, probe)).mean(0) if probe is not None else 0
+    R[: ends[0]] = at_probe()
     for u, e in zip(sch["updates"], ends[1:]):
         t, w = u["t"], slice(u["t"], u["t"] + horizon)
         old = A.predict(x[w], sub(z, w)) if horizon else None
@@ -151,4 +171,5 @@ def run_stream(model, ssa, x, sch, method, lr, steps, var_frac, horizon=0, mask=
             r |= {"current": old, "candidate": A.predict(x[w], sub(z, w)), "state": A.state()}
         log.append(r)
         P[t:e] = A.predict(x[t:e], sub(z, slice(t, e)))
-    return P, log
+        R[t:e] = at_probe()
+    return (P, log) if probe is None else (P, log, R)

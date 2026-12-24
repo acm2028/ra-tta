@@ -77,6 +77,14 @@ STAGES = {
         "need": {"train/vitaldb.npz": ("train", "streams")},
         "copy": {"train/vitaldb.npz": ("splits",), "reports/seeds.json": ("models", "reports", "tta")},
         "steps": [("17_opposite_direction.py", "--seed", "0"), ("18_seed_summary.py",), ("19_who_is_harmed.py",)],
+    },
+    # Hospital-level updates and one cuff reading against the harmful patient-level updates. Runs in
+    # ra-tta-phase-9; attach phase 4a and the output of ra-tta-phase-7.
+    "remedy": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams"), "reports/seeds.json": ("models",)},
+        "copy": {"train/vitaldb.npz": ("splits",), "reports/seeds.json": ("reports",)},
+        "steps": [("20_remedy.py", "--seeds", "0", "1", "2")],
     }, "phase7": None, "phase9": None,      # the final test run and the paper's statistics, once their rules are agreed
 }
 

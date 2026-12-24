@@ -41,6 +41,7 @@ scripts/16_cross_source.py      phase 6 diagnostic: is the ICU model weak on Vit
 scripts/17_opposite_direction.py  S1b: the surgery model adapts to ICU development patients, harm per patient and by BP level
 scripts/18_seed_summary.py      the same experiments over all training seeds, and one setting per method for the test run
 scripts/19_who_is_harmed.py     exploratory: harm against a patient's distance from the source's average BP
+scripts/20_remedy.py            can the harm be avoided: hospital-level updates, one cuff reading
 ratta/tta.py                    SSA (stages A and B), reconstruction adaptation, buffers and update schedule
 ratta/verify.py                 label-free scores for an update, AUROC with a patient-level bootstrap
 notebooks/phase2_kaggle.ipynb   runs phase 2; needs the phase 1 notebook output as input
