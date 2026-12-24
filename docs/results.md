@@ -36,7 +36,49 @@ Everything else (extra, not confirmation):
 - **Low BP:** while true SBP is below 90 mmHg (109 patients) the frozen model reads 13.7 mmHg too high, the updated one 22.2, with the check 17.1.
 - The models are not accurate enough for clinical use in any version.
 
-Tests B and C are still running.
+## FINAL TEST B (24 December 2026): all four locked questions are confirmed
+
+Surgery models on 1,300 ICU patients they had never seen; all scored, 10,400 updates, three seeds, one run (code 1aa6954). Primary: SSA on the
+normalization layers, residual network. It counts, because question 1 held in test A.
+
+| Question | Result | Confirmed? |
+|---|---|---|
+| 1. Are patients harmed? | 203 of 1,300 = 16% (13.7 to 17.7%); limit 10% | yes |
+| 2. Does the average hide it? | SBP error -0.42 (-0.59 to -0.28), DBP -0.64 (-0.74 to -0.53) mmHg | yes |
+| 3. Is it the patients far from the training average? | AUROC 0.88 (0.86 to 0.90) | yes |
+| 4. Does one cuff reading as a check avoid it? | harmed 12 (0.9%) instead of 203; SBP + DBP error -0.79 (-0.93 to -0.65) against the frozen model | yes |
+
+Extra: SSA adapter 19% harmed with no gain on average, statistics only 24%, reconstruction 7% (below the 10% limit). **Not everywhere:** with the inception
+network the primary update harms 7% (5.7 to 8.6%) and statistics only 9%, both below the limit; the SSA adapter harms 26% and reconstruction 48%.
+Holding one reading lowers the error far more (-9.74) but leaves 32% worse off; a new reading at every update, held, gives 8.7 / 4.4 mmHg and 4% harmed.
+The gain from updating is small here: about 1 mmHg for SBP and DBP together.
+
+## TEST C (24 December 2026), external check on awake people: NOT in line with tests A and B
+
+Auricle, nothing tuned, one run (code 2e371e8, rules locked at 3f4fabe). Primary: ear PPG, surgery models, residual network, 56 people, 4 updates each.
+
+| Question | Result | In line? |
+|---|---|---|
+| 1. Are people harmed? | 1 of 56 = 2% (0 to 9.6%) | **no** |
+| 2. Does the average hide it? | SBP -0.62, DBP -0.40 mmHg: a small gain, but there is no harm to hide | yes, without meaning here |
+| 3. Is it the people far from the training average? | cannot be tested, too few harmed | - |
+| 4. Does the check avoid it? | 0 instead of 1; nothing to avoid | **no** |
+
+Share harmed in the extra runs (surgery models with the settings of test B, ICU models with those of test A):
+
+| Models, sensor, network | SSA adapter | SSA normalization layers | statistics only | reconstruction |
+|---|---|---|---|---|
+| Surgery, ear, residual | 4% | **2% (primary)** | 14% | 0% |
+| Surgery, finger, residual | 31% | 6% | 20% | 0% |
+| ICU, ear, residual | 12% | 54% | 43% | 45% |
+| ICU, finger, residual | 43% | 58% | 54% | 52% |
+
+- The surgery model with the gentle update of test B changes little in these short sessions (4 updates instead of 8 to 12) and harms almost nobody.
+  Whether the short sessions, the gentle setting or the people explain it was not tested.
+- With the ICU models harm is common on awake people too. The check brings it down to 0 to 4% in every row of the table that has harm.
+- All models are poor on awake people: 20.6 / 14.1 mmHg (ear, surgery model), worse than holding one early reading (13.9 / 8.0).
+- 56 people are few: the interval for the main result reaches 9.6%.
+
 
 ## Development patients
 

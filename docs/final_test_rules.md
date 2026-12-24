@@ -64,3 +64,6 @@ available step towards wearables, not a wearable test (clip sensors on a lab rec
   or setting changed. Test A was started again with the fix.
 - Test A, second start (commit fd0589c): complete, 171 minutes, no error. 231 of 240 patients scored. Results in [results.md](results.md).
 - Test C: started at 17:41 IST (commit 3f4fabe or later, no change of code).
+- Test B: complete, 328 minutes, no error, one start.
+- Test C: complete, 53 minutes, no error, one start (code 2e371e8; only documents changed after 3f4fabe).
+- All runs are over. None of them is to be repeated.
