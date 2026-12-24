@@ -96,7 +96,23 @@ STAGES = {
         "first": [("21_final_test.py", "--group", "dev", "--net", "resnet")],
         "keep_going": [("10_train_frozen.py", "--source", c, "--setting", t, "--seed", s) for s in "012" for c, t in (("mimic", "inception"), ("vitaldb", "inception_mixup"))],
         "steps": [("21_final_test.py", "--group", "dev", "--net", "inception")],
-    }, "phase7": None, "phase9": None,      # the final test run and the paper's statistics, once their rules are agreed
+    },
+    # THE FINAL TEST, once. Both stop by themselves while final.updates.*.bn.lr is empty in the config.
+    # A: ICU models on the 240 surgery test patients. Runs in ra-tta-phase-6; attach ra-tta-phase-7-data and ra-tta-phase-9.
+    # B: surgery models on the 1,300 ICU patients they never saw. Runs in ra-tta-phase-5; attach phase 4a and ra-tta-phase-9.
+    "final_a": {
+        "gpu": True,
+        "need": {"reports/test_extension.json": ("raw_vitaldb", "targets"), "reports/dev_inception.md": ("models",)},
+        "copy": {"reports/test_extension.json": ("splits", "reports")},
+        "first": [("09_build_streams.py", "--group", "test")],
+        "steps": [("21_final_test.py", "--group", "final", "--net", n, "--scenario", "s1a") for n in ("resnet", "inception")],
+    },
+    "final_b": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train",), "reports/dev_inception.md": ("models",)},
+        "copy": {"train/vitaldb.npz": ("splits",)},
+        "steps": [("21_final_test.py", "--group", "final", "--net", n, "--scenario", "s1b") for n in ("resnet", "inception")],
+    }, "phase9": None,      # the paper's statistics and figures
 }
 
 

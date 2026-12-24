@@ -19,7 +19,8 @@ worse when such a model updates itself, and does the average hide it?**
 | 6 | Can PAT find harmful updates? | done, **no** |
 | S1b | Opposite direction: surgery model on ICU patients | done, mixed result |
 | Remedy | Hospital-level updates; one cuff reading | done, neither removes the harm |
-| Final test | 240 surgery test patients and 1,300 ICU patients kept apart | not started; waits for the rules to be agreed |
+| Rehearsal | The final test's code on development patients, with a second architecture | running |
+| Final test | 240 surgery test patients and 1,300 ICU patients kept apart | not started; waits for the rehearsal and the rules to be locked |
 
 No model or PAT result has been computed on the 240 test patients.
 
@@ -45,6 +46,9 @@ broken run as failed. It refuses inputs that hold two different versions of the 
 | `ra-tta-phase-9` (version 2) | `opposite` | 4a, 5 | T4 |
 | `ra-tta-phase-9` (version 3) | `harmed` | 4a, `ra-tta-phase-7` | T4 |
 | `ra-tta-phase-9` (version 4) | `remedy` | 4a, `ra-tta-phase-7` | T4 |
+| `ra-tta-phase-9` (version 5) | `rehearsal` | 4a, `ra-tta-phase-7` | T4 |
+| `ra-tta-phase-6` (later version) | `final_a`, once | `ra-tta-phase-7-data`, `ra-tta-phase-9` | T4 |
+| `ra-tta-phase-5` (later version) | `final_b`, once | 4a, `ra-tta-phase-9` | T4 |
 
 The last notebooks keep their first names, so "phase 7" and "phase 9" there do not mean the plan's phases.
 
