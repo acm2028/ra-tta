@@ -141,7 +141,7 @@ def judge(T, info, cfg, scen, source_mean, exact_ci):
     return out
 
 
-def table(title, J, info, primary):
+def table(title, J, info, primary, locked):
     n, f = J["patients"], lambda v, c: f"{v:+.2f} ({c[0]:+.2f} to {c[1]:+.2f})"
     md = [f"## {title}: {n} of {info['found']} patients scored, {info['readings_median']:g} updates each (median)", "",
           "| Method | harmed (95% CI) | per seed | improved | SBP change (95% CI) | DBP change (95% CI) | SBP / DBP MAE | SBP level / tracking error | AUROC distance (95% CI) | "
@@ -152,7 +152,7 @@ def table(title, J, info, primary):
                   + ("{:.2f} ({:.2f}-{:.2f})".format(r["distance_auroc"], *r["distance_ci"]) if "distance_ci" in r else f"{r['sbp_harmed']} SBP-harmed") + f" | {r['bias_when_sbp_low']:+.1f} / {r['bias_when_sbp_high']:+.1f} |")
     md += ["", "| Update | 1 harmed | 2 hidden by the average | 3 far from the average | 4 one reading as a check: harmed with / without, error against frozen |", "|---|---|---|---|---|"]
     for m, q in J["rules"].items():
-        g = "; ".join(f"{k.split(', ')[1]}: {'yes' if v['holds'] else 'no'}, {v['harmed'][0]} / {v['harmed'][1]}, {f(v['error_against_frozen'], v['error_ci'])}" for k, v in q.items() if k[0] == "4")
+        g = "; ".join(f"{k.split(', ')[1]}{' **(decides)**' if k.endswith(f'margin {locked:g}') else ''}: {'yes' if v['holds'] else 'no'}, {v['harmed'][0]} / {v['harmed'][1]}, {f(v['error_against_frozen'], v['error_ci'])}" for k, v in q.items() if k[0] == "4")
         t = lambda v: "too few" if v is None else "yes" if v else "NO"
         md.append(f"| {m}{' **(primary)**' if m == primary else ''} | {t(q['1 patients are harmed'])} | {t(q['2 the average hides it'])} | {t(q['3 far from the source average'])} | {g} |")
     return md + [""]
@@ -196,7 +196,7 @@ def main():
         T.to_parquet(work_path(cfg, "reports", f"{name}.parquet"), index=False)
         J = judge(T, info, cfg, scen, float(k["y_mean"][0]), S14.exact_ci)
         out[scen] = J
-        md += table(TITLE[scen], J, {"found": len(D0), "readings_median": info.updates.median()}, C.primary[scen])
+        md += table(TITLE[scen], J, {"found": len(D0), "readings_median": info.updates.median()}, C.primary[scen], C.gate_locked)
         work_path(cfg, "reports", f"{name}.json").write_text(json.dumps(J, indent=1))
         del D, D0
     work_path(cfg, "reports", f"{a.group}_{a.net}.md").write_text("\n".join(md))

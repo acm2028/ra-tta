@@ -5,7 +5,7 @@ any cuff reading. The models read ECG and PPG. The question that carries the stu
 worse when such a model updates itself, and does the average hide it?**
 
 - Results so far, poor ones included: [docs/results.md](docs/results.md)
-- Rules of the final test (draft, not agreed yet): [docs/final_test_rules.md](docs/final_test_rules.md)
+- Rules of the final test (locked): [docs/final_test_rules.md](docs/final_test_rules.md)
 - The full plan (v3.0) and the dated implementation log are kept in the Claude project "Major Project".
 
 ## Status, 24 December 2026
@@ -19,10 +19,10 @@ worse when such a model updates itself, and does the average hide it?**
 | 6 | Can PAT find harmful updates? | done, **no** |
 | S1b | Opposite direction: surgery model on ICU patients | done, mixed result |
 | Remedy | Hospital-level updates; one cuff reading | done, neither removes the harm |
-| Rehearsal | The final test's code on development patients, with a second architecture | running |
-| Final test | 240 surgery test patients and 1,300 ICU patients kept apart | not started; waits for the rehearsal and the rules to be locked |
+| Rehearsal | The final test's code on development patients, with a second architecture | done; one cuff reading as a check avoids most of the harm |
+| Final test | 240 surgery test patients and 1,300 ICU patients kept apart | rules locked on 24 December; running |
 
-No model or PAT result has been computed on the 240 test patients.
+No model or PAT result had been computed on the 240 test patients when the rules were locked.
 
 ## How it runs
 

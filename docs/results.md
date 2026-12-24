@@ -89,6 +89,31 @@ error against the frozen model. Harmed against the frozen model, averaged over t
 - **The model adds to the reading** only where it was trained: -7.5 (-11.1 to -4.5) at the same hospital, -1.3 (-2.6 to -0.1) for the ICU
   model on surgery patients. For the surgery model on ICU patients, keeping the reading alone is better by 1.8 (0.8 to 2.9).
 
+## Rehearsal of the final test (24 December): the cuff check works on development patients
+
+`scripts/21_final_test.py --group dev`; three seeds; harmed is judged on the error averaged over the seeds. Error = SBP + DBP error against
+the frozen model. *Check* = an update is used only if it is at least 5 mmHg closer to one early cuff reading than the frozen model.
+
+| Network, patients | Update | harmed without check | harmed with check | error without | error with |
+|---|---|---|---|---|---|
+| Residual, 37 surgery (test A) | SSA adapter (primary) | 9 (24%) | 2 (5%) | -3.75 | -3.27 |
+| | SSA normalization layers | 11 (30%) | 1 (3%) | -7.10 | -6.93 |
+| | statistics only, 0.3 | 10 (27%) | 0 (0%) | -9.62 | -7.75 |
+| | reconstruction | 6 (16%) | 1 (3%) | -1.50 | -1.73 |
+| Inception, 37 surgery | SSA adapter (primary) | 11 (30%) | 0 (0%) | -1.37 | -2.12 |
+| Residual, 192 ICU (test B) | SSA normalization layers (primary) | 37 (19%) | 4 (2%) | -1.06 | -0.65 |
+| | SSA adapter | 43 (22%) | 3 (2%) | +0.21 | -0.26 |
+| | statistics only, 0.1 | 55 (29%) | 4 (2%) | -1.84 | -1.84 |
+| Inception, 192 ICU | SSA normalization layers (primary) | 16 (8%) | 0 (0%) | -0.08 | -0.14 |
+
+- **The harm is not specific to one network or one method.** On surgery patients the inception network harms 30% with either SSA version, and the
+  simplest update harms 27%. Not everywhere: the primary update of test B harms only 8% with the inception network, below the 10% rule.
+- **Reconstruction with the other network's settings fails badly on the inception network:** 97% and 57% harmed. Settings do not carry over.
+- **The check is safe, not strong.** Simply adding the same reading to the frozen model lowers the error more (-8.46 and -9.54) but harms about a third
+  of the patients. A new reading at every update, held until the next one, beats everything (-18.8 and -18.4, 5% harmed).
+- After updating, SBP is read even more too high while true SBP is below 90: +13.5 mmHg frozen, +21.9 after the primary update (21 patients, test A).
+- These patients chose the settings, the margin and the idea. Only the final test can confirm it.
+
 ## Limits
 
 - 40 surgery development patients; the ICU model is weak.

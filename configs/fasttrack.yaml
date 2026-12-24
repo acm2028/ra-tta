@@ -258,12 +258,12 @@ final:                            # script 21: the final test, rehearsed on deve
       ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}
       ssa_a: {lr: 0.0003, steps: 10, var_frac: 0.95}
       ssl: {lr: 0.001, steps: 30, var_frac: 0.95}
-      bn: {lr: null, steps: 1, var_frac: 0.95}       # set after the rehearsal, by the lowest error
+      bn: {lr: 0.3, steps: 1, var_frac: 0.95}        # locked 2026-12-24 after the rehearsal: the lowest error of the three weights
     s1b:
       ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99} # carried over from S1a: the best setting here changes nothing
       ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}
       ssl: {lr: 0.001, steps: 30, var_frac: 0.95}
-      bn: {lr: null, steps: 1, var_frac: 0.95}
+      bn: {lr: 0.1, steps: 1, var_frac: 0.95}
   bn_tried: [0.1, 0.3, 1.0]
   primary: {s1a: ssa_b, s1b: ssa_a}
   min_share: 0.10                 # harm is confirmed above this share (exact 95% lower limit)
@@ -271,5 +271,6 @@ final:                            # script 21: the final test, rehearsed on deve
   ref_windows: 3                  # one cuff reading = mean of the last three scored windows
   reading_every: [0, 3, 1]        # a new reading at every n-th update; 0 = only before the first
   gate_margin: [0.0, 5.0]         # mmHg by which the update must be closer to the reading than the frozen model
+  gate_locked: 5.0                # question 4 is judged at this margin: fewer patients harmed in the rehearsal than at 0
   low_sbp: 90
   high_sbp: 140
