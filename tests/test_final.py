@@ -148,3 +148,24 @@ def test_final_test_end_to_end(tmp_path):
     q = T.groupby(["method", "patient"])[["sbp_mae", "dbp_mae"]].mean()
     bad = ((q.loc["ssa_b"] - q.loc["frozen"]) > .05).any(axis=1).sum()
     assert J["methods"]["ssa_b"]["harmed"] == bad and "bn" in J["methods"] and "# FINAL TEST" in r.stdout
+    # test C: sessions, schedule for short recordings, one row per person
+    for site in ("ear", "finger"):
+        (tmp_path / "auricle" / site).mkdir(parents=True)
+        for k, rec in enumerate(("NCC_1_1", "NCC_1_2", "NCC_2_1", "HFC_101_1", "HFC_102_1")):
+            n = 50 if rec == "HFC_102_1" else 190                                             # too short for an update
+            y = np.stack([100 + 6 * k + 8 * np.sin(np.arange(n) / 9), 70 + 3 * np.sin(np.arange(n) / 9)], 1).astype("f4"); y[:20] = np.nan
+            np.savez(tmp_path / "auricle" / site / f"{rec}.npz", x=rng.normal(size=(n, 2, 1250)).astype(np.float16), y=y, level=np.full(n, 2, np.int8), minute=np.arange(n) // 6)
+    more = lambda group, *sc: subprocess.run([sys.executable, str(ROOT / "scripts" / "21_final_test.py"), "--config", str(tmp_path / "locked.yaml"), "--group", group, "--net", "resnet", "--seeds", "0", "1",
+                                              "--scenario", *sc], capture_output=True, text=True, env={**os.environ, "RATTA_WORK_DIR": str(tmp_path)})
+    r = more("dev", "c_ear")
+    assert r.returncode != 0 and "nothing is tuned" in r.stderr
+    r = more("final", "c_ear", "c_ear_icu")
+    assert r.returncode == 0, r.stderr[-3000:]
+    S, T = (pd.read_parquet(tmp_path / "reports" / f"final_resnet_c_ear{e}.parquet") for e in ("_sessions", ""))
+    assert set(S.patient) == {"NCC_1_1", "NCC_1_2", "NCC_2_1", "HFC_101_1"} and set(T.patient) == {"NCC_1", "NCC_2", "HFC_101"}
+    q = S[(S.method == "ssa_a") & (S.seed == 1) & S.patient.str.startswith("NCC_1")].sbp_mae.mean()
+    assert T[(T.method == "ssa_a") & (T.seed == 1) & (T.patient == "NCC_1")].sbp_mae.item() == pytest.approx(q)
+    assert "3 of 4 patients scored" in r.stdout and "ssa_a **(primary)**" in r.stdout and "ssa_b **(primary)**" in r.stdout
+    assert T.groupby(["patient", "seed", "method"]).size().max() == 1
+    J2 = json.loads((tmp_path / "reports" / "final_resnet_s1a.json").read_text())
+    assert J2 == J                                                                           # tests A and B are untouched by test C

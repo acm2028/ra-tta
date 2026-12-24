@@ -51,6 +51,7 @@ broken run as failed. It refuses inputs that hold two different versions of the 
 | `ra-tta-phase-5` (later version) | `final_b`, once | 4a, `ra-tta-phase-9` | T4 |
 | `ra-tta-auricle-data` | downloads Auricle 1.0.1 from PhysioNet, no secret | none | none |
 | `ra-tta-phase-2-pat` (later version) | `auricle` | `ra-tta-auricle-data` | none |
+| `ra-tta-phase-3-pat` (later version) | `final_c`, once | `ra-tta-phase-2-pat`, `ra-tta-phase-9` | T4 |
 
 The last notebooks keep their first names, so "phase 7" and "phase 9" there do not mean the plan's phases.
 

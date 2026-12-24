@@ -1,7 +1,8 @@
 """The final test, and its rehearsal on development patients with the same code.
 
     --group dev     40 surgery and 192 ICU development patients (rehearsal; may still change the rules)
-    --group final   240 surgery test patients and the 1,300 ICU patients the surgery model never saw (once)
+    --group final   240 surgery test patients and the 1,300 ICU patients the surgery model never saw (once);
+                    with --scenario c_ear ...: Auricle, awake people, nothing tuned on them (once)
 
 Test A (s1a): ICU models on surgery patients. Test B (s1b): surgery models on ICU patients.
 All methods are scored on the windows after the patient's first scheduled update; patients without an
@@ -33,11 +34,14 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ratta.config import load_config, work_path  # noqa: E402
 from ratta.data.split import load_split  # noqa: E402
-from ratta.tta import run_stream  # noqa: E402
+from ratta.tta import clean_schedule, run_stream  # noqa: E402
 from ratta.verify import auroc  # noqa: E402
 
-TITLE = {"s1a": "Test A: ICU models on surgery patients", "s1b": "Test B: surgery models on ICU patients"}
-SOURCE = {"s1a": "mimic", "s1b": "vitaldb"}
+TITLE = {"s1a": "Test A: ICU models on surgery patients", "s1b": "Test B: surgery models on ICU patients",
+         "c_ear": "Test C: surgery models on awake people, ear PPG", "c_finger": "Test C: surgery models on awake people, finger PPG",
+         "c_ear_icu": "Test C, extra: ICU models on awake people, ear PPG", "c_finger_icu": "Test C, extra: ICU models on awake people, finger PPG"}
+SOURCE = {k: "mimic" if k == "s1a" or k.endswith("_icu") else "vitaldb" for k in TITLE}
+LIKE = {k: "s1a" if SOURCE[k] == "mimic" else "s1b" for k in TITLE}              # update settings and primary update: those of test A or B
 
 
 def load(name):
@@ -45,6 +49,17 @@ def load(name):
     m = util.module_from_spec(s)
     s.loader.exec_module(m)
     return m
+
+
+def awake(W, scen, cfg, dev):
+    """Auricle sessions (test C): no tuning, schedule for short recordings. The unit is the session here
+    and the person afterwards."""
+    D = {}
+    for f in sorted((W / "auricle" / scen.split("_")[1]).glob("*.npz")):
+        d = np.load(f)
+        u = clean_schedule(d["level"] == 2, cfg.opposite.batch, cfg.opposite.every_segments)
+        D[f.stem] = {"x": torch.as_tensor(d["x"]).to(dev).float(), "y": d["y"], "ok": (d["level"] >= 1) & np.isfinite(d["y"]).all(1), "sch": {"updates": u}}
+    return D
 
 
 def with_readings(D, n_ref):
@@ -163,17 +178,21 @@ def main():
     ap.add_argument("--config")
     ap.add_argument("--group", choices=("dev", "final"), required=True)
     ap.add_argument("--net", choices=("resnet", "inception"), required=True)
-    ap.add_argument("--scenario", nargs="+", choices=("s1a", "s1b"), default=["s1a", "s1b"])
+    ap.add_argument("--scenario", nargs="+", choices=tuple(TITLE), default=["s1a", "s1b"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     a = ap.parse_args()
     cfg, dev, T0 = load_config(a.config), "cuda" if torch.cuda.is_available() else "cpu", time.time()
     W, C = Path(cfg.paths.work_dir), cfg.final
     split, S14, S17, out = load_split(W), load("14_unconditional_tta.py"), load("17_opposite_direction.py"), {}
-    if a.group == "final" and any(C.updates[s]["bn"]["lr"] is None for s in a.scenario):
+    if a.group == "final" and any(C.updates[LIKE[s]]["bn"]["lr"] is None for s in a.scenario):
         sys.exit("the rules are not locked yet: final.updates.*.bn.lr is still empty")
     md = [f"# {'FINAL TEST' if a.group == 'final' else 'Rehearsal on development patients'}, {a.net}, seeds {', '.join(map(str, a.seeds))}", ""]
+    if a.group == "dev" and any(s.startswith("c_") for s in a.scenario):
+        sys.exit("test C has no development patients: nothing is tuned on Auricle")
     for scen in a.scenario:
-        if scen == "s1a":
+        if scen.startswith("c_"):
+            D0 = awake(W, scen, cfg, dev)
+        elif scen == "s1a":
             D0 = S14.streams(W, split, cfg, dev, "test" if a.group == "final" else "dev")
         else:
             with np.load(W / "train" / "mimic.npz") as f:
@@ -181,7 +200,7 @@ def main():
         D = with_readings(D0, C.ref_windows)
         noise = np.random.default_rng(cfg.seed + 7).normal(0, cfg.remedy.cuff_noise_sd, (len(D), 2))
         info = pd.DataFrame({c: {"true_sbp": d["y"][d["ok"], 0].mean(), "updates": len(d["refs"])} for c, d in D.items()}).T
-        U = {m: dict(s) for m, s in C.updates[scen].items() if s["lr"] is not None}
+        U = {m: dict(s) for m, s in C.updates[LIKE[scen]].items() if s["lr"] is not None}
         if a.group == "dev":
             U = {**{m: s for m, s in U.items() if m != "bn"}, **{f"bn@{v:g}": {"lr": v, "steps": 1, "var_frac": .95} for v in C.bn_tried}}
         print(f"{scen} {a.net}: {len(D)} of {len(D0)} patients scored, {int(info.updates.sum())} updates per method ({time.time() - T0:.0f} s)", flush=True)
@@ -193,10 +212,15 @@ def main():
                 rows += [{"patient": c, "seed": seed, **r} for r in errors(d, one_patient(model, k, d, U, cfg, seed, noise[i]), cfg)]
             print(f"  seed {seed}: {time.time() - T0:.0f} s", flush=True)
         T, name = pd.DataFrame(rows), f"{a.group}_{a.net}_{scen}"
+        if scen.startswith("c_"):                                                       # two sessions of one person count as one person
+            T.to_parquet(work_path(cfg, "reports", f"{name}_sessions.parquet"), index=False)
+            T = T.assign(patient=T.patient.str.rsplit("_", n=1).str[0]).groupby(["patient", "seed", "method"], as_index=False).mean(numeric_only=True)
+            info = info.groupby(info.index.str.rsplit("_", n=1).str[0]).mean()
+            D0 = {c.rsplit("_", 1)[0]: 0 for c in D0}
         T.to_parquet(work_path(cfg, "reports", f"{name}.parquet"), index=False)
         J = judge(T, info, cfg, scen, float(k["y_mean"][0]), S14.exact_ci)
         out[scen] = J
-        md += table(TITLE[scen], J, {"found": len(D0), "readings_median": info.updates.median()}, C.primary[scen], C.gate_locked)
+        md += table(TITLE[scen], J, {"found": len(D0), "readings_median": info.updates.median()}, C.primary[LIKE[scen]], C.gate_locked)
         work_path(cfg, "reports", f"{name}.json").write_text(json.dumps(J, indent=1))
         del D, D0
     work_path(cfg, "reports", f"{a.group}_{a.net}.md").write_text("\n".join(md))

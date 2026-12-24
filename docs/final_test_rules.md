@@ -32,6 +32,21 @@ Test B counts as confirmation only if question 1 holds in test A.
 version), margin 0, repeated readings, a random cuff error of 5 mmHg, and the SBP error while true SBP is below 90 or at least 140 mmHg.
 Always shown next to the cuff check: holding the reading (`hold`), and the reading plus the frozen model's change (`recal`).
 
+## Test C: awake people (Auricle), locked before any model saw the data
+
+**Locked on 24 December 2026, about 14:58 IST,** while tests A and B were running and before any of their results. Only the signals and the
+reference BP had been prepared, without a model. This is an *external check, not part of the confirmation*: it is small, and it is the closest
+available step towards wearables, not a wearable test (clip sensors on a lab recorder, about 30 minutes per session).
+
+- *People:* everyone in Auricle 1.0.1 with at least one usable session: an update, a reading before it, and 30 scored windows after it. That is
+  56 of 70 people with the ear PPG and 65 with the finger PPG. Sessions of one person are averaged; the person is the unit.
+- *Primary:* ear PPG, surgery models (the only usable ones), residual network, three seeds, primary update and settings of test B.
+- *Schedule:* first update after 64 clean windows, then one after every 30 more, each on the latest 64. No tuning of any kind on Auricle.
+- *Reference BP:* beats of the continuous finger-cuff monitor, only while the monitor marks itself as calibrated (about half of the time).
+- *Questions 1 to 4* with the same limits as above, read as "in line with tests A and B" or "not in line". With 56 people question 1 needs at least
+  11 harmed.
+- *Extra:* finger PPG, the inception network, the ICU models with the settings of test A, the other updates.
+
 ## What the rehearsal decided
 
 37 surgery and 192 ICU development patients, three seeds.

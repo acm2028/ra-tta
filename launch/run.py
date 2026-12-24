@@ -116,6 +116,13 @@ STAGES = {
     # Test C, data only, no model. Runs in ra-tta-phase-2-pat (CPU); attach ra-tta-auricle-data.
     "auricle": {
         "steps": [("22_build_auricle.py", "--data", "/kaggle/input/ra-tta-auricle-data/auricle")],
+    },
+    # Test C, once. Runs in ra-tta-phase-3-pat (T4); attach ra-tta-phase-2-pat and ra-tta-phase-9.
+    "final_c": {
+        "gpu": True,
+        "need": {"reports/auricle_streams.csv": ("auricle",), "reports/dev_inception.md": ("models",)},
+        "copy": {"reports/dev_inception.md": ("splits",)},
+        "steps": [("21_final_test.py", "--group", "final", "--net", n, "--scenario", "c_ear", "c_finger", "c_ear_icu", "c_finger_icu") for n in ("resnet", "inception")],
     }, "phase9": None,      # the paper's statistics and figures
 }
 
