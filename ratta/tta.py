@@ -71,6 +71,14 @@ def segment_schedule(n: int, batch: int, every: int) -> list:
     return [{"t": t, "buffer": np.arange(t - batch, t)} for t in range(batch, n, every)]
 
 
+def clean_schedule(clean: np.ndarray, batch: int, every: int) -> list:
+    """Short recordings (Auricle): the first update as soon as `batch` clean windows are complete, then one
+    after every `every` further clean windows, each on the latest `batch` of them."""
+    c = np.flatnonzero(clean)
+    out = [{"t": int(c[k - 1]) + 1, "buffer": c[k - batch:k]} for k in range(batch, len(c) + 1, every)]
+    return [u for u in out if u["t"] < len(clean)]
+
+
 class Adapter:
     """Holds one patient's copy of the model and applies updates to the allowed parameters only."""
 

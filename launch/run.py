@@ -112,6 +112,10 @@ STAGES = {
         "need": {"train/vitaldb.npz": ("train",), "reports/dev_inception.md": ("models",)},
         "copy": {"train/vitaldb.npz": ("splits",)},
         "steps": [("21_final_test.py", "--group", "final", "--net", n, "--scenario", "s1b") for n in ("resnet", "inception")],
+    },
+    # Test C, data only, no model. Runs in ra-tta-phase-2-pat (CPU); attach ra-tta-auricle-data.
+    "auricle": {
+        "steps": [("22_build_auricle.py", "--data", "/kaggle/input/ra-tta-auricle-data/auricle")],
     }, "phase9": None,      # the paper's statistics and figures
 }
 

@@ -49,6 +49,8 @@ broken run as failed. It refuses inputs that hold two different versions of the 
 | `ra-tta-phase-9` (version 5) | `rehearsal` | 4a, `ra-tta-phase-7` | T4 |
 | `ra-tta-phase-6` (later version) | `final_a`, once | `ra-tta-phase-7-data`, `ra-tta-phase-9` | T4 |
 | `ra-tta-phase-5` (later version) | `final_b`, once | 4a, `ra-tta-phase-9` | T4 |
+| `ra-tta-auricle-data` | downloads Auricle 1.0.1 from PhysioNet, no secret | none | none |
+| `ra-tta-phase-2-pat` (later version) | `auricle` | `ra-tta-auricle-data` | none |
 
 The last notebooks keep their first names, so "phase 7" and "phase 9" there do not mean the plan's phases.
 
@@ -70,6 +72,7 @@ ratta/config.py                 config loader (environment overrides such as RAT
 ratta/io/pulsedb.py             reader for the PulseDB subset files; finds fields and channels
 ratta/io/pulsedb_segments.py    PulseDB v2 files per patient -> 300 evenly spaced valid segments
 ratta/io/remote_zip.py          single files out of a split zip on the web (range requests, CRC checked)
+ratta/io/auricle.py             Auricle records (WFDB format 32)
 ratta/io/vitaldb_raw.py         VitalDB clinical table, track index, 500 Hz case download
 ratta/data/mapping.py           PulseDB id -> VitalDB patient, checked against demographics
 ratta/data/split.py             patient-level split, versioned with a sha1, zero overlap asserted
@@ -104,6 +107,7 @@ ratta/verify.py                 label-free scores of an update, AUROC with a pat
 | `18_seed_summary` | seeds | all training seeds side by side; one setting per method |
 | `19_who_is_harmed` | seeds | exploratory: harm against distance from the source's average BP |
 | `20_remedy` | remedy | hospital-level updates and one cuff reading |
+| `22_build_auricle` | test C | Auricle sessions (awake people, ear and finger PPG) as streams; no model |
 | `21_final_test` | final | the final test, and its rehearsal on development patients with the same code |
 
 ## Rules the code keeps
@@ -122,4 +126,5 @@ ratta/verify.py                 label-free scores of an update, AUROC with a pat
 
 PulseDB (MIMIC-III and VitalDB parts) and raw VitalDB are downloaded by the scripts from their public
 sources. SSA (Adachi et al., ICLR 2025) is written from the paper; none of the authors' code is used.
-Wearable data (Aurora-BP) are not part of this repository; their agreement does not allow passing them on.
+Auricle 1.0.1 (Christofferson et al. 2026, PhysioNet, doi 10.13026/pmet-th75, ODC-BY 1.0) is used for test C.
+Aurora-BP is not part of this repository; its agreement does not allow passing the data on.
