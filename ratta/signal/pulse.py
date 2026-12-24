@@ -77,6 +77,7 @@ def ppg_quality(x: np.ndarray, fs: float, feet_s: np.ndarray, cfg_p, min_beats: 
     ln = np.diff(f)
     med = np.median(ln)
     ok = np.abs(ln - med) <= cfg_p["max_beat_len_dev"] * med
+    ok &= f[:-1] >= 0                                        # a tangent foot can lie before the window: that pulse is cut
     if ok.sum() < min_beats:
         return np.nan
     grid = np.linspace(0, 1, 100)

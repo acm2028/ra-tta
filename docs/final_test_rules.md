@@ -39,3 +39,11 @@ Always shown next to the cuff check: holding the reading (`hold`), and the readi
 - Weight of the statistics-only update by the lowest error: 0.3 (test A), 0.1 (test B).
 - Margin of the cuff check: 5 mmHg (harmed 2 instead of 3 in test A, 4 instead of 8 in test B; it also gives up part of the gain).
 - The cuff check met its rule for the primary update of test A, so it became question 4.
+
+## Record of the runs
+
+- 24 December, 13:28 IST: both tests started (commit 1aa6954).
+- Test A stopped after 20 minutes while the test patients' signals were being prepared (case 113 of 240). No model had been loaded and
+  no result computed. Cause: a pulse whose start lies just before a 10-second window. Fixed by leaving that pulse out of the quality
+  check. In 6,000 artificial windows only the 2 that crashed before give a different outcome; 110,000 more ran without a crash. No rule
+  or setting changed. Test A was started again with the fix.

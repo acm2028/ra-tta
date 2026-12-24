@@ -149,3 +149,13 @@ def test_phase2_end_to_end(tmp_path, group):
         assert 20 not in M.index
         t = (tmp_path / "reports" / "pat_report.md").read_text()
         assert "Primary fiducial" in t and "upstroke minus foot" in t
+
+
+def test_quality_with_a_foot_before_the_window():
+    """Stopped the first start of final test A on 24 December 2026, before any result."""
+    from ratta.signal.pulse import ppg_quality, pulse_fiducials
+    x = pulse_train(np.arange(.3, 11, .8), 5000, rise=.15) + .01 * np.random.default_rng(0).normal(size=5000)
+    feet = pulse_fiducials(x, 500, CFG.pulse)["foot"]
+    q = ppg_quality(x, 500, feet, CFG.pulse, 5)
+    cut = np.r_[feet[0] - .8, feet]                                       # one more pulse that starts before the window
+    assert cut[0] < 0 and ppg_quality(x, 500, cut, CFG.pulse, 5) == pytest.approx(q)
