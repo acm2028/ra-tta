@@ -20,7 +20,8 @@ worse when such a model updates itself, and does the average hide it?**
 | S1b | Opposite direction: surgery model on ICU patients | done, mixed result |
 | Remedy | Hospital-level updates; one cuff reading | done, neither removes the harm |
 | Rehearsal | The final test's code on development patients, with a second architecture | done; one cuff reading as a check avoids most of the harm |
-| Final test | 240 surgery test patients and 1,300 ICU patients kept apart | rules locked on 24 December; running |
+| Final test | 240 surgery test patients and 1,300 ICU patients kept apart | test A done: all five questions confirmed; test B running |
+| Test C | Auricle: awake people, ear and finger PPG, external check | running |
 
 No model or PAT result had been computed on the 240 test patients when the rules were locked.
 

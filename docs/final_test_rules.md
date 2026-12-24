@@ -62,3 +62,5 @@ available step towards wearables, not a wearable test (clip sensors on a lab rec
   no result computed. Cause: a pulse whose start lies just before a 10-second window. Fixed by leaving that pulse out of the quality
   check. In 6,000 artificial windows only the 2 that crashed before give a different outcome; 110,000 more ran without a crash. No rule
   or setting changed. Test A was started again with the fix.
+- Test A, second start (commit fd0589c): complete, 171 minutes, no error. 231 of 240 patients scored. Results in [results.md](results.md).
+- Test C: started at 17:41 IST (commit 3f4fabe or later, no change of code).

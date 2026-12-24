@@ -1,6 +1,46 @@
 # Results so far
 
-As of 24 December 2026. **Development patients only**; the 240 surgery test patients have not been used.
+## FINAL TEST A (24 December 2026): all five locked questions are confirmed
+
+ICU models on surgery patients never used before: 231 of 240 scored (9 had no update or no reading before it), 3,071 updates, three seeds, one run
+(code fd0589c; [rules](final_test_rules.md) locked before any result). Primary: SSA on the adapter, residual network.
+
+| Question | Result | Confirmed? |
+|---|---|---|
+| 1. Are patients harmed? | 56 of 231 = 24% (18.9 to 30.3%); limit 10% | yes |
+| 2. Does the average hide it? | SBP error -2.52 (-3.23 to -1.77), DBP -1.51 (-1.96 to -1.06) mmHg: the average improves | yes |
+| 3. Is it the patients far from the training average? | AUROC 0.86 (0.79 to 0.91) | yes |
+| 4. Does one cuff reading as a check avoid it? | harmed 10 (4%) instead of 56; SBP + DBP error -3.19 (-3.84 to -2.57) against the frozen model | yes |
+| 5. Is it more than one network? | inception network: 85 of 231 = 37% (30.6 to 43.4%) harmed | yes |
+
+Everything else (extra, not confirmation):
+
+| Method, residual network | harmed | SBP + DBP error against frozen | SBP / DBP MAE |
+|---|---|---|---|
+| Frozen model | - | - | 19.9 / 14.2 |
+| SSA adapter (primary) | 24% | -4.03 | 17.3 / 12.7 |
+| SSA normalization layers | 37% | -6.59 | 17.1 / 10.3 |
+| Statistics only, 0.3 | 25% | -8.64 | 15.5 / 10.0 |
+| Reconstruction | 19% | -1.65 | 18.4 / 14.0 |
+| Primary + check, one reading | 4% | -3.19 | 17.9 / 13.0 |
+| Statistics only + check, one reading | 3% | -7.57 | 15.7 / 10.8 |
+| One reading + frozen model's changes | 32% | -8.70 | 16.2 / 9.1 |
+| One reading, held | 36% | -7.44 | 17.4 / 9.3 |
+| New reading at every update (about 12 per patient), held | 3% | -17.95 | 10.5 / 5.6 |
+| Primary + check, new reading at every update | 0.4% | -5.15 | 16.4 / 12.5 |
+
+- **All four update methods harm 19 to 37% of patients while their average improves.** With the inception network it is 24 to 40% for three of them;
+  reconstruction, with settings from the other network, harms 93%.
+- **The check is safe, not strong.** It avoids 46 of 56 harmed patients but gives up about a fifth of the gain. The same reading added to the frozen model lowers
+  the error more and harms a third of the patients. Frequent readings, simply held, beat every model.
+- **Low BP:** while true SBP is below 90 mmHg the frozen model reads 13.7 mmHg too high, the updated one 22.2, with the check 17.1.
+- The models are not accurate enough for clinical use in any version.
+
+Tests B and C are still running.
+
+## Development patients
+
+Everything below comes from **development patients only**.
 Brackets are 95% intervals over patients. Changes are error after updating minus error of the frozen
 model, in mmHg; negative is better. *Harmed / improved*: a patient's error changes by more than 2 mmHg in
 SBP or DBP.
