@@ -31,9 +31,9 @@ Everything else (extra, not confirmation):
 
 - **All four update methods harm 19 to 37% of patients while their average improves.** With the inception network it is 24 to 40% for three of them;
   reconstruction, with settings from the other network, harms 93%.
-- **The check is safe, not strong.** It avoids 46 of 56 harmed patients but gives up about a fifth of the gain. The same reading added to the frozen model lowers
+- **The check is safe, not strong.** It leaves 10 patients harmed instead of 56 and gives up about a fifth of the gain. The same reading added to the frozen model lowers
   the error more and harms a third of the patients. Frequent readings, simply held, beat every model.
-- **Low BP:** while true SBP is below 90 mmHg the frozen model reads 13.7 mmHg too high, the updated one 22.2, with the check 17.1.
+- **Low BP:** while true SBP is below 90 mmHg (109 patients) the frozen model reads 13.7 mmHg too high, the updated one 22.2, with the check 17.1.
 - The models are not accurate enough for clinical use in any version.
 
 Tests B and C are still running.
