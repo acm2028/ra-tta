@@ -76,7 +76,7 @@ Tests A, B and C are finished and are not changed by this test.
 - *No tuning on Aurora-BP.* One run. The result is reported whichever way it comes out.
 
 - *People who can be scored* (signals only, script 24): PPG only 524 at batch 16 and 496 at batch 32, with 37 and 29 scored recordings each after the first update (median), 85 to 89% of
-  them in daily life. Question 1 then needs about 65 to 68 harmed people.
+  them in daily life. Question 1 then needs at least 67 (batch 16) or 64 (batch 32) harmed people.
 
 **How the smaller update is chosen** (fixed before the run, values under `aurora` in the config). Development patients are cut down to 49 recordings of
 two windows. Batch 16 or 32: the one with the lowest SBP + DBP error for the primary update with the surgery models on ICU patients. All other
