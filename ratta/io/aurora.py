@@ -24,7 +24,8 @@ def read_measurements(tsv, cfg) -> pd.DataFrame:
     if missing:
         raise KeyError(f"{tsv}: no column {missing}; there are {list(M)}")
     M = M[COLUMNS].copy()
-    M["time"] = pd.to_datetime(M.date_time, format="%y-%m-%d %H:%M:%S")
+    four = M.date_time.dropna().str.match(r"\d{4}-").all()                    # the documentation says two digits, the file has four
+    M["time"] = pd.to_datetime(M.date_time, format="%Y-%m-%d %H:%M:%S" if four else "%y-%m-%d %H:%M:%S")
     has = M.waveforms_generated.astype(float).eq(1) & M.waveform_file_path.notna()
     (a, b), (c, d) = cfg.targets.sbp_range, cfg.targets.dbp_range
     bp = M.sbp.between(a, b) & M.dbp.between(c, d) & (M.sbp - M.dbp >= cfg.targets.min_pulse_pressure)

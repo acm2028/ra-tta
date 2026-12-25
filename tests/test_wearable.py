@@ -73,7 +73,7 @@ def table(root, people, rng, short=()):
             T = pd.DataFrame({"t": np.arange(len(d["ecg"])) / 500, "ekg": d["ecg"], "optical": -900 * d["ppg"] + 5e4, "pressure": 0., "accel_x": 0., "accel_y": 0., "accel_z": 1.}).round(5)
             f = f"measurements_oscillometric/{pid}/{pid}.ambulatory.{name}.tsv"
             z.writestr(f, T.to_csv(sep="\t", index=False))
-            rows.append({"pid": pid, "phase": "ambulatory", "measurement": name, "date_time": (pd.Timestamp("2001-01-01 09:00") + pd.Timedelta(minutes=30 * k)).strftime("%y-%m-%d %H:%M:%S"),
+            rows.append({"pid": pid, "phase": "ambulatory", "measurement": name, "date_time": (pd.Timestamp("2001-01-01 09:00") + pd.Timedelta(minutes=30 * k)).strftime("%Y-%m-%d %H:%M:%S"),
                          "sbp": np.nan if k == 5 else round(sbp), "dbp": 70, "duration": len(T) / 500, "pressure_quality": .9, "optical_quality": .9, "waveform_file_path": f, "waveforms_generated": int(k != 7)})
     z.close()
     pd.DataFrame(rows).sample(frac=1, random_state=0).to_csv(root / "measurements_oscillometric.tsv", sep="\t", index=False)
@@ -133,6 +133,9 @@ def test_from_selection_to_the_locked_test(tmp_path):
     table(tmp_path / "in", 4, rng, short=("o002",))
     A = read_measurements(tmp_path / "in" / "measurements_oscillometric.tsv", CFG)
     assert A.attrs["counts"] == {"measurements": 90, "people": 4, "with_waveform": 86, "with_waveform_and_bp": 82} and A.groupby("pid").time.apply(lambda t: t.is_monotonic_increasing).all()
+    two = pd.read_csv(tmp_path / "in" / "measurements_oscillometric.tsv", sep="\t").assign(date_time=lambda t: t.date_time.str[2:])
+    two.to_csv(tmp_path / "two.tsv", sep="\t", index=False)
+    pd.testing.assert_series_equal(read_measurements(tmp_path / "two.tsv", CFG).time, A.time)
     w = Waveforms(tmp_path / "in" / "measurements_oscillometric.zip").read(A.waveform_file_path[0])
     assert len(w["ecg"]) == 10500 and np.isfinite(w["ppg"]).all()
     zipfile.ZipFile(tmp_path / "in" / "measurements_oscillometric.zip").extractall(tmp_path / "unpacked")
