@@ -100,7 +100,7 @@ def look(job):
     q = window_quality(e, x, FS, cfg)
     f = filt_window(np.nan_to_num(e), FS, .5, 40., order=2)
     rp, foot = q.get("rp", []), q["fid"]["foot"] if "fid" in q else []
-    hr = [60 * FS / np.median(np.diff(v)) if len(v) > 2 else np.nan for v in (rp, foot)]
+    hr = [60 / np.median(np.diff(v)) if len(v) > 2 else np.nan for v in (np.asarray(rp) / FS, foot)]       # beats in samples, pulse feet in seconds
     v, n = np.unique(e, return_counts=True)
     return {"phase": phase, "flat": float(np.ptp(e) == 0), "same_value_share": float(n.max() / L), "range_mv": float(np.ptp(e)), "filtered_sd_mv": float(f.std()), "ecg_class": q.get("ecg_class", "gap"),
             "ppg_good": float(q.get("ppg_q", 0) >= cfg.quality.q1), "hr_agree": float(abs(hr[0] - hr[1]) <= 5) if np.isfinite(hr).all() else 0., "level": q["level"], "seconds": len(d["ecg"]) / FS}
@@ -113,7 +113,7 @@ def inspect(M, archive, cfg, ex):
         print(f"\n{ph}: {len(g)} recordings, {g.seconds.median():.0f} s (median)")
         print("  ECG class:", g.ecg_class.value_counts(normalize=True).round(2).to_dict(), "| level:", g.level.value_counts(normalize=True).round(2).to_dict())
         print(f"  ECG flat {g.flat.mean():.0%}; one value in more than half of the samples {(g.same_value_share > .5).mean():.0%}; PPG good {g.ppg_good.mean():.0%}")
-        for name, h in (("ECG acceptable", g[g.level != "abstain"]), ("ECG refused, PPG good", g[~g.ecg_class.isin(["Excellent", "Barely acceptable"]) & (g.ppg_good == 1)])):
+        for name, h in (("ECG acceptable", g[g.level != "abstain"]), ("ECG acceptable, by ECG range below 1 mV", g[(g.level != "abstain") & (g.range_mv < 1)]), ("ECG refused, PPG good", g[~g.ecg_class.isin(["Excellent", "Barely acceptable"]) & (g.ppg_good == 1)])):
             if len(h):
                 print(f"  {name}: {len(h)}; range mV quartiles {h.range_mv.quantile([.25, .5, .75]).round(2).tolist()}, SD after filter {h.filtered_sd_mv.quantile([.25, .5, .75]).round(3).tolist()}, ECG and PPG heart rate agree within 5/min in {h.hr_agree.mean():.0%}")
 
