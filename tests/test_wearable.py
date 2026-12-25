@@ -70,6 +70,8 @@ def table(root, people, rng, short=()):
         for k in range(12 if pid in short else 26):
             name, sbp = f"Ambulatory_{k}", 100 + 6 * p + 6 * np.sin(k)
             d = synth_record(dur_s=6 if k == 3 else 21, sbp=sbp, dbp=70, ppg_lag_s=.3, seed=100 * p + k)
+            if p == 0 and 12 <= k < 24:                                                                    # no usable ECG for half a day
+                d["ecg"] = .05 * np.sin(2 * np.pi * 1.2 * np.arange(len(d["ecg"])) / 500)
             T = pd.DataFrame({"t": np.arange(len(d["ecg"])) / 500, "ekg": d["ecg"], "optical": -900 * d["ppg"] + 5e4, "pressure": 0., "accel_x": 0., "accel_y": 0., "accel_z": 1.}).round(5)
             f = f"measurements_oscillometric/{pid}/{pid}.ambulatory.{name}.tsv"
             z.writestr(f, T.to_csv(sep="\t", index=False))
@@ -127,6 +129,21 @@ def test_from_selection_to_the_locked_test(tmp_path):
     # the change of the primary update agrees with the selection table when the batches are the same patients and recordings
     if R["batch"] == 12:
         assert J["methods"]["ssa_a"]["both_change"] == pytest.approx(q.change, abs=.02)
+    # the same without the ECG: other statistics, and the ECG has no influence
+    c["train"]["vitaldb_internal_val_patients"] = 1; (tmp_path / "c.yaml").write_text(yaml.safe_dump(c))
+    np.savez(tmp_path / "train" / "vitaldb.npz", x=rng.normal(size=(90, 2, 1250)).astype(np.float16), y=np.tile([120., 70.], (90, 1)), subject=np.repeat([f"vitaldb:{i}" for i in (21, 22, 23)], 30))
+    doc["patients"].update({f"vitaldb:{i}": "train" for i in (21, 22, 23)}); (tmp_path / "splits" / "split_x.json").write_text(json.dumps(doc))
+    r = go("23_wearable_test.py", "c.yaml", "--group", "select", "--signals", "ppg", "--seeds", "0", "1")
+    assert r.returncode == 0, r.stderr[-3000:]
+    Rp = json.loads((tmp_path / "reports" / "wearable_choice_ppg.json").read_text())
+    before = pd.read_csv(tmp_path / "reports" / "wearable_select_ppg_d.csv")
+    with np.load(tmp_path / "train" / "mimic.npz") as f:
+        q = dict(f)
+    q["x"][:, 0] *= 3; np.savez(tmp_path / "train" / "mimic.npz", **q)
+    r = go("23_wearable_test.py", "c.yaml", "--group", "select", "--signals", "ppg", "--seeds", "0", "1")
+    pd.testing.assert_frame_equal(before, pd.read_csv(tmp_path / "reports" / "wearable_select_ppg_d.csv"))
+    r = go("23_wearable_test.py", "c.yaml", "--group", "dev", "--signals", "ppg", "--seeds", "0", "1", "--scenario", "d")
+    assert r.returncode == 0 and "PPG only" in r.stdout, r.stderr[-3000:]
     # Aurora-BP: nothing runs before the rules are locked
     r = go("23_wearable_test.py", "c.yaml", "--group", "final")
     assert r.returncode != 0 and "not locked" in r.stderr
@@ -142,17 +159,24 @@ def test_from_selection_to_the_locked_test(tmp_path):
     np.testing.assert_array_equal(Waveforms(tmp_path / "unpacked").read(A.waveform_file_path[0])["ecg"], w["ecg"])
     r = go("24_build_aurora.py", "c.yaml", "--data", str(tmp_path / "in"), "--workers", "2", "--look")
     assert r.returncode == 0 and "ambulatory: 78 recordings" in r.stdout and "o001" not in r.stdout and not (tmp_path / "aurora").exists(), r.stdout + r.stderr[-2000:]
-    assert "ECG acceptable: 7" in r.stdout and "agree within 5/min in 100%" in r.stdout, r.stdout
+    assert "ECG acceptable: 66;" in r.stdout and "ECG refused, PPG good: 12;" in r.stdout and "agree within 5/min in 100%" in r.stdout, r.stdout
     r = go("24_build_aurora.py", "c.yaml", "--data", str(tmp_path / "in"), "--workers", "2")
     assert r.returncode == 0, r.stderr[-3000:]
     assert "turned over: yes" in r.stdout and "o001" not in r.stdout                                     # written upside down; no person is named
     B = json.loads((tmp_path / "reports" / "aurora_streams.json").read_text())
-    assert B["people"] == 4 and B["recordings"] == 82 and B["windows"] == 2 * (82 - 4) and B["clean"] > .8 and B["by_batch"]["6"]["usable_people"] == 3
+    Q = B["signals"]
+    assert B["people"] == 4 and B["recordings"] == 82 and B["windows"] == 2 * (82 - 4) and Q["both"]["clean"] > .8 and Q["both"]["by_batch"]["6"]["usable_people"] == 2 and Q["ppg"]["by_batch"]["6"]["usable_people"] == 3
+    assert Q["ppg"]["readable"] > Q["both"]["readable"] and B["lost_windows_or_recordings"]["ecg"] == 24
     d = np.load(tmp_path / "aurora" / "o000.npz")
     assert d["rec"].max() == 23 and 3 not in d["rec"] and len(d["y"]) == 24 and d["hour"][1] == .5
-    c["aurora"]["locked"] = R
+    assert (d["level_ppg"] >= 1).sum() > (d["level"] >= 1).sum() and (d["level_ppg"] >= d["level"]).all()
+    c["aurora"]["locked"] = {"both": R, "ppg": Rp}
     (tmp_path / "locked.yaml").write_text(yaml.safe_dump(c))
     r = go("23_wearable_test.py", "locked.yaml", "--group", "final", "--seeds", "0", "1")
     assert r.returncode == 0, r.stderr[-3000:]
     J = json.loads((tmp_path / "reports" / "wearable_final_resnet_d.json").read_text())
-    assert J["patients"] == B["by_batch"][str(R["batch"])]["usable_people"] and "# TEST D" in r.stdout and "o001" not in r.stdout
+    assert J["patients"] == Q["both"]["by_batch"][str(R["batch"])]["usable_people"] and "# TEST D" in r.stdout and "o001" not in r.stdout
+    r = go("23_wearable_test.py", "locked.yaml", "--group", "final", "--signals", "ppg", "--seeds", "0", "1", "--scenario", "d")
+    assert r.returncode == 0, r.stderr[-3000:]
+    J = json.loads((tmp_path / "reports" / "wearable_final_ppg_resnet_d.json").read_text())
+    assert J["patients"] == Q["ppg"]["by_batch"][str(Rp["batch"])]["usable_people"]

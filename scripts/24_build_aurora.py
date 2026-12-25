@@ -55,7 +55,7 @@ def person(job):
     """All recordings of one person in time order."""
     warnings.filterwarnings("ignore")
     archive, pid, G, cfg, sign = job
-    X, lev, rec, why = [], [], [], {"too_short": 0, "unreadable": 0, "gap": 0, "ecg": 0, "ppg": 0}
+    X, lev, lev_ppg, rec, why = [], [], [], [], {"too_short": 0, "unreadable": 0, "gap": 0, "ecg": 0, "ppg": 0}
     for r, rel in enumerate(G.waveform_file_path):
         try:
             d = waves(archive).read(rel)
@@ -66,27 +66,32 @@ def person(job):
         why["too_short"] += len(st) == 0
         for s in st:
             q = window_quality(d["ecg"][s:s + L], sign * d["ppg"][s:s + L], FS, cfg)
-            x, level = np.zeros((2, 1250), np.float16), 0
-            if q["level"] != "abstain":
+            x, level, only = np.zeros((2, 1250), np.float16), 0, 0
+            if not q["gap"] and q["ppg_q"] >= cfg.quality.q1:                      # the PPG alone is enough for the version without ECG
                 v, ok = model_input(resample_500_to_125(q["ecg"]), resample_500_to_125(q["ppg_filled"]), cfg)
-                if ok:
-                    x, level = v, LEVELS.index(q["level"])
-            elif q["gap"]:
+                if v[1].any():
+                    x, only = v, 2 if q["ppg_q"] >= cfg.quality.q2 else 1
+                level = LEVELS.index(q["level"]) if ok else 0
+            if q["gap"]:
                 why["gap"] += 1
-            else:
+            elif q["level"] == "abstain":
                 why["ppg" if q["ecg_class"] not in ("Unacceptable", "error") else "ecg"] += 1
-            X.append(x); lev.append(level); rec.append(r)
+            X.append(x); lev.append(level); lev_ppg.append(only); rec.append(r)
     y = G[["sbp", "dbp"]].values.astype(np.float32)
-    lev, rec = np.array(lev, np.int8), np.array(rec, np.int32)
+    lev, lev_ppg, rec = np.array(lev, np.int8), np.array(lev_ppg, np.int8), np.array(rec, np.int32)
     if len(X):
-        np.savez(work_path(cfg, "aurora", f"{pid}.npz"), x=np.stack(X).astype(np.float16), level=lev, rec=rec, y=y, phase=G.phase.values.astype("U12"), hour=((G.time - G.time.iloc[0]).dt.total_seconds() / 3600).values)
-    good = np.bincount(rec, lev >= 1, len(y)) > 0 if len(X) else np.zeros(len(y), bool)
-    row = {"recordings": len(y), "windows": len(X), "readable": int((lev >= 1).sum()), "clean": int((lev == 2).sum()), "scored": int(good.sum()), "sbp_mean": float(y[:, 0].mean()), "sbp_sd": float(y[:, 0].std()),
+        np.savez(work_path(cfg, "aurora", f"{pid}.npz"), x=np.stack(X).astype(np.float16), level=lev, level_ppg=lev_ppg, rec=rec, y=y, phase=G.phase.values.astype("U12"), hour=((G.time - G.time.iloc[0]).dt.total_seconds() / 3600).values)
+    row = {"recordings": len(y), "windows": len(X), "sbp_mean": float(y[:, 0].mean()), "sbp_sd": float(y[:, 0].std()),
            "hours": float((G.time.iloc[-1] - G.time.iloc[0]).total_seconds() / 3600), **{f"lost_{k}": v for k, v in why.items()}}
-    for b in cfg.aurora.batch:
-        u = recording_schedule(lev == 2, rec, b, b // 2) if len(X) else []
-        r0 = rec[u[0]["t"]] if u else len(y)
-        row |= {f"updates_{b}": len(u), f"usable_{b}": bool(u and good[:r0].any() and good[r0:].sum() >= cfg.aurora.min_scored)}
+    for s, v in (("both", lev), ("ppg", lev_ppg)):
+        good = np.bincount(rec, v >= 1, len(y)) > 0 if len(X) else np.zeros(len(y), bool)
+        row |= {f"readable_{s}": int((v >= 1).sum()), f"clean_{s}": int((v == 2).sum()), f"scored_{s}": int(good.sum())}
+        for b in cfg.aurora.batch:
+            u = recording_schedule(v == 2, rec, b, b // 2) if len(X) else []
+            r0 = rec[u[0]["t"]] if u else len(y)
+            n = int(good[r0:].sum())
+            row |= {f"updates_{s}_{b}": len(u), f"after_{s}_{b}": n, f"day_{s}_{b}": float((good & (np.arange(len(y)) >= r0) & (G.phase == "ambulatory").values).sum() / max(n, 1)),
+                    f"usable_{s}_{b}": bool(u and good[:r0].any() and n >= cfg.aurora.min_scored)}
     return row
 
 
@@ -162,10 +167,13 @@ def main():
             if i % 100 == 0:
                 print(f"{i} people done", flush=True)
     R = pd.DataFrame(rows)
-    out = {"people": len(R), "recordings": int(R.recordings.sum()), "windows": int(R.windows.sum()), "readable": float(R.readable.sum() / R.windows.sum()), "clean": float(R.clean.sum() / R.windows.sum()),
+    q3 = lambda v: v.quantile([.25, .5, .75]).round(2).tolist() if len(v) else None
+    out = {"people": len(R), "recordings": int(R.recordings.sum()), "windows": int(R.windows.sum()),
+           "signals": {s: {"readable": float(R[f"readable_{s}"].sum() / R.windows.sum()), "clean": float(R[f"clean_{s}"].sum() / R.windows.sum()), "clean_per_person": q3(R[f"clean_{s}"]), "scored_per_person": q3(R[f"scored_{s}"]),
+                           "by_batch": {str(b): {"usable_people": int(R[f"usable_{s}_{b}"].sum()), **{n: q3(R.loc[R[f"usable_{s}_{b}"], f"{k}_{s}_{b}"]) for n, k in (("updates", "updates"), ("scored_after_first_update", "after"), ("share_of_them_in_daily_life", "day"))}}
+                                        for b in cfg.aurora.batch}} for s in ("both", "ppg")},
            "lost_windows_or_recordings": {k[5:]: int(R[k].sum()) for k in R if k.startswith("lost_")}, "ppg_upright": up, "sign": sign,
-           "per_person_quartiles": {k: R[k].quantile([.25, .5, .75]).round(1).tolist() for k in ("recordings", "windows", "clean", "scored", "hours", "sbp_mean", "sbp_sd")},
-           "by_batch": {str(b): {"usable_people": int(R[f"usable_{b}"].sum()), "updates_quartiles": R.loc[R[f"usable_{b}"], f"updates_{b}"].quantile([.25, .5, .75]).tolist() if R[f"usable_{b}"].any() else None} for b in cfg.aurora.batch}}
+           "per_person_quartiles": {k: R[k].quantile([.25, .5, .75]).round(1).tolist() for k in ("recordings", "windows", "hours", "sbp_mean", "sbp_sd")}}
     work_path(cfg, "reports", "aurora_streams.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 

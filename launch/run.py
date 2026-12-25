@@ -132,6 +132,13 @@ STAGES = {
         "copy": {"train/vitaldb.npz": ("splits",)},
         "steps": [("23_wearable_test.py", "--group", "select")] + [("23_wearable_test.py", "--group", "dev", "--net", n) for n in ("resnet", "inception")],
     },
+    # The same without the ECG, which is not usable in most of Aurora-BP's recordings of daily life. Same notebook and inputs.
+    "wearable_prep_ppg": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams"), "reports/dev_inception.md": ("models",)},
+        "copy": {"train/vitaldb.npz": ("splits",)},
+        "steps": [("23_wearable_test.py", "--group", "select", "--signals", "ppg")] + [("23_wearable_test.py", "--group", "dev", "--signals", "ppg", "--net", n) for n in ("resnet", "inception")],
+    },
     # Test D, data only, no model. Runs in ra-tta-phase-2-pat (CPU, private); attach ra-tta-aurora-data.
     "aurora": {
         "steps": [("24_build_aurora.py", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],

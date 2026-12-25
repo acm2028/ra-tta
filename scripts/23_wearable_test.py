@@ -7,6 +7,9 @@ a recording and compared with its cuff reading. Everything after the first updat
     --group dev      the same patients with the chosen settings and all methods (rehearsal of the test's own code)
     --group final    Aurora-BP, once; stops while aurora.locked is empty in the config
 
+--signals ppg: the ECG channel is set to zero for everybody, as in 15% of the training segments, and the source
+statistics of SSA are computed again from training patients without their ECG. Quality is judged on the PPG alone.
+
 Scenarios: d (surgery models; tried on ICU patients) and d_icu (ICU models; tried on surgery patients).
 Methods, harm and the cuff check are those of the final test (script 21).
 
@@ -29,6 +32,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ratta.config import load_config, work_path  # noqa: E402
 from ratta.data.split import load_split  # noqa: E402
+from ratta.model import source_statistics  # noqa: E402
 from ratta.tta import recording_schedule, run_stream  # noqa: E402
 
 SOURCE = {"d": "vitaldb", "d_icu": "mimic"}
@@ -57,20 +61,39 @@ def cut_down(d, A):
     return {"x": d["x"][torch.as_tensor(i, device=d["x"].device)], "rec": rec, "clean": d["clean"][i], "ok": ok, "y": y.astype(np.float32)}
 
 
-def hospital(W, scen, split, cfg, dev):
+def blank_ecg(x):
+    x = x.clone()
+    x[:, 0] = 0
+    return x
+
+
+@torch.no_grad()
+def statistics_without_ecg(model, source, cfg, split, dev, cache):
+    """Source statistics of the features when no ECG is given, from the model's own training patients."""
+    if source not in cache:
+        T = load("10_train_frozen.py")
+        cache.clear()
+        cache[source] = torch.as_tensor((T.load_mimic if source == "mimic" else T.load_vitaldb)(cfg, split)[0][0]).to(dev)
+    X = cache[source]
+    return source_statistics(model, (blank_ecg(X[i:i + 2048].float()) for i in range(0, len(X), 2048)))
+
+
+def hospital(W, scen, split, cfg, dev, ppg):
     if scen == "d":
         with np.load(W / "train" / "mimic.npz") as f:
             D = load("17_opposite_direction.py").patients({q: f[q] for q in ("subject", "segment", "t_s", "pulsedb", "own", "x")}, split, cfg, dev, "dev")[0]
     else:
         D = load("14_unconditional_tta.py").streams(W, split, cfg, dev, "dev")
-    return {c: cut_down(d, cfg.aurora) for c, d in D.items()}
+    D = {c: cut_down(d, cfg.aurora) for c, d in D.items()}
+    return {c: {**d, "x": blank_ecg(d["x"])} for c, d in D.items()} if ppg else D
 
 
-def aurora(W, dev):
+def aurora(W, dev, ppg):
     D = {}
     for f in sorted((W / "aurora").glob("*.npz")):
         d = np.load(f)
-        D[f.stem] = {"x": torch.as_tensor(d["x"]).to(dev).float(), "rec": d["rec"], "clean": d["level"] == 2, "ok": d["level"] >= 1, "y": d["y"]}
+        x, lev = torch.as_tensor(d["x"]).to(dev).float(), d["level_ppg" if ppg else "level"]
+        D[f.stem] = {"x": blank_ecg(x) if ppg else x, "rec": d["rec"], "clean": lev == 2, "ok": lev >= 1, "y": d["y"]}
     return D
 
 
@@ -146,12 +169,14 @@ def main():
     ap.add_argument("--config")
     ap.add_argument("--group", choices=tuple(TITLE), required=True)
     ap.add_argument("--net", choices=("resnet", "inception"), default="resnet")
+    ap.add_argument("--signals", choices=("both", "ppg"), default="both")
     ap.add_argument("--scenario", nargs="+", choices=tuple(SOURCE), default=["d", "d_icu"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     a = ap.parse_args()
     cfg, dev, T0 = load_config(a.config), "cuda" if torch.cuda.is_available() else "cpu", time.time()
     W, A = Path(cfg.paths.work_dir), cfg.aurora
-    choice = W / "reports" / "wearable_choice.json"
+    ppg, tag, cache = a.signals == "ppg", "_ppg" if a.signals == "ppg" else "", {}
+    choice = W / "reports" / f"wearable_choice{tag}.json"
     if a.group == "final" and A.locked is None:
         sys.exit("the rules of test D are not locked yet: aurora.locked is still empty")
     split, S14, S21 = load_split(W), load("14_unconditional_tta.py"), load("21_final_test.py")
@@ -161,14 +186,14 @@ def main():
         for s in a.seeds:
             m, k = S14.load_model(W / "models" / f"{SOURCE[scen]}_{cfg.final.models[a.net][SOURCE[scen]]}_seed{s}.pt", split, dev)
             assert k["source"] == SOURCE[scen]
-            out[s] = (m, k)
+            out[s] = (m, {**k, "ssa": statistics_without_ecg(m, k["source"], cfg, split, dev, cache)} if ppg else k)
         return out
 
     if a.group == "select":
-        R, md = {}, ["# Test D, preparation: which smaller update?", ""]
+        R, md = {}, [f"# Test D, preparation: which smaller update? Signals: {'PPG only' if ppg else 'ECG and PPG'}", ""]
         for scen in ("d", "d_icu"):                                                     # the batch is chosen on d first
-            G = select(hospital(W, scen, split, cfg, dev), models(scen), scen, cfg)
-            G.to_csv(work_path(cfg, "reports", f"wearable_select_{scen}.csv"), index=False)
+            G = select(hospital(W, scen, split, cfg, dev, ppg), models(scen), scen, cfg)
+            G.to_csv(work_path(cfg, "reports", f"wearable_select{tag}_{scen}.csv"), index=False)
             if scen == "d":
                 q = G[G.method == PRIMARY["d"]].sort_values("error", kind="stable").iloc[0]
                 R["batch"] = int(q.batch)
@@ -181,14 +206,14 @@ def main():
         choice.parent.mkdir(exist_ok=True)
         choice.write_text(json.dumps(R, indent=1))
         md += ["Chosen by the rules in the config:", "", "```", json.dumps(R), "```"]
-        work_path(cfg, "reports", "wearable_select.md").write_text("\n".join(md))
+        work_path(cfg, "reports", f"wearable_select{tag}.md").write_text("\n".join(md))
         print("\n".join(md), f"\n({time.time() - T0:.0f} s)")
         return
 
-    L = json.loads(choice.read_text()) if a.group == "dev" else json.loads(json.dumps(A.locked))
-    md = [f"# {TITLE[a.group]}: {a.net}, seeds {', '.join(map(str, a.seeds))}, batch {L['batch']}", ""]
+    L = json.loads(choice.read_text()) if a.group == "dev" else json.loads(json.dumps(A.locked))[a.signals]
+    md = [f"# {TITLE[a.group]}: {a.net}, {'PPG only' if ppg else 'ECG and PPG'}, seeds {', '.join(map(str, a.seeds))}, batch {L['batch']}", ""]
     for scen in a.scenario:
-        D0 = aurora(W, dev) if a.group == "final" else hospital(W, scen, split, cfg, dev)
+        D0 = aurora(W, dev, ppg) if a.group == "final" else hospital(W, scen, split, cfg, dev, ppg)
         D, rows = prepare(D0, L["batch"], A), []
         if not D:
             sys.exit(f"{scen}: nobody can be scored")
@@ -202,7 +227,7 @@ def main():
                 for r in S21.errors({"eval": d["eval"], "y": d["y"]}, P, cfg):
                     rows.append({"patient": c, "seed": seed, **r, "moved": float(np.abs(P[r["method"]][d["eval"]] - F)[:, 0].mean())})
             print(f"  seed {seed}: {time.time() - T0:.0f} s", flush=True)
-        T, name = pd.DataFrame(rows), f"wearable_{a.group}_{a.net}_{scen}"
+        T, name = pd.DataFrame(rows), f"wearable_{a.group}{tag}_{a.net}_{scen}"
         T.to_parquet(work_path(cfg, "reports", f"{name}.parquet"), index=False)
         J = S21.judge(T, info, cfg, scen, float(k["y_mean"][0]), S14.exact_ci)
         for m, v in T.groupby("method").moved.mean().items():
@@ -211,7 +236,7 @@ def main():
         md += ["Mean size of the change an update makes to SBP: " + ", ".join(f"{m} {J['methods'][m]['moved']:.1f} mmHg" for m in L[scen]) + ".", ""]
         work_path(cfg, "reports", f"{name}.json").write_text(json.dumps(J, indent=1))
         del D, D0
-    work_path(cfg, "reports", f"wearable_{a.group}_{a.net}.md").write_text("\n".join(md))
+    work_path(cfg, "reports", f"wearable_{a.group}{tag}_{a.net}.md").write_text("\n".join(md))
     print("\n".join(md))
 
 

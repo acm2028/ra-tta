@@ -196,6 +196,30 @@ the frozen model. *Check* = an update is used only if it is at least 5 mmHg clos
 - After updating, SBP is read even more too high while true SBP is below 90: +13.5 mmHg frozen, +21.9 after the primary update (21 patients, test A).
 - These patients chose the settings, the margin and the idea. Only the final test can confirm it.
 
+## Preparation of test D (25 December): a smaller update for short recordings
+
+`scripts/23_wearable_test.py`; hospital development patients cut down to 49 recordings of two 10-second windows; three seeds; rules in the config before
+the run (code bb78b64). No Aurora-BP data.
+
+**ECG and PPG.** Batch 32 was chosen: the primary update has its lowest SBP + DBP error with 3 steps on 32 windows (29.33 against 29.44 for one step on 16; the frozen
+model 30.67). Five updates per patient.
+
+| Network, patients | Primary update | harmed without check | harmed with check | error without | error with |
+|---|---|---|---|---|---|
+| Residual, 192 ICU, surgery models | SSA normalization layers | 58 (30%) | 5 (3%) | -1.34 | -1.64 |
+| Inception, 192 ICU, surgery models | same | 36 (19%) | 0 | -0.11 | -0.34 |
+| Residual, 38 surgery, ICU models | SSA adapter | 1 (3%) | 1 (3%) | -1.71 | -0.88 |
+| Inception, 38 surgery, ICU models | same | 9 (24%) | 1 (3%) | -1.18 | -1.29 |
+
+- The pattern of tests A and B is there with short recordings too: harm in 30% for the main case, the average slightly better, distance from the training average separates the
+  harmed (AUROC 0.82), and the check works.
+- With so few updates the adapter version with the ICU models hardly moves the residual network (3 mmHg) and harms 1 of 38. A small update harms few.
+- One reading held still has a far lower average error than any model, and leaves about 31% worse off.
+
+**Aurora-BP, signals only (no model, no relation to BP looked at).** 548 people, 24,798 recordings with a cuff reading. The PPG is good in about 90% of the recordings. **The ECG is
+not usable in about two thirds of the recordings of daily life** (sample of 700; in the visits it is fine in 95% or more): it holds a slow wave at the pace of the pulse but no heart beats, and this is not mains hum.
+With both signals required, 152 of 548 people could be scored at batch 32. Test D is therefore prepared a second time with the PPG alone.
+
 ## Limits
 
 - 40 surgery development patients; the ICU model is weak.

@@ -58,6 +58,10 @@ Tests A, B and C are finished and are not changed by this test.
   two short visits per person and is not used.
 - *Recording:* up to two 10-second windows, one at the start and one at the end. Same quality rules as for the hospital data. The predictions of the
   usable windows are averaged and compared with the cuff reading of that recording.
+- *Signals (changed on 25 December, about 21:45 IST, before any model had seen the data):* **PPG only** in the main analysis. The ECG is not usable in about two thirds of the
+  recordings of daily life, so requiring both signals would leave 152 of 548 people and mostly their visits. The ECG channel is set to zero for everybody, as in 15% of the training
+  segments, quality is judged on the PPG, and the source statistics of the update are computed from training patients without their ECG. ECG and PPG together are an extra
+  analysis of the people who have both.
 - *Schedule:* the first update when the chosen number of clean windows (16 or 32) is complete, then one after half as many more. An update counts from
   the next recording on.
 - *People:* everyone with an update, a cuff reading before it, and at least 10 scored recordings after it. The person is the unit.
