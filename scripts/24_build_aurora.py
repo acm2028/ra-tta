@@ -21,12 +21,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.signal import iirnotch, sosfiltfilt, tf2sos
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ratta.config import load_config, work_path  # noqa: E402
 from ratta.io.aurora import FS, Waveforms, read_measurements, window_starts  # noqa: E402
 from ratta.signal.filters import filt_window, model_input, resample_500_to_125  # noqa: E402
-from ratta.signal.quality import window_quality  # noqa: E402
+from ratta.signal.ecg import r_peaks  # noqa: E402
+from ratta.signal.quality import ecg_class, window_quality  # noqa: E402
 from ratta.tta import recording_schedule  # noqa: E402
 
 LEVELS, L, PART = ("abstain", "inference", "adaptation"), 10 * FS, "measurements_oscillometric"
@@ -102,8 +104,19 @@ def look(job):
     rp, foot = q.get("rp", []), q["fid"]["foot"] if "fid" in q else []
     hr = [60 / np.median(np.diff(v)) if len(v) > 2 else np.nan for v in (np.asarray(rp) / FS, foot)]       # beats in samples, pulse feet in seconds
     v, n = np.unique(e, return_counts=True)
+    # is a refused ECG hidden under mains hum (60 Hz in the USA)? Power by band, and the beats again without the hum
+    z = np.nan_to_num(e) - np.nanmean(e)
+    pw, fr = np.abs(np.fft.rfft(z * np.hanning(L))) ** 2, np.fft.rfftfreq(L, 1 / FS)
+    band = lambda a, b: float(pw[(fr >= a) & (fr < b)].sum() / max(pw[fr >= .5].sum(), 1e-30))
+    c = filt_window(sosfiltfilt(tf2sos(*iirnotch(60, 20, FS)), z), FS, .5, 40., order=2)
+    r2 = r_peaks(c, FS, chunk_s=10)
+    h2 = 60 * FS / np.median(np.diff(r2)) if len(r2) > 2 else np.nan
+    m = int(round(np.median(np.diff(foot)) * FS)) if len(foot) > 2 else 0
+    beat = float(np.corrcoef(c[:-m], c[m:])[0, 1]) if 0 < m < L // 2 and c.std() > 0 else np.nan            # does the ECG repeat at the pulse's pace?
+    extra = {"hum60": band(58, 62), "hum50": band(48, 52), "low": band(.5, 5), "mid": band(5, 40), "high": band(62, 251), "n_beats": len(rp), "n_beats_no_hum": len(r2),
+             "hr_agree_no_hum": float(abs(h2 - hr[1]) <= 5) if np.isfinite([h2, hr[1]]).all() else 0., "class_no_hum": ecg_class(c, r2, FS), "repeats": beat}
     return {"phase": phase, "flat": float(np.ptp(e) == 0), "same_value_share": float(n.max() / L), "range_mv": float(np.ptp(e)), "filtered_sd_mv": float(f.std()), "ecg_class": q.get("ecg_class", "gap"),
-            "ppg_good": float(q.get("ppg_q", 0) >= cfg.quality.q1), "hr_agree": float(abs(hr[0] - hr[1]) <= 5) if np.isfinite(hr).all() else 0., "level": q["level"], "seconds": len(d["ecg"]) / FS}
+            "ppg_good": float(q.get("ppg_q", 0) >= cfg.quality.q1), "hr_agree": float(abs(hr[0] - hr[1]) <= 5) if np.isfinite(hr).all() else 0., "level": q["level"], "seconds": len(d["ecg"]) / FS, **extra}
 
 
 def inspect(M, archive, cfg, ex):
@@ -116,6 +129,8 @@ def inspect(M, archive, cfg, ex):
         for name, h in (("ECG acceptable", g[g.level != "abstain"]), ("ECG acceptable, by ECG range below 1 mV", g[(g.level != "abstain") & (g.range_mv < 1)]), ("ECG refused, PPG good", g[~g.ecg_class.isin(["Excellent", "Barely acceptable"]) & (g.ppg_good == 1)])):
             if len(h):
                 print(f"  {name}: {len(h)}; range mV quartiles {h.range_mv.quantile([.25, .5, .75]).round(2).tolist()}, SD after filter {h.filtered_sd_mv.quantile([.25, .5, .75]).round(3).tolist()}, ECG and PPG heart rate agree within 5/min in {h.hr_agree.mean():.0%}")
+                print("    share of power: " + ", ".join(f"{k} {h[k].median():.2f}" for k in ("low", "mid", "hum50", "hum60", "high")) + f"; beats found {h.n_beats.median():.0f}; without hum: beats {h.n_beats_no_hum.median():.0f}, "
+                      f"class {h.class_no_hum.value_counts(normalize=True).round(2).to_dict()}, heart rate agrees {h.hr_agree_no_hum.mean():.0%}; correlation one pulse later {h.repeats.quantile([.25, .5, .75]).round(2).tolist()}")
 
 
 def main():
