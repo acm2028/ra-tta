@@ -143,6 +143,14 @@ STAGES = {
     "aurora": {
         "steps": [("24_build_aurora.py", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],
     },
+    # TEST D, once. Stops by itself while aurora.locked is empty. Runs in ra-tta-phase-3-pat (T4, private); attach
+    # ra-tta-phase-2-pat, ra-tta-phase-4a (training patients for the statistics without ECG) and ra-tta-phase-9.
+    "final_d": {
+        "gpu": True,
+        "need": {"reports/aurora_streams.json": ("aurora",), "train/vitaldb.npz": ("train",), "reports/dev_inception.md": ("models",)},
+        "copy": {"train/vitaldb.npz": ("splits",)},
+        "steps": [("23_wearable_test.py", "--group", "final", "--signals", s, "--net", n) for s, n in (("ppg", "resnet"), ("ppg", "inception"), ("mixed", "resnet"), ("both", "resnet"))],
+    },
     "aurora_look": {                                               # signals only, no BP: why the ECG is refused
         "steps": [("24_build_aurora.py", "--look", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],
     }, "phase9": None,      # the paper's statistics and figures

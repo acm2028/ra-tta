@@ -9,6 +9,8 @@ a recording and compared with its cuff reading. Everything after the first updat
 
 --signals ppg: the ECG channel is set to zero for everybody, as in 15% of the training segments, and the source
 statistics of SSA are computed again from training patients without their ECG. Quality is judged on the PPG alone.
+--signals mixed (Aurora-BP only): updates learn only from windows with a proper ECG and PPG; every window with a good PPG
+is read, with its ECG if that is proper and with the ECG channel at zero if not. Settings and statistics of `both`.
 
 Scenarios: d (surgery models; tried on ICU patients) and d_icu (ICU models; tried on surgery patients).
 Methods, harm and the cuff check are those of the final test (script 21).
@@ -37,6 +39,7 @@ from ratta.tta import recording_schedule, run_stream  # noqa: E402
 
 SOURCE = {"d": "vitaldb", "d_icu": "mimic"}
 PRIMARY = {"d": "ssa_a", "d_icu": "ssa_b"}                                          # those of tests B and A
+NAME = {"both": "ECG and PPG", "ppg": "PPG only", "mixed": "PPG, with the ECG only where it is proper"}
 TITLE = {"select": "", "dev": "Rehearsal", "final": "TEST D"}
 WHO = {"dev": {"d": "surgery models on ICU development patients, cut down", "d_icu": "ICU models on surgery development patients, cut down"},
        "final": {"d": "surgery models on people wearing the sensors for a day", "d_icu": "ICU models on people wearing the sensors for a day (extra)"}}
@@ -88,12 +91,14 @@ def hospital(W, scen, split, cfg, dev, ppg):
     return {c: {**d, "x": blank_ecg(d["x"])} for c, d in D.items()} if ppg else D
 
 
-def aurora(W, dev, ppg):
+def aurora(W, dev, signals):
     D = {}
     for f in sorted((W / "aurora").glob("*.npz")):
         d = np.load(f)
-        x, lev = torch.as_tensor(d["x"]).to(dev).float(), d["level_ppg" if ppg else "level"]
-        D[f.stem] = {"x": blank_ecg(x) if ppg else x, "rec": d["rec"], "clean": lev == 2, "ok": lev >= 1, "y": d["y"]}
+        x, clean, ok = torch.as_tensor(d["x"]).to(dev).float(), d["level" if signals != "ppg" else "level_ppg"] == 2, d["level" if signals == "both" else "level_ppg"] >= 1
+        if signals != "both":                                                          # ppg: nobody's ECG; mixed: only a proper ECG
+            x = torch.where(torch.as_tensor((signals == "mixed") & (d["level"] >= 1), device=dev)[:, None, None], x, blank_ecg(x))
+        D[f.stem] = {"x": x, "rec": d["rec"], "clean": clean, "ok": ok, "y": d["y"]}
     return D
 
 
@@ -169,13 +174,15 @@ def main():
     ap.add_argument("--config")
     ap.add_argument("--group", choices=tuple(TITLE), required=True)
     ap.add_argument("--net", choices=("resnet", "inception"), default="resnet")
-    ap.add_argument("--signals", choices=("both", "ppg"), default="both")
+    ap.add_argument("--signals", choices=("both", "ppg", "mixed"), default="both")
     ap.add_argument("--scenario", nargs="+", choices=tuple(SOURCE), default=["d", "d_icu"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     a = ap.parse_args()
     cfg, dev, T0 = load_config(a.config), "cuda" if torch.cuda.is_available() else "cpu", time.time()
     W, A = Path(cfg.paths.work_dir), cfg.aurora
-    ppg, tag, cache = a.signals == "ppg", "_ppg" if a.signals == "ppg" else "", {}
+    ppg, tag, cache = a.signals == "ppg", "" if a.signals == "both" else f"_{a.signals}", {}
+    if a.signals == "mixed" and a.group != "final":
+        sys.exit("hospital patients have a proper ECG throughout: `mixed` exists only for Aurora-BP and uses the settings of `both`")
     choice = W / "reports" / f"wearable_choice{tag}.json"
     if a.group == "final" and A.locked is None:
         sys.exit("the rules of test D are not locked yet: aurora.locked is still empty")
@@ -190,7 +197,7 @@ def main():
         return out
 
     if a.group == "select":
-        R, md = {}, [f"# Test D, preparation: which smaller update? Signals: {'PPG only' if ppg else 'ECG and PPG'}", ""]
+        R, md = {}, [f"# Test D, preparation: which smaller update? Signals: {NAME[a.signals]}", ""]
         for scen in ("d", "d_icu"):                                                     # the batch is chosen on d first
             G = select(hospital(W, scen, split, cfg, dev, ppg), models(scen), scen, cfg)
             G.to_csv(work_path(cfg, "reports", f"wearable_select{tag}_{scen}.csv"), index=False)
@@ -210,10 +217,10 @@ def main():
         print("\n".join(md), f"\n({time.time() - T0:.0f} s)")
         return
 
-    L = json.loads(choice.read_text()) if a.group == "dev" else json.loads(json.dumps(A.locked))[a.signals]
-    md = [f"# {TITLE[a.group]}: {a.net}, {'PPG only' if ppg else 'ECG and PPG'}, seeds {', '.join(map(str, a.seeds))}, batch {L['batch']}", ""]
+    L = json.loads(choice.read_text()) if a.group == "dev" else json.loads(json.dumps(A.locked))["both" if a.signals == "mixed" else a.signals]
+    md = [f"# {TITLE[a.group]}: {a.net}, {NAME[a.signals]}, seeds {', '.join(map(str, a.seeds))}, batch {L['batch']}", ""]
     for scen in a.scenario:
-        D0 = aurora(W, dev, ppg) if a.group == "final" else hospital(W, scen, split, cfg, dev, ppg)
+        D0 = aurora(W, dev, a.signals) if a.group == "final" else hospital(W, scen, split, cfg, dev, ppg)
         D, rows = prepare(D0, L["batch"], A), []
         if not D:
             sys.exit(f"{scen}: nobody can be scored")

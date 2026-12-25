@@ -59,9 +59,12 @@ Tests A, B and C are finished and are not changed by this test.
 - *Recording:* up to two 10-second windows, one at the start and one at the end. Same quality rules as for the hospital data. The predictions of the
   usable windows are averaged and compared with the cuff reading of that recording.
 - *Signals (changed on 25 December, about 21:30 IST, before any model had seen the data):* **PPG only** in the main analysis. The ECG is not usable in about two thirds of the
-  recordings of daily life, so requiring both signals would leave 152 of 548 people and mostly their visits. The ECG channel is set to zero for everybody, as in 15% of the training
-  segments, quality is judged on the PPG, and the source statistics of the update are computed from training patients without their ECG. ECG and PPG together are an extra
-  analysis of the people who have both.
+  recordings of daily life, so requiring both signals would leave 152 of 548 people at batch 32 (PPG only: 496). The ECG channel is set to zero for everybody, as in 15% of the training
+  segments, quality is judged on the PPG, and the source statistics of the update are computed from training patients without their ECG. The student left this decision to
+  the analyst on 25 December, 21:47 IST.
+- *Two extra versions with the ECG, decided at the same time:* `mixed`, the student's suggestion: updates learn only from windows with a proper ECG and PPG, a bad ECG is
+  ignored, and every window with a good PPG is read, with its ECG only if that is proper. `both`: only windows in which both are proper. Both use the settings chosen with ECG and
+  PPG. They are not the main analysis because the input then changes between the visits and daily life, so an update could react to the missing ECG instead of the person.
 - *Schedule:* the first update when the chosen number of clean windows (16 or 32) is complete, then one after half as many more. An update counts from
   the next recording on.
 - *People:* everyone with an update, a cuff reading before it, and at least 10 scored recordings after it. The person is the unit.
@@ -71,6 +74,9 @@ Tests A, B and C are finished and are not changed by this test.
 - *Extra:* the inception network, the ICU models, the other updates, a new reading at every update. The mean size of the change that an update makes
   to SBP is reported next to the harm, because an update that changes nothing cannot harm anyone.
 - *No tuning on Aurora-BP.* One run. The result is reported whichever way it comes out.
+
+- *People who can be scored* (signals only, script 24): PPG only 524 at batch 16 and 496 at batch 32, with 37 and 29 scored recordings each after the first update (median), 85 to 89% of
+  them in daily life. Question 1 then needs about 65 to 68 harmed people.
 
 **How the smaller update is chosen** (fixed before the run, values under `aurora` in the config). Development patients are cut down to 49 recordings of
 two windows. Batch 16 or 32: the one with the lowest SBP + DBP error for the primary update with the surgery models on ICU patients. All other

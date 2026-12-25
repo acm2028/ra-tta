@@ -180,3 +180,15 @@ def test_from_selection_to_the_locked_test(tmp_path):
     assert r.returncode == 0, r.stderr[-3000:]
     J = json.loads((tmp_path / "reports" / "wearable_final_ppg_resnet_d.json").read_text())
     assert J["patients"] == Q["ppg"]["by_batch"][str(Rp["batch"])]["usable_people"]
+    # updates only from a proper ECG, everything else read from the PPG
+    S = script("23_wearable_test.py")
+    A = {s: S.aurora(tmp_path, "cpu", s)["o000"] for s in ("both", "ppg", "mixed")}
+    bad = (d["level"] == 0) & (d["level_ppg"] >= 1)
+    assert bad.sum() >= 20 and (A["mixed"]["clean"] == A["both"]["clean"]).all() and (A["mixed"]["ok"] == A["ppg"]["ok"]).all() and not A["mixed"]["clean"][bad].any()
+    assert not A["mixed"]["x"][bad, 0].any() and torch.equal(A["mixed"]["x"][~bad], A["both"]["x"][~bad]) and torch.equal(A["mixed"]["x"][:, 1], A["both"]["x"][:, 1]) and not A["ppg"]["x"][:, 0].any()
+    r = go("23_wearable_test.py", "locked.yaml", "--group", "final", "--signals", "mixed", "--seeds", "0", "1", "--scenario", "d")
+    assert r.returncode == 0 and "only where it is proper" in r.stdout, r.stderr[-3000:]
+    J = json.loads((tmp_path / "reports" / "wearable_final_mixed_resnet_d.json").read_text())
+    assert J["patients"] == 3                                                                              # o000 can be scored again: its recordings without an ECG count too
+    r = go("23_wearable_test.py", "locked.yaml", "--group", "dev", "--signals", "mixed")
+    assert r.returncode != 0 and "only for Aurora-BP" in r.stderr
