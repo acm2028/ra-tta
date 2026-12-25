@@ -56,7 +56,8 @@ broken run as failed. It refuses inputs that hold two different versions of the 
 | `ra-tta-phase-4b-training` (later version) | `wearable_prep`: the smaller update for test D, on hospital development patients | `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
 | `ra-tta-aurora-data` (private) | downloads the oscillometric part of Aurora-BP from Zenodo; data use agreement accepted by the supervisor | - | CPU |
 | `ra-tta-phase-2-pat` (later version, private) | `aurora`: test D's recordings as model input | `ra-tta-aurora-data` | CPU |
-| `ra-tta-phase-3-pat` (later version, private) | `final_d`: test D, once | `ra-tta-phase-2-pat`, `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
+| `ra-tta-phase-4b-training` (later version, private) | `final_d_extra`: test D with the ECG, two extra versions, once | `ra-tta-phase-2-pat`, `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
+| `ra-tta-phase-3-pat` (later version, private) | `final_d`: test D, main analysis, once | `ra-tta-phase-2-pat`, `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
 
 The last notebooks keep their first names, so "phase 7" and "phase 9" there do not mean the plan's phases.
 

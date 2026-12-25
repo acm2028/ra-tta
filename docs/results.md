@@ -220,6 +220,19 @@ model 30.67). Five updates per patient.
 not usable in about two thirds of the recordings of daily life** (sample of 700; in the visits it is fine in 95% or more): it holds a slow wave at the pace of the pulse but no heart beats, and this is not mains hum.
 With both signals required, 152 of 548 people could be scored at batch 32. Test D is therefore prepared a second time with the PPG alone.
 
+**PPG only** (code bae56dd, same patients and rules). Batch 16 was chosen; the primary update with one step on 16 windows and with three steps on 32 have practically the same error (28.62). About eleven updates per patient.
+
+| Network, patients | Primary update | harmed without check | harmed with check | error without | error with |
+|---|---|---|---|---|---|
+| Residual, 192 ICU, surgery models | SSA normalization layers | 50 (26%) | 5 (3%) | -1.22 | -1.14 |
+| Inception, 192 ICU, surgery models | same | 27 (14%) | 1 (1%) | +0.22 | -0.11 |
+| Residual, 40 surgery, ICU models | SSA adapter | 8 (20%) | 3 (8%) | -2.31 | -1.35 |
+| Inception, 40 surgery, ICU models | same | 8 (20%) | 2 (5%) | -0.87 | -0.78 |
+
+- *Without the ECG the frozen models are not worse on patients of the other hospital:* SBP + DBP error 29.95 against 30.67 with ECG (surgery models on ICU patients) and 32.17 against 36.98 (ICU
+  models on surgery patients), on the same recordings. This says nothing about a model's own hospital.
+- The inception network's lower limit (9.5%) is just under the 10% limit of question 1. Reconstruction again fails on it (81% and 95% harmed).
+
 ## Limits
 
 - 40 surgery development patients; the ICU model is weak.

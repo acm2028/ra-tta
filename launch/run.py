@@ -149,7 +149,15 @@ STAGES = {
         "gpu": True,
         "need": {"reports/aurora_streams.json": ("aurora",), "train/vitaldb.npz": ("train",), "reports/dev_inception.md": ("models",)},
         "copy": {"train/vitaldb.npz": ("splits",)},
-        "steps": [("23_wearable_test.py", "--group", "final", "--signals", s, "--net", n) for s, n in (("ppg", "resnet"), ("ppg", "inception"), ("mixed", "resnet"), ("both", "resnet"))],
+        "steps": [("23_wearable_test.py", "--group", "final", "--signals", s, "--net", n) for s, n in (("ppg", "resnet"), ("ppg", "inception"))],
+    },
+    # The two extra versions with the ECG, once. A separate run, so that the main result is saved first. Runs in
+    # ra-tta-phase-4b-training (T4, private); same inputs.
+    "final_d_extra": {
+        "gpu": True,
+        "need": {"reports/aurora_streams.json": ("aurora",), "train/vitaldb.npz": ("train",), "reports/dev_inception.md": ("models",)},
+        "copy": {"train/vitaldb.npz": ("splits",)},
+        "steps": [("23_wearable_test.py", "--group", "final", "--signals", s) for s in ("mixed", "both")],
     },
     "aurora_look": {                                               # signals only, no BP: why the ECG is refused
         "steps": [("24_build_aurora.py", "--look", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],

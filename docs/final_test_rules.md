@@ -47,10 +47,10 @@ available step towards wearables, not a wearable test (clip sensors on a lab rec
   11 harmed.
 - *Extra:* finger PPG, the inception network, the ICU models with the settings of test A, the other updates.
 
-## Test D: people who wear the sensors for a day (Aurora-BP). DRAFT, NOT LOCKED
+## Test D: people who wear the sensors for a day (Aurora-BP). LOCKED
 
-**Status on 25 December 2026:** written before any Aurora-BP data was downloaded or seen. The rules are locked after two steps: the
-smaller update is chosen on hospital development patients (stage `wearable_prep`), and the signals are prepared without a model (script 24).
+**Locked on 25 December 2026, about 23:50 IST, before any model had seen Aurora-BP.** First written before the data was downloaded. Known at the time of locking: the signal yields and
+the spread of the cuff readings (script 24, totals only), and the choice of the smaller update on hospital development patients (stages `wearable_prep`, `wearable_prep_ppg`).
 Tests A, B and C are finished and are not changed by this test.
 
 - *Data:* the oscillometric part of Aurora-BP: arm PPG (green light) and lead I ECG from a watch-like device, and a cuff reading every 30 minutes in
@@ -77,6 +77,10 @@ Tests A, B and C are finished and are not changed by this test.
 
 - *People who can be scored* (signals only, script 24): PPG only 524 at batch 16 and 496 at batch 32, with 37 and 29 scored recordings each after the first update (median), 85 to 89% of
   them in daily life. Question 1 then needs at least 67 (batch 16) or 64 (batch 32) harmed people.
+- *Locked settings:* values under `aurora.locked` in the config. PPG only: batch 16, a new update after 8 more clean windows; primary update one step at 0.0003. The versions with
+  the ECG: batch 32, primary update three steps. For the ICU models the primary update is the adapter version, 30 steps.
+- *Runs:* the main analysis with both networks (stage `final_d`), then the two extra versions (stage `final_d_extra`). One run each, separate only so that the main result is saved first.
+- *Expected from the rehearsal* on 192 ICU development patients, PPG only: 26% harmed (20-33%), 3% with the check. Aurora-BP may differ: test C on awake people showed 2%.
 
 **How the smaller update is chosen** (fixed before the run, values under `aurora` in the config). Development patients are cut down to 49 recordings of
 two windows. Batch 16 or 32: the one with the lowest SBP + DBP error for the primary update with the surgery models on ICU patients. All other

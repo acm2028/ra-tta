@@ -295,4 +295,12 @@ aurora:
     ssa_b: {lr: [0.0003], steps: [10, 30], var_frac: [0.99]}
     ssl: {lr: [0.001], steps: [30], var_frac: [0.95]}
     bn: {lr: [0.1, 0.3], steps: [1], var_frac: [0.95]}
-  locked: null                    # filled from script 23 when the rules are locked: {both or ppg: {batch, d: {update: setting}, d_icu: {...}}}
+  locked:                         # LOCKED 2026-12-25, about 23:50 IST, before any model saw Aurora-BP; outputs of ra-tta-phase-4b-training 5 (both) and 6 (ppg)
+    ppg:                          # main analysis
+      batch: 16
+      d: {ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}, ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}, ssl: {lr: 0.001, steps: 30, var_frac: 0.95}, bn: {lr: 0.1, steps: 1, var_frac: 0.95}}
+      d_icu: {ssa_a: {lr: 0.0003, steps: 1, var_frac: 0.95}, ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}, ssl: {lr: 0.001, steps: 30, var_frac: 0.95}, bn: {lr: 0.3, steps: 1, var_frac: 0.95}}
+    both:                         # extra: also used by `mixed`
+      batch: 32
+      d: {ssa_a: {lr: 0.0003, steps: 3, var_frac: 0.95}, ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}, ssl: {lr: 0.001, steps: 30, var_frac: 0.95}, bn: {lr: 0.1, steps: 1, var_frac: 0.95}}
+      d_icu: {ssa_a: {lr: 0.0003, steps: 10, var_frac: 0.95}, ssa_b: {lr: 0.0003, steps: 30, var_frac: 0.99}, ssl: {lr: 0.001, steps: 30, var_frac: 0.95}, bn: {lr: 0.3, steps: 1, var_frac: 0.95}}
