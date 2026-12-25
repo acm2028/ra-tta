@@ -107,6 +107,15 @@ and real cuff readings over about 28 hours; a median of 37 scored recordings per
 - **Accuracy is poor.** Frozen surgery models 16.8 / 12.5 mmHg (residual) and 16.2 / 13.1 (inception). One cuff reading held for the day: 20.5 / 10.2. A new reading at every update, held: 12.3 / 8.6, the best of all, still far from clinical use.
 - *High BP is missed:* while true SBP is at least 140 mmHg (173 people) the frozen model reads 27.7 mmHg too low, and 30.0 too low after the update.
 - One early cuff reading ages quickly: added to the frozen model or held, it makes 52 to 56% worse than the frozen model.
+- **With the ECG (two extra versions, residual network, surgery models; code a6a4a67, one run).** Both look like the hospital tests and are within all four limits, on far fewer people:
+
+  | Version | people | harmed | with check | SBP error | DBP error | better | AUROC distance |
+  |---|---|---|---|---|---|---|---|
+  | `mixed`: learns only from a proper ECG, reads every good PPG | 178 | 28 = 16% (10.7-21.9) | 5 (3%) | -2.36 (-2.85 to -1.88) | +0.33 (+0.07 to +0.59) | 53% | 0.92 |
+  | `both`: only recordings with a proper ECG and PPG | 152 | 27 = 18% (12.0-24.8) | 5 (3%) | -2.75 (-3.32 to -2.19) | +0.39 (+0.10 to +0.71) | 59% | 0.91 |
+
+  This does **not** show that the ECG helps: these are other people, a larger batch, three updates instead of nine, and a frozen model that starts out worse on them (SBP 21.2 and 23.0 mmHg against 16.8), so
+  there is more to gain. ICU models, adapter version: 6% and 7% harmed, question 1 not met.
 - Limits: PPG on the upper side of the arm, not a commercial watch; PPG only; the reference is an automatic arm cuff; about 20 seconds of signal per reading; one study.
 
 ## Development patients
