@@ -36,15 +36,15 @@ class Waveforms:
     """Reads single files out of the archive, so nothing has to be unpacked."""
 
     def __init__(self, archive):
-        self.path, self.dir = Path(archive), Path(archive).is_dir()
-        if not self.dir:
-            self.z = zipfile.ZipFile(archive)
-            self.members = {n.rsplit("/", 1)[-1]: n for n in self.z.namelist() if n.endswith(".tsv")}
+        self.dir = Path(archive).is_dir()
+        self.z = None if self.dir else zipfile.ZipFile(archive)
+        names = map(str, Path(archive).rglob("*.tsv")) if self.dir else (n for n in self.z.namelist() if n.endswith(".tsv"))
+        self.members = {n.rsplit("/", 1)[-1]: n for n in names}
 
     def read(self, rel: str) -> dict:
         """{ecg, ppg} at 500 Hz; NaN where a sample is missing."""
         name = rel.replace("\\", "/").rsplit("/", 1)[-1]
-        src = next(self.path.rglob(name)) if self.dir else io.BytesIO(self.z.read(self.members[name]))
+        src = self.members[name] if self.dir else io.BytesIO(self.z.read(self.members[name]))
         T = pd.read_csv(src, sep="\t", usecols=["t", "ekg", "optical"], dtype=np.float64)
         dt = np.median(np.diff(T.t.values)) if len(T) > 1 else np.nan
         if len(T) > 1 and abs(dt * FS - 1) > .01:

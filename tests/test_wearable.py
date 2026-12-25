@@ -135,6 +135,8 @@ def test_from_selection_to_the_locked_test(tmp_path):
     assert A.attrs["counts"] == {"measurements": 90, "people": 4, "with_waveform": 86, "with_waveform_and_bp": 82} and A.groupby("pid").time.apply(lambda t: t.is_monotonic_increasing).all()
     w = Waveforms(tmp_path / "in" / "measurements_oscillometric.zip").read(A.waveform_file_path[0])
     assert len(w["ecg"]) == 10500 and np.isfinite(w["ppg"]).all()
+    zipfile.ZipFile(tmp_path / "in" / "measurements_oscillometric.zip").extractall(tmp_path / "unpacked")
+    np.testing.assert_array_equal(Waveforms(tmp_path / "unpacked").read(A.waveform_file_path[0])["ecg"], w["ecg"])
     r = go("24_build_aurora.py", "c.yaml", "--data", str(tmp_path / "in"), "--workers", "2")
     assert r.returncode == 0, r.stderr[-3000:]
     assert "turned over: yes" in r.stdout and "o001" not in r.stdout                                     # written upside down; no person is named

@@ -57,7 +57,7 @@ def person(job):
     for r, rel in enumerate(G.waveform_file_path):
         try:
             d = waves(archive).read(rel)
-        except (KeyError, StopIteration, ValueError):
+        except (KeyError, ValueError):
             why["unreadable"] += 1
             continue
         st = window_starts(len(d["ecg"]), L, cfg.aurora.windows, int(cfg.aurora.min_window_step_s * FS))
