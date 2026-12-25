@@ -274,3 +274,23 @@ final:                            # script 21: the final test, rehearsed on deve
   gate_locked: 5.0                # question 4 is judged at this margin: fewer patients harmed in the rehearsal than at 0
   low_sbp: 90
   high_sbp: 140
+
+# Test D: wearable recordings (Aurora-BP, oscillometric part: a cuff reading every 30 to 60 minutes for a day, each with about
+# 20 s of ECG and arm PPG). An update on 64 windows is too large there. Script 23 chooses a smaller one on hospital development
+# patients who are cut down to the same pattern. Fixed 2026-12-25 before any result of it and before any Aurora-BP data was seen.
+#   rule 1  batch size: of the primary update with the surgery models (ICU patients), the batch and steps with the lowest mean
+#           SBP + DBP error over patients and the three seeds; this batch is then used for every update and both kinds of models
+#   rule 2  every other setting: the lowest error at that batch
+# Every batch is scored on the same recordings: those after the first update of the largest batch.
+aurora:
+  recordings: 49                  # per hospital patient, spread evenly; 27,000 recordings of 548 people in Aurora-BP
+  windows: 2                      # 10-s windows per recording, the first at its start and the last at its end
+  min_window_step_s: 5            # a second window only if it starts at least this long after the first
+  min_scored: 10                  # recordings with a cuff reading after the first update
+  batch: [16, 32]                 # a new update after half as many further windows
+  grid:                           # the values of tests A and B and weaker or stronger ones around them
+    ssa_a: {lr: [0.0003], steps: [1, 3, 10], var_frac: [0.95]}
+    ssa_b: {lr: [0.0003], steps: [10, 30], var_frac: [0.99]}
+    ssl: {lr: [0.001], steps: [30], var_frac: [0.95]}
+    bn: {lr: [0.1, 0.3], steps: [1], var_frac: [0.95]}
+  locked: null                    # filled from script 23 when the rules are locked: {batch, d: {update: setting}, d_icu: {...}}

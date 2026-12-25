@@ -123,6 +123,14 @@ STAGES = {
         "need": {"reports/auricle_streams.csv": ("auricle",), "reports/dev_inception.md": ("models",)},
         "copy": {"reports/dev_inception.md": ("splits",)},
         "steps": [("21_final_test.py", "--group", "final", "--net", n, "--scenario", "c_ear", "c_finger", "c_ear_icu", "c_finger_icu") for n in ("resnet", "inception")],
+    },
+    # Test D, preparation on hospital development patients: a smaller update for short recordings, then the test's own code
+    # with it. No Aurora-BP data. Runs in ra-tta-phase-4b-training (T4); attach ra-tta-phase-4a and ra-tta-phase-9.
+    "wearable_prep": {
+        "gpu": True,
+        "need": {"train/vitaldb.npz": ("train", "streams"), "reports/dev_inception.md": ("models",)},
+        "copy": {"train/vitaldb.npz": ("splits",)},
+        "steps": [("23_wearable_test.py", "--group", "select")] + [("23_wearable_test.py", "--group", "dev", "--net", n) for n in ("resnet", "inception")],
     }, "phase9": None,      # the paper's statistics and figures
 }
 

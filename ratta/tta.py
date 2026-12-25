@@ -79,6 +79,19 @@ def clean_schedule(clean: np.ndarray, batch: int, every: int) -> list:
     return [u for u in out if u["t"] < len(clean)]
 
 
+def recording_schedule(clean: np.ndarray, rec: np.ndarray, batch: int, every: int) -> list:
+    """Spot recordings (Aurora-BP): a few windows, then a pause of half an hour or more. The first update
+    comes at the end of the recording that completes `batch` clean windows, the next ones after `every`
+    further clean windows, each on the latest `batch` of them and in force from the next recording on."""
+    out, need = [], batch
+    for t in np.flatnonzero(np.diff(rec)) + 1:                             # t: first window of the next recording
+        c = np.flatnonzero(clean[:t])
+        if len(c) >= need:
+            out.append({"t": int(t), "buffer": c[-batch:]})
+            need = len(c) + every
+    return out
+
+
 class Adapter:
     """Holds one patient's copy of the model and applies updates to the allowed parameters only."""
 

@@ -1,0 +1,125 @@
+"""Test D, data only: the oscillometric part of Aurora-BP as model-ready recordings. No model is loaded here, so
+the yields can be seen before the rules of test D are locked.
+
+- One cuff reading per recording. The ECG and the PPG of the arm device come at 500 Hz; each recording gives up to
+  two 10-s windows, which then go through exactly the steps used for the hospital data (scripts 09 and 22).
+- If the PPG is recorded upside down (pulses fall faster than they rise in most recordings), it is turned over for
+  everybody. This uses the pulse shape only, never BP.
+- Only numbers summed over many people are printed: the data use agreement forbids passing the data on.
+
+    python scripts/24_build_aurora.py --data FOLDER        (holds measurements_oscillometric.tsv and .zip)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import warnings
+from concurrent.futures import ProcessPoolExecutor
+from importlib import util
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ratta.config import load_config, work_path  # noqa: E402
+from ratta.io.aurora import FS, Waveforms, read_measurements, window_starts  # noqa: E402
+from ratta.signal.filters import filt_window, model_input, resample_500_to_125  # noqa: E402
+from ratta.signal.quality import window_quality  # noqa: E402
+from ratta.tta import recording_schedule  # noqa: E402
+
+LEVELS, L, PART = ("abstain", "inference", "adaptation"), 10 * FS, "measurements_oscillometric"
+_open = {}
+
+
+def waves(archive):
+    """One open archive per worker process."""
+    if archive not in _open:
+        _open[archive] = Waveforms(archive)
+    return _open[archive]
+
+
+def rise_over_fall(job):
+    archive, rel = job
+    w = waves(archive).read(rel)["ppg"]
+    if len(w) < L or not np.isfinite(w[:L]).all() or np.ptp(w[:L]) == 0:
+        return np.nan
+    g = np.gradient(filt_window(w[:L], FS, .5, 8., order=2))
+    return float(np.percentile(g, 99) / max(-np.percentile(g, 1), 1e-12))
+
+
+def person(job):
+    """All recordings of one person in time order."""
+    warnings.filterwarnings("ignore")
+    archive, pid, G, cfg, sign = job
+    X, lev, rec, why = [], [], [], {"too_short": 0, "unreadable": 0, "gap": 0, "ecg": 0, "ppg": 0}
+    for r, rel in enumerate(G.waveform_file_path):
+        try:
+            d = waves(archive).read(rel)
+        except (KeyError, StopIteration, ValueError):
+            why["unreadable"] += 1
+            continue
+        st = window_starts(len(d["ecg"]), L, cfg.aurora.windows, int(cfg.aurora.min_window_step_s * FS))
+        why["too_short"] += len(st) == 0
+        for s in st:
+            q = window_quality(d["ecg"][s:s + L], sign * d["ppg"][s:s + L], FS, cfg)
+            x, level = np.zeros((2, 1250), np.float16), 0
+            if q["level"] != "abstain":
+                v, ok = model_input(resample_500_to_125(q["ecg"]), resample_500_to_125(q["ppg_filled"]), cfg)
+                if ok:
+                    x, level = v, LEVELS.index(q["level"])
+            elif q["gap"]:
+                why["gap"] += 1
+            else:
+                why["ppg" if q["ecg_class"] not in ("Unacceptable", "error") else "ecg"] += 1
+            X.append(x); lev.append(level); rec.append(r)
+    y = G[["sbp", "dbp"]].values.astype(np.float32)
+    lev, rec = np.array(lev, np.int8), np.array(rec, np.int32)
+    if len(X):
+        np.savez(work_path(cfg, "aurora", f"{pid}.npz"), x=np.stack(X).astype(np.float16), level=lev, rec=rec, y=y, phase=G.phase.values.astype("U12"), hour=((G.time - G.time.iloc[0]).dt.total_seconds() / 3600).values)
+    good = np.bincount(rec, lev >= 1, len(y)) > 0 if len(X) else np.zeros(len(y), bool)
+    row = {"recordings": len(y), "windows": len(X), "readable": int((lev >= 1).sum()), "clean": int((lev == 2).sum()), "scored": int(good.sum()), "sbp_mean": float(y[:, 0].mean()), "sbp_sd": float(y[:, 0].std()),
+           "hours": float((G.time.iloc[-1] - G.time.iloc[0]).total_seconds() / 3600), **{f"lost_{k}": v for k, v in why.items()}}
+    for b in cfg.aurora.batch:
+        u = recording_schedule(lev == 2, rec, b, b // 2) if len(X) else []
+        r0 = rec[u[0]["t"]] if u else len(y)
+        row |= {f"updates_{b}": len(u), f"usable_{b}": bool(u and good[:r0].any() and good[r0:].sum() >= cfg.aurora.min_scored)}
+    return row
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config")
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--workers", type=int, default=4)
+    a = ap.parse_args()
+    cfg, root = load_config(a.config), Path(a.data)
+    M = read_measurements(root / f"{PART}.tsv", cfg)
+    archive = next((p for p in (root / f"{PART}.zip", root / PART) if p.exists()), None)
+    if archive is None:
+        sys.exit(f"neither {PART}.zip nor a folder {PART} below the data folder")
+    print("table:", json.dumps(M.attrs["counts"]), "| phases:", M.phase.value_counts().to_dict(), flush=True)
+    work_path(cfg, "aurora", "x")
+    with ProcessPoolExecutor(a.workers) as ex:
+        some = M.sample(min(400, len(M)), random_state=cfg.seed).waveform_file_path
+        q = pd.Series(list(ex.map(rise_over_fall, [(archive, r) for r in some], chunksize=8))).dropna()
+        up = float((q > 1).mean())
+        sign = 1 if up >= .5 else -1
+        print(f"PPG upright in {up:.0%} of {len(q)} recordings; turned over: {'yes' if sign < 0 else 'no'}", flush=True)
+        rows = []
+        for i, r in enumerate(ex.map(person, [(archive, p, g.reset_index(drop=True), cfg, sign) for p, g in M.groupby("pid", sort=True)]), 1):
+            rows.append(r)
+            if i % 100 == 0:
+                print(f"{i} people done", flush=True)
+    R = pd.DataFrame(rows)
+    out = {"people": len(R), "recordings": int(R.recordings.sum()), "windows": int(R.windows.sum()), "readable": float(R.readable.sum() / R.windows.sum()), "clean": float(R.clean.sum() / R.windows.sum()),
+           "lost_windows_or_recordings": {k[5:]: int(R[k].sum()) for k in R if k.startswith("lost_")}, "ppg_upright": up, "sign": sign,
+           "per_person_quartiles": {k: R[k].quantile([.25, .5, .75]).round(1).tolist() for k in ("recordings", "windows", "clean", "scored", "hours", "sbp_mean", "sbp_sd")},
+           "by_batch": {str(b): {"usable_people": int(R[f"usable_{b}"].sum()), "updates_quartiles": R.loc[R[f"usable_{b}"], f"updates_{b}"].quantile([.25, .5, .75]).tolist() if R[f"usable_{b}"].any() else None} for b in cfg.aurora.batch}}
+    work_path(cfg, "reports", "aurora_streams.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()

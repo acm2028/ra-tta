@@ -53,6 +53,7 @@ broken run as failed. It refuses inputs that hold two different versions of the 
 | `ra-tta-auricle-data` | downloads Auricle 1.0.1 from PhysioNet, no secret | none | none |
 | `ra-tta-phase-2-pat` (later version) | `auricle` | `ra-tta-auricle-data` | none |
 | `ra-tta-phase-3-pat` (later version) | `final_c`, once | `ra-tta-phase-2-pat`, `ra-tta-phase-9` | T4 |
+| `ra-tta-phase-4b-training` (later version) | `wearable_prep`: the smaller update for test D, on hospital development patients | `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
 
 The last notebooks keep their first names, so "phase 7" and "phase 9" there do not mean the plan's phases.
 
@@ -110,6 +111,8 @@ ratta/verify.py                 label-free scores of an update, AUROC with a pat
 | `19_who_is_harmed` | seeds | exploratory: harm against distance from the source's average BP |
 | `20_remedy` | remedy | hospital-level updates and one cuff reading |
 | `22_build_auricle` | test C | Auricle sessions (awake people, ear and finger PPG) as streams; no model |
+| `23_wearable_test` | test D | short recordings with one cuff reading each: chooses the smaller update, rehearses, and runs test D once its rules are locked |
+| `24_build_aurora` | test D | Aurora-BP recordings as model input; no model, prints totals only |
 | `21_final_test` | final | the final test, and its rehearsal on development patients with the same code |
 
 ## Rules the code keeps

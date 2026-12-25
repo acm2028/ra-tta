@@ -47,6 +47,34 @@ available step towards wearables, not a wearable test (clip sensors on a lab rec
   11 harmed.
 - *Extra:* finger PPG, the inception network, the ICU models with the settings of test A, the other updates.
 
+## Test D: people who wear the sensors for a day (Aurora-BP). DRAFT, NOT LOCKED
+
+**Status on 25 December 2026:** written before any Aurora-BP data was downloaded or seen. The rules are locked after two steps: the
+smaller update is chosen on hospital development patients (stage `wearable_prep`), and the signals are prepared without a model (script 24).
+Tests A, B and C are finished and are not changed by this test.
+
+- *Data:* the oscillometric part of Aurora-BP: arm PPG (green light) and lead I ECG from a watch-like device, and a cuff reading every 30 minutes in
+  the day and every 60 minutes at night for about 24 hours, plus the readings of two visits. About 20 seconds of signal per reading. The auscultatory part has only
+  two short visits per person and is not used.
+- *Recording:* up to two 10-second windows, one at the start and one at the end. Same quality rules as for the hospital data. The predictions of the
+  usable windows are averaged and compared with the cuff reading of that recording.
+- *Schedule:* the first update when the chosen number of clean windows (16 or 32) is complete, then one after half as many more. An update counts from
+  the next recording on.
+- *People:* everyone with an update, a cuff reading before it, and at least 10 scored recordings after it. The person is the unit.
+- *Primary:* surgery models (the only usable ones), residual network, three seeds, SSA on normalization layers, as in tests B and C.
+- *Questions 1 to 4* with the limits of tests A and B, read as "in line" or "not in line". The cuff check now uses a real cuff reading: the last one
+  before the first update, margin 5 mmHg.
+- *Extra:* the inception network, the ICU models, the other updates, a new reading at every update. The mean size of the change that an update makes
+  to SBP is reported next to the harm, because an update that changes nothing cannot harm anyone.
+- *No tuning on Aurora-BP.* One run. The result is reported whichever way it comes out.
+
+**How the smaller update is chosen** (fixed before the run, values under `aurora` in the config). Development patients are cut down to 49 recordings of
+two windows. Batch 16 or 32: the one with the lowest SBP + DBP error for the primary update with the surgery models on ICU patients. All other
+settings: the lowest error at that batch. Every setting is scored on the same recordings.
+
+**Data use agreement.** Only the supervisor (as principal investigator) and people she directly supervises may use the data, for research only. No passing on, no
+joining with other data, approval by an ethics board where necessary. No data and no per-person values go to GitHub or into a log.
+
 ## What the rehearsal decided
 
 37 surgery and 192 ICU development patients, three seeds.
