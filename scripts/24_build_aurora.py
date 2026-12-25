@@ -88,10 +88,41 @@ def person(job):
     return row
 
 
+def look(job):
+    """ECG and PPG of the first window of one recording, without BP: is the ECG there at all, and do its beats
+    agree with those of the PPG?"""
+    warnings.filterwarnings("ignore")
+    archive, rel, phase, cfg = job
+    d = waves(archive).read(rel)
+    if len(d["ecg"]) < L:
+        return None
+    e, x = d["ecg"][:L], d["ppg"][:L]
+    q = window_quality(e, x, FS, cfg)
+    f = filt_window(np.nan_to_num(e), FS, .5, 40., order=2)
+    rp, foot = q.get("rp", []), q["fid"]["foot"] if "fid" in q else []
+    hr = [60 * FS / np.median(np.diff(v)) if len(v) > 2 else np.nan for v in (rp, foot)]
+    v, n = np.unique(e, return_counts=True)
+    return {"phase": phase, "flat": float(np.ptp(e) == 0), "same_value_share": float(n.max() / L), "range_mv": float(np.ptp(e)), "filtered_sd_mv": float(f.std()), "ecg_class": q.get("ecg_class", "gap"),
+            "ppg_good": float(q.get("ppg_q", 0) >= cfg.quality.q1), "hr_agree": float(abs(hr[0] - hr[1]) <= 5) if np.isfinite(hr).all() else 0., "level": q["level"], "seconds": len(d["ecg"]) / FS}
+
+
+def inspect(M, archive, cfg, ex):
+    S = pd.concat([g.sample(min(700, len(g)), random_state=cfg.seed) for _, g in M.groupby("phase")])
+    T = pd.DataFrame([r for r in ex.map(look, [(archive, r.waveform_file_path, r.phase, cfg) for r in S.itertuples()], chunksize=8) if r])
+    for ph, g in T.groupby("phase"):
+        print(f"\n{ph}: {len(g)} recordings, {g.seconds.median():.0f} s (median)")
+        print("  ECG class:", g.ecg_class.value_counts(normalize=True).round(2).to_dict(), "| level:", g.level.value_counts(normalize=True).round(2).to_dict())
+        print(f"  ECG flat {g.flat.mean():.0%}; one value in more than half of the samples {(g.same_value_share > .5).mean():.0%}; PPG good {g.ppg_good.mean():.0%}")
+        for name, h in (("ECG acceptable", g[g.level != "abstain"]), ("ECG refused, PPG good", g[~g.ecg_class.isin(["Excellent", "Barely acceptable"]) & (g.ppg_good == 1)])):
+            if len(h):
+                print(f"  {name}: {len(h)}; range mV quartiles {h.range_mv.quantile([.25, .5, .75]).round(2).tolist()}, SD after filter {h.filtered_sd_mv.quantile([.25, .5, .75]).round(3).tolist()}, ECG and PPG heart rate agree within 5/min in {h.hr_agree.mean():.0%}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config")
     ap.add_argument("--data", required=True)
+    ap.add_argument("--look", action="store_true", help="only describe the ECG and PPG by phase; builds nothing")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     cfg, root = load_config(a.config), Path(a.data)
@@ -100,6 +131,9 @@ def main():
     if archive is None:
         sys.exit(f"neither {PART}.zip nor a folder {PART} below the data folder")
     print("table:", json.dumps(M.attrs["counts"]), "| phases:", M.phase.value_counts().to_dict(), flush=True)
+    if a.look:
+        with ProcessPoolExecutor(a.workers) as ex:
+            return inspect(M, archive, cfg, ex)
     work_path(cfg, "aurora", "x")
     with ProcessPoolExecutor(a.workers) as ex:
         some = M.sample(min(400, len(M)), random_state=cfg.seed).waveform_file_path

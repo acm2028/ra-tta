@@ -135,6 +135,9 @@ STAGES = {
     # Test D, data only, no model. Runs in ra-tta-phase-2-pat (CPU, private); attach ra-tta-aurora-data.
     "aurora": {
         "steps": [("24_build_aurora.py", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],
+    },
+    "aurora_look": {                                               # signals only, no BP: why the ECG is refused
+        "steps": [("24_build_aurora.py", "--look", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],
     }, "phase9": None,      # the paper's statistics and figures
 }
 

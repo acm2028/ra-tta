@@ -140,6 +140,8 @@ def test_from_selection_to_the_locked_test(tmp_path):
     assert len(w["ecg"]) == 10500 and np.isfinite(w["ppg"]).all()
     zipfile.ZipFile(tmp_path / "in" / "measurements_oscillometric.zip").extractall(tmp_path / "unpacked")
     np.testing.assert_array_equal(Waveforms(tmp_path / "unpacked").read(A.waveform_file_path[0])["ecg"], w["ecg"])
+    r = go("24_build_aurora.py", "c.yaml", "--data", str(tmp_path / "in"), "--workers", "2", "--look")
+    assert r.returncode == 0 and "ambulatory: 78 recordings" in r.stdout and "o001" not in r.stdout and not (tmp_path / "aurora").exists(), r.stdout + r.stderr[-2000:]
     r = go("24_build_aurora.py", "c.yaml", "--data", str(tmp_path / "in"), "--workers", "2")
     assert r.returncode == 0, r.stderr[-3000:]
     assert "turned over: yes" in r.stdout and "o001" not in r.stdout                                     # written upside down; no person is named
