@@ -282,7 +282,7 @@ final:                            # script 21: the final test, rehearsed on deve
 #           SBP + DBP error over patients and the three seeds; this batch is then used for every update and both kinds of models
 #   rule 2  every other setting: the lowest error at that batch
 # Every batch is scored on the same recordings: those after the first update of the largest batch.
-# PPG only: added on 2026-12-25, about 21:45 IST, after the signals showed that the ECG is not usable in two thirds of the
+# PPG only: added on 2026-12-25, about 21:30 IST, after the signals showed that the ECG is not usable in two thirds of the
 # recordings of daily life, and before any model had seen Aurora-BP. The same rules, applied again without the ECG.
 aurora:
   recordings: 49                  # per hospital patient, spread evenly; 27,000 recordings of 548 people in Aurora-BP
