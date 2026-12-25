@@ -74,6 +74,8 @@ settings: the lowest error at that batch. Every setting is scored on the same re
 
 **Data use agreement.** Only the supervisor (as principal investigator) and people she directly supervises may use the data, for research only. No passing on, no
 joining with other data, approval by an ethics board where necessary. No data and no per-person values go to GitHub or into a log.
+On 25 December 2026, 20:22 IST, the student reported the supervisor's answers: she accepts the agreement as principal investigator, a private Kaggle
+account may hold the data, and no further ethics approval is needed for data of this kind.
 
 ## What the rehearsal decided
 
