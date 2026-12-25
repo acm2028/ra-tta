@@ -110,4 +110,6 @@ account may hold the data, and no further ethics approval is needed for data of 
 - Test C: started at 17:41 IST (commit 3f4fabe or later, no change of code).
 - Test B: complete, 328 minutes, no error, one start.
 - Test C: complete, 53 minutes, no error, one start (code 2e371e8; only documents changed after 3f4fabe).
-- All runs are over. None of them is to be repeated.
+- Test D, main analysis: started on 25 December, 23:45 IST (code a6a4a67), one start, complete, no error, about 215 minutes of GPU time. 524 of 548 people scored. Results in [results.md](results.md).
+- Test D, extra versions with the ECG: started on 26 December, about 04:25 IST, after the main result had been read. Same code and locked settings.
+- None of these runs is to be repeated.

@@ -80,6 +80,35 @@ Share harmed in the extra runs (surgery models with the settings of test B, ICU 
 - 56 people are few: the interval for the main result reaches 9.6%.
 
 
+## TEST D (26 December 2026), people who wear the sensors for a day: three of four questions in line, question 2 not
+
+Aurora-BP, PPG only, surgery models: 524 of 548 people scored, 4,415 updates, three seeds, one run (code a6a4a67; [rules](final_test_rules.md) locked before any model saw the data). Arm PPG
+and real cuff readings over about 28 hours; a median of 37 scored recordings per person, most of them in daily life. Primary: SSA on normalization layers, residual network.
+
+| Question | Result | In line with A and B? |
+|---|---|---|
+| 1. Are people harmed? | 200 of 524 = 38% (34.0 to 42.5%); limit 10% | yes |
+| 2. Does the average hide it? | SBP error -0.02 (-0.17 to +0.13), DBP **+1.44** (+1.31 to +1.58) mmHg; limit +1 | **no**: the average gets worse for DBP |
+| 3. Is it the people far from the training average? | AUROC 0.91 (0.88 to 0.94), SBP harm | yes |
+| 4. Does one cuff reading as a check avoid it? | harmed 0 (0 to 0.7%) instead of 200; SBP + DBP error -0.10 (-0.14 to -0.07) against the frozen model | yes |
+
+**What this means.** On people wearing the sensors, updating without labels has no average benefit at all: SBP stays the same, DBP gets worse, 38% are clearly worse off and 15% better. The hospital pattern
+("better on average, worse for some") does not hold here; it is simply worse. The check removes the harm mostly by refusing updates: with it only 1% are clearly better and the average gain is 0.1 mmHg.
+
+| Method (surgery models) | residual: harmed | with check | error against frozen | inception: harmed | with check | error against frozen |
+|---|---|---|---|---|---|---|
+| SSA normalization layers (primary) | 38% (34-42) | 0% | +1.42 | 18% (15-21) | 0% (1 person) | +1.20 |
+| SSA adapter | 10% (7-13) | 0% | +0.73 | 20% (17-24) | 0% (1 person) | +1.23 |
+| Statistics only, 0.1 | 49% (44-53) | 1% | +1.92 | 9% (7-12) | 0% | +0.69 |
+| Reconstruction | 1% (0-2) | 0% | +0.38 | 78% (74-81) | 10% | +6.02 |
+
+- **The size depends strongly on the training run:** for the primary update 80, 242 and 269 people in the three seeds. It also depends on the method and the network.
+- *ICU models (extra):* primary adapter version harms 15% (12-18) with the residual network, which meets all four limits (SBP -1.84, DBP +0.80, 2% with the check), and 11% (8.7-14.3) with the inception network, which misses question 1.
+- **Accuracy is poor.** Frozen surgery models 16.8 / 12.5 mmHg (residual) and 16.2 / 13.1 (inception). One cuff reading held for the day: 20.5 / 10.2. A new reading at every update, held: 12.3 / 8.6, the best of all, still far from clinical use.
+- *High BP is missed:* while true SBP is at least 140 mmHg (173 people) the frozen model reads 27.7 mmHg too low, and 30.0 too low after the update.
+- One early cuff reading ages quickly: added to the frozen model or held, it makes 52 to 56% worse than the frozen model.
+- Limits: PPG on the upper side of the arm, not a commercial watch; PPG only; the reference is an automatic arm cuff; about 20 seconds of signal per reading; one study.
+
 ## Development patients
 
 Everything below comes from **development patients only**.
@@ -238,4 +267,4 @@ With both signals required, 152 of 548 people could be scored at batch 32. Test 
 - 40 surgery development patients; the ICU model is weak.
 - ICU patients are 300 separate 10-second segments, about 100 seconds apart, not a continuous recording.
 - Settings were chosen with BP labels of development patients, which a label-free system would not have.
-- All signals come from hospital monitors. Nothing here supports a claim about wearables.
+- Tests A and B use hospital monitors. Only test D has wearable signals (arm PPG); nothing here was tested on a commercial smartwatch.
