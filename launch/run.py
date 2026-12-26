@@ -161,7 +161,12 @@ STAGES = {
     },
     "aurora_look": {                                               # signals only, no BP: why the ECG is refused
         "steps": [("24_build_aurora.py", "--look", "--data", "/kaggle/input/ra-tta-aurora-data/aurora")],
-    }, "phase9": None,      # the paper's statistics and figures
+    },
+    # The paper's numbers, from the saved outputs only. Runs in ra-tta-phase-7 (CPU, private); attach ra-tta-phase-6 (A), -5 (B),
+    # -3-pat (D), -4b-training (D with ECG), -2-pat (Aurora-BP streams), -4a, -9 and notebook-pulsedb.
+    "paper": {
+        "steps": [("25_paper_statistics.py", "--inputs", "/kaggle/input")],
+    },
 }
 
 

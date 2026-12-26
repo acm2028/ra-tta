@@ -58,6 +58,7 @@ broken run as failed. It refuses inputs that hold two different versions of the 
 | `ra-tta-aurora-data` (private) | downloads the oscillometric part of Aurora-BP from Zenodo; data use agreement accepted by the supervisor | - | CPU |
 | `ra-tta-phase-2-pat` (later version, private) | `aurora`: test D's recordings as model input | `ra-tta-aurora-data` | CPU |
 | `ra-tta-phase-4b-training` (later version, private) | `final_d_extra`: test D with the ECG, two extra versions, once | `ra-tta-phase-2-pat`, `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
+| `ra-tta-phase-7` (later version, private) | `paper`: numbers for the paper from the saved outputs, no test repeated | outputs of tests A, B, D and their data | CPU |
 | `ra-tta-phase-3-pat` (later version, private) | `final_d`: test D, main analysis, once | `ra-tta-phase-2-pat`, `ra-tta-phase-4a`, `ra-tta-phase-9` | T4 |
 
 The last notebooks keep their first names, so "phase 7" and "phase 9" there do not mean the plan's phases.
@@ -118,6 +119,7 @@ ratta/verify.py                 label-free scores of an update, AUROC with a pat
 | `22_build_auricle` | test C | Auricle sessions (awake people, ear and finger PPG) as streams; no model |
 | `23_wearable_test` | test D | short recordings with one cuff reading each: chooses the smaller update, rehearses, and runs test D once its rules are locked |
 | `24_build_aurora` | test D | Aurora-BP recordings as model input; no model, prints totals only |
+| `25_paper_statistics` | paper | recomputes the main results from the saved per-patient errors, compares them with the reported ones, and prints grouped numbers for tables and figures |
 | `21_final_test` | final | the final test, and its rehearsal on development patients with the same code |
 
 ## Rules the code keeps
