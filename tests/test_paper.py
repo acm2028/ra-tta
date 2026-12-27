@@ -29,7 +29,9 @@ def test_describe_on_known_changes():
         for i, c in enumerate(true.index):
             rows += [{"patient": c, "seed": s, "method": "frozen", "sbp_mae": 10., "dbp_mae": 5., "sbp_level": 8., "sbp_tracking": 5.},
                      {"patient": c, "seed": s, "method": "u", "sbp_mae": 10 + (4. if far[i] > 25 else -3.), "dbp_mae": 5 + (3. if i < 6 else 0.), "sbp_level": 8 + (4. if far[i] > 25 else -3.), "sbp_tracking": 5.}]
-    q = S.describe(pd.DataFrame(rows), true, 120., "u")
+    q = S.describe(pd.DataFrame(rows), true, 120., "u", 65.)
+    assert q["post_hoc_dbp"]["dbp_harmed"] == 6 and q["post_hoc_dbp"]["auroc_dbp_distance_for_dbp_harm"] is None and sum(r["n"] for r in q["post_hoc_dbp"]["by_signed_distance"]) == n
+    assert S.constant_error({"a": np.array([[110., 60.], [130., 70.]]), "b": np.array([[120., 65.]])}, np.array([120., 60.])) == {"sbp_mae": 5., "dbp_mae": 5., "n": 2}
     k = int((far > 25).sum())
     assert q["harmed"] == k and q["harmed_both"] == 6 and q["harmed_sbp_only"] == k - 6 and q["harmed_dbp_only"] == 0 and q["improved"] == n - k and q["neither"] == 0
     assert q["auroc_distance_sbp"] == 1 and q["seeds"] == {"harmed_per_seed": [k] * 3, "in_every_seed": k, "in_at_least_one": k}

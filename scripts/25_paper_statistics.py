@@ -41,6 +41,14 @@ def auroc(x, s):
     return float((r[s].sum() - a * (a + 1) / 2) / (a * b))
 
 
+def boot_auroc(x, s, reps=2000, seed=0):
+    if min(s.sum(), (~s).sum()) < 10:
+        return None
+    rng, n = np.random.default_rng(seed), len(x)
+    a = [auroc(x[i], s[i]) for i in rng.integers(0, n, (reps, n)) if 0 < s[i].sum() < n]
+    return [float(q) for q in np.percentile(a, [2.5, 97.5])]
+
+
 def groups(x, edges, least=MIN_GROUP):
     """Group numbers by edges; neighbours are merged until every group holds at least `least` people."""
     edges = list(edges)
@@ -53,7 +61,7 @@ def groups(x, edges, least=MIN_GROUP):
         edges.pop(k if k and (k == len(n) - 1 or n[k - 1] <= n[k + 1]) else k + 1)
 
 
-def describe(T, true, source_mean, m):
+def describe(T, true, source_mean, m, source_dbp=None):
     """Everything about one update method in one test. true: mean reference BP per patient (SBP, DBP)."""
     M = T.groupby(["method", "patient"]).mean(numeric_only=True)
     F, Q = M.loc["frozen"], M.loc[m]
@@ -72,6 +80,11 @@ def describe(T, true, source_mean, m):
     g, e = groups(dist, [-np.inf, -30, -20, -10, 0, 10, 20, 30, np.inf])
     out["by_signed_distance"] = [{"from": e[k], "to": e[k + 1], "n": int((g == k).sum()), "mean_distance": float(dist[g == k].mean()), "sbp_harmed": int(s[g == k].sum()), "dbp_harmed": int(b[g == k].sum()), "harmed": int(bad[g == k].sum()),
                                   "improved": int(good[g == k].sum()), "sbp_change": float(d[g == k, 0].mean()), "dbp_change": float(d[g == k, 1].mean())} for k in range(len(e) - 1)]
+    if source_dbp is not None:                                                        # added after test D: most of its harm is in DBP
+        dd = y[:, 1] - source_dbp
+        gd, ed = groups(dd, [-np.inf, -20, -10, 0, 10, 20, 30, np.inf])
+        out["post_hoc_dbp"] = {"dbp_harmed": int(b.sum()), "auroc_dbp_distance_for_dbp_harm": auroc(np.abs(dd), b) if min(b.sum(), (~b).sum()) >= 10 else None, "auroc_dbp_distance_ci": boot_auroc(np.abs(dd), b),
+                               "by_signed_distance": [{"from": ed[k], "to": ed[k + 1], "n": int((gd == k).sum()), "mean_distance": float(dd[gd == k].mean()), "dbp_harmed": int(b[gd == k].sum()), "dbp_change": float(d[gd == k, 1].mean())} for k in range(len(ed) - 1)]}
     for name, x in (("third_of_distance", np.abs(dist)), ("third_of_frozen_sbp_error", F.sbp_mae.values)):
         k3 = np.digitize(x, np.percentile(x, [100 / 3, 200 / 3]))
         out[name] = [{"n": int((k3 == k).sum()), "median": float(np.median(x[k3 == k])), "sbp_harmed": int(s[k3 == k].sum()), "harmed": int(bad[k3 == k].sum()), "improved": int(good[k3 == k].sum()),
@@ -83,6 +96,41 @@ def describe(T, true, source_mean, m):
     seeds = np.stack([((T[(T.method == m) & (T.seed == q)].set_index("patient").loc[ids, E].values - T[(T.method == "frozen") & (T.seed == q)].set_index("patient").loc[ids, E].values) > H).any(1) for q in sorted(T.seed.unique())])
     out["seeds"] = {"harmed_per_seed": seeds.sum(1).tolist(), "in_every_seed": int(seeds.all(0).sum()), "in_at_least_one": int(seeds.any(0).sum())}
     return out
+
+
+def constant_error(Y, medians):
+    """Post hoc: mean over patients of the error of always giving one value. Y: the scored reference values per patient."""
+    e = np.array([np.abs(y - medians).mean(0) for y in Y.values()])
+    return {"sbp_mae": float(e[:, 0].mean()), "dbp_mae": float(e[:, 1].mean()), "n": len(e)}
+
+
+def scored(inputs, test, cfg):
+    """The reference values that the tests scored: everything after the first update."""
+    from ratta.tta import recording_schedule, schedule
+    Y = {}
+    if test == "A":
+        for f in sorted((one(inputs, "final_resnet_s1a.parquet").parents[1] / "streams").glob("*.npz")):
+            d = np.load(f)
+            u, ok = schedule(d["level"], cfg.tta)["updates"], (d["level"] >= 1) & np.isfinite(d["y"]).all(1)
+            if u:
+                Y[f.stem] = d["y"][(np.arange(len(ok)) >= u[0]["t"]) & ok]
+    elif test == "B":
+        with np.load(one(inputs, "mimic.npz")) as f:
+            y, s, g = f["pulsedb" if cfg.mimic.labels == "pulsedb" else "own"], f["subject"].astype(str), f["segment"]
+        for c in np.unique(s):
+            i = np.flatnonzero(s == c)
+            Y[c] = y[i[np.argsort(g[i], kind="stable")]][cfg.opposite.batch:]
+    else:
+        ppg = test in ("D", "D_icu", "D_mixed")
+        batch = cfg.aurora.locked["ppg" if test in ("D", "D_icu") else "both"]["batch"]
+        for f in sorted((one(inputs, "aurora_streams.json").parents[1] / "aurora").glob("*.npz")):
+            d = np.load(f)
+            u = recording_schedule(d["level_ppg" if test in ("D", "D_icu") else "level"] == 2, d["rec"], batch, batch // 2)
+            if u:
+                n = len(d["y"])
+                good = np.isfinite(d["y"]).all(1) & (np.bincount(d["rec"], d["level_ppg" if ppg else "level"] >= 1, n) > 0) & (np.arange(n) >= d["rec"][u[0]["t"]])
+                Y[f.stem] = d["y"][good]
+    return Y
 
 
 def load_true(inputs, test, cfg):
@@ -118,10 +166,10 @@ def main():
     cfg, out = load_config(a.config), {"source_mean": {}, "tests": {}, "people": {}, "checks": 0}
     import torch
     root = one(a.inputs, "dev_inception.md").parents[1] / "models"
-    mean = {}
+    mean, mean_dbp, median = {}, {}, {}
     for src, name in cfg.final.models.resnet.items():
         k = torch.load(root / f"{src}_{name}_seed0.pt", map_location="cpu", weights_only=False)
-        mean[src] = float(k["y_mean"][0])
+        mean[src], mean_dbp[src], median[src] = float(k["y_mean"][0]), float(k["y_mean"][1]), np.asarray(k["reference"], float)
         out["source_mean"][src] = {"mean": np.asarray(k["y_mean"]).tolist(), "sd": np.asarray(k["y_sd"]).tolist(), "median": np.asarray(k["reference"]).tolist()} if "y_sd" in k else {"mean": np.asarray(k["y_mean"]).tolist()}
     for test, (stem, primary, src) in TESTS.items():
         true = load_true(a.inputs, test, cfg)
@@ -133,7 +181,7 @@ def main():
             T["patient"] = T.patient.astype(str)
             R = out["tests"].setdefault(test, {})[net] = {"primary": primary, "patients": J["patients"], "reported": J["methods"], "rules": J["rules"], "methods": {}}
             for m in ("ssa_a", "ssa_b", "ssl", "bn"):
-                q, j = describe(T, true, mean[src], m), J["methods"][m]
+                q, j = describe(T, true, mean[src], m, mean_dbp[src]), J["methods"][m]
                 same = [q["harmed"] == j["harmed"], q["improved"] == j["improved"], q["harmed_sbp_only"] + q["harmed_both"] == j["sbp_harmed"], abs(q["sbp_change"] - j["sbp_change"]) < 1e-9, q["seeds"]["harmed_per_seed"] == J["per_seed_harmed"][m],
                         "distance_auroc" not in j or abs(q["auroc_distance_sbp"] - j["distance_auroc"]) < 1e-6]
                 if not all(same):
@@ -144,6 +192,9 @@ def main():
                 p = true.loc[sorted(T.patient.unique())]
                 out["people"][test] = {"n": len(p), **{f"{c}_{k}": float(getattr(p[c], k)()) for c in ("sbp", "dbp") for k in ("mean", "std", "median")}, "within_person_sd_median": p[["sbp_sd", "dbp_sd"]].median().round(2).tolist(),
                                        "share_mean_sbp_at_least_140": float((p.sbp >= 140).mean()), "share_mean_sbp_below_100": float((p.sbp < 100).mean()), "share_above_source_mean": float((p.sbp > mean[src]).mean())}
+                Y = scored(a.inputs, test, cfg)
+                out["people"][test] |= {"constant_training_median": constant_error({c: Y[c] for c in p.index}, median[src]), "scored_values_median": float(np.median([len(Y[c]) for c in p.index])),
+                                        "share_mean_dbp_above_source_mean": float((p.dbp > mean_dbp[src]).mean())}
                 if test == "A":
                     C = pd.read_csv(one(a.inputs, "vitaldb_cases.csv"), encoding="utf-8-sig").set_index("caseid").loc[[int(c) for c in p.index]]
                     out["people"][test] |= {"age_quartiles": C.age.astype(str).str.replace(r"[^\d.]", "", regex=True).astype(float).quantile([.25, .5, .75]).tolist(), "women": int((C.sex == "F").sum()), "bmi_quartiles": C.bmi.quantile([.25, .5, .75]).tolist()}
