@@ -1,0 +1,366 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\urlstyle{same}
+\hyphenation{Aurora VitalDB PulseDB electro-cardio-graphy photo-plethysmo-graphy}
+
+% Text that the authors must fill in or confirm before submission
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\mmHg}{\,mmHg}
+\newcommand{\ci}[2]{(95\% CI #1 to #2)}
+
+% allow full-width tables and figures to share a page
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+\begin{document}
+\bstctlcite{BSTcontrol}
+
+\title{Who Gets Worse? Patient-Level Harm of Label-Free Test-Time Adaptation in Cuffless Blood Pressure Estimation, From Hospital Monitors to Wearable Sensors}
+
+\author{\fillin{Student name}~and~\fillin{Supervisor name}%
+\thanks{Manuscript draft of December 27, 2026.}%
+\thanks{\fillin{Student name} and \fillin{Supervisor name} are with the \fillin{department, university, city, India} (e-mail: \fillin{corresponding author's e-mail}).}}
+
+\markboth{Draft manuscript, December 2026}{Who Gets Worse? Patient-Level Harm of Label-Free Test-Time Adaptation}
+
+\maketitle
+
+\begin{abstract}
+Cuffless blood pressure (BP) models lose accuracy when they move to another hospital or device. Label-free test-time adaptation updates the model on a person's unlabeled signals and is usually judged by its average error. We asked how often it makes individual people worse. Networks trained at one site were updated on each new person's signals and compared with the unchanged network. Rules were fixed before testing; a person was harmed if the systolic (SBP) or diastolic (DBP) error rose by more than 2\mmHg{}. In 231 surgical patients, updating lowered the mean errors (SBP by 2.5, DBP by 1.5\mmHg{}) but harmed 24\% (95\% CI 19--30\%). In 1,300 intensive care patients, mean errors fell by 0.4 and 0.6\mmHg{} and 16\% (14--18\%) were harmed. In 524 people who wore sensors for a day, mean SBP error did not change, DBP error rose by 1.4\mmHg{}, and 38\% (34--42\%) were harmed; in a small fourth group of 56 people, 2\% were. SBP harm was concentrated in people whose BP lay far from the training average. The harmed share varied with training run, method and network. Using an update only if it came clearly closer to one reference reading cut the harmed share to 4\%, 0.9\% and 0\%, but on wearable signals it also removed nearly all improvement. No version was accurate enough for clinical use. Studies of label-free adaptation in health monitoring should report how many people get worse, not only the average error.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Blood pressure, domain shift, electrocardiography, patient safety, photoplethysmography, test-time adaptation, wearable sensors.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{uffless} devices estimate blood pressure (BP) from signals such as the photoplethysmogram (PPG) and the electrocardiogram (ECG)~\cite{mukkamala2015}. They could follow BP through the day and night, but a recent scientific statement warns that the devices now available may be unsuitable for clinical use~\cite{cohen2026}, and how to validate them is still being worked out~\cite{stergiou2023,elgendi2024,mukkamala2025}. One difficulty is that models do not travel well. Errors grow when the test people are kept apart from the training people~\cite{gonzalez2023,schrumpf2021}, when calibration is removed~\cite{mehta2024}, and when the data come from another source~\cite{moulaeifard2025,kim2026,liu2026bench}.
+
+Test-time adaptation (TTA) is an attractive answer. The model is updated while it is used, on the unlabeled signals of the new person, and no cuff reading is needed~\cite{liang2025,wang2021tent}. A TTA method is normally accepted when it lowers the average error of the test set. An average, however, can fall while some people get worse. In health monitoring those people matter: the frozen model would have served them better, and without a reference reading nobody would notice the change.
+
+There is a reason to expect this for BP. Many label-free methods make the features of the new data look like those of the training data~\cite{schneider2020,adachi2025}. This is sensible if only the measuring conditions differ. If the outcome itself is distributed differently, forcing the features to match can raise the error~\cite{zhao2019invariant,tachet2020}. Adapting to one person is the extreme case, because one person's BP has its own level, which need not be the average level of the training patients.
+
+Harm behind an unchanged average has recently been counted in medical image segmentation~\cite{wang2026case} and, per domain instead of per person, in image classification~\cite{zheng2026}. For BP we found no study that reports how many people are worse off than with the unchanged model, or who they are. This paper gives that count. Our contributions are as follows.
+\begin{enumerate}
+\item We measure patient-level harm of label-free TTA against the frozen model in four groups, 2,111 people in total: two transfers between hospitals, one group that wore the sensors for a day, and one small external group. The questions, limits and settings of each test were fixed before its data were scored.
+\item We describe who is harmed, and show that harm in systolic BP (SBP) depends on the distance between a person's BP and the average of the training data.
+\item We test a simple check that uses one BP reading to accept or refuse an update, and compare it openly with plainer uses of the same reading.
+\item We report where the pattern does not hold, including a group without harm, a network below our harm limit, and a wearable test in which the average did not hide the harm.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Cuffless BP Under Distribution Shift}
+Schrumpf \emph{et al.}~\cite{schrumpf2021} found that predictions for unseen people gather near the common values of the training data. Mehta \emph{et al.}~\cite{mehta2024} showed that much of the reported accuracy comes from calibration. Moulaeifard \emph{et al.}~\cite{moulaeifard2025} trained on parts of PulseDB and tested on other data; errors grew, and followed the difference between the BP distributions. The same group found that uncertainty estimates also need care under shift~\cite{moulaeifard2026}. For the wearable data that we use, an independent review called the original results negative~\cite{mukkamala2023}, whereas a recent model that includes context about each person reports much lower errors~\cite{huang2026}. Our models receive no BP value from the person, except where stated.
+
+\subsection{Test-Time Adaptation}
+TTA methods re-estimate normalization statistics~\cite{schneider2020}, minimize the entropy of class predictions~\cite{wang2021tent,niu2022eata,niu2023sar}, solve a self-supervised task~\cite{sun2020ttt}, or align feature statistics~\cite{adachi2025}. Most were designed for classification; subspace alignment~\cite{adachi2025} was proposed for regression. For biosignals, TTA has been studied for BP with occasional labels~\cite{jo2024,jo2026}, for camera-based pulse signals~\cite{lee2025rppg}, for hypotension prediction in surgery~\cite{li2026csa}, and for electroencephalography, where gains were inconsistent and performance often dropped~\cite{lee2026eeg}. Labeled continual learning~\cite{zhang2024} and recalibration at change points~\cite{tae2026} are related but need BP values.
+
+\subsection{Harm and Safeguards}
+Long runs of TTA can end below the frozen model~\cite{press2023rdumb}, results depend on tuning that would need labels~\cite{zhao2023pitfalls}, and methods tuned for one shift can fail on another~\cite{boudiaf2022}. Proposed safeguards estimate accuracy without labels~\cite{lee2024aetta} or ask for a few labels~\cite{gui2024}. In segmentation, 58.7\% of the cases of a cardiac benchmark got worse while the mean score hardly changed~\cite{wang2026case}. In health care more widely, averages are known to hide groups that are served badly~\cite{oakden2020,obermeyer2019}, and changes to a deployed model are seen as something to be monitored~\cite{feng2022,subasri2025}. We bring this patient-level view to label-free TTA for a continuous vital sign.
+
+\section{Methods}
+\subsection{Study Design}
+We ran four separate tests (Table~\ref{tab:data}). Each used models trained at one site and people from elsewhere (Fig.~\ref{fig:design}). Settings were chosen on development patients only. The questions, limits, settings and main analysis were then written down with the code in a private version-controlled repository before any model was scored on the test people, and each test was run once. The repository is not a public registry, so this record can be shown but was not registered. The ideas behind the questions came from the development patients; only the tests can confirm them. Analyses that were added later are called \emph{post hoc}. Reporting follows TRIPOD+AI~\cite{collins2024} where it applies.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1.pdf}
+\caption{Study design. (a)~Each person is followed in time order. After a calibration period the model is updated on recent clean windows, again and again. Only windows after the first update are scored. The pattern of windows is an example. (b)~Each person's mean absolute error with updating is compared with that of the frozen model on the same windows. The optional check uses one BP reading to accept or refuse an update; the reading never enters the prediction.}
+\label{fig:design}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{The Four Tests}
+\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}p{3.25cm}@{}}
+\toprule
+ & Test A & Test B & Test C (external check) & Test D \\
+\midrule
+Models trained on & ICU patients (MIMIC-III part of PulseDB), $n=1{,}300$ & Surgical patients (VitalDB part of PulseDB), $n=1{,}143$ & As test B & As test B \\
+People tested & Surgical patients (VitalDB recordings) & ICU patients (MIMIC-III part of PulseDB) & Awake adults, 39 healthy, 17 with heart failure (Auricle) & Adults wearing sensors for a day (Aurora-BP) \\
+Scored / available & 231 / 240 & 1,300 / 1,300 & 56 / 70 & 524 / 548 \\
+Signals & ECG, finger PPG (monitor) & ECG, PPG (monitor) & ECG, ear PPG (lab recorder) & Forearm PPG (watch-like device); ECG not used \\
+Reference BP & Arterial line & Arterial line & Continuous finger cuff & Automatic arm cuff, every 30--60 min \\
+Mean SBP / DBP (SD), mmHg & 117 (12) / 62 (8) & 122 (18) / 61 (11) & Not summarized & 128 (14) / 80 (9) \\
+Updates per person & 12 & 8 & 4 & 9 \\
+Clean windows per update & 64 & 64 & 64 & 16 \\
+Scored values per person & 597 windows & 236 windows & -- & 37 cuff readings \\
+\bottomrule
+\multicolumn{5}{@{}p{17.0cm}@{}}{\rule{0pt}{2.4ex}SBP, DBP: systolic and diastolic blood pressure; ICU: intensive care unit; PPG: photoplethysmogram; ECG: electrocardiogram. A window lasts 10\,s. BP values are the mean and SD of the people's own means. The last three rows are medians.}
+\end{tabular}
+\end{table*}
+
+\subsection{Data}
+\subsubsection{Hospital data}
+PulseDB~\cite{wang2023pulsedb} holds 10-s segments of ECG, PPG and arterial BP from MIMIC-III~\cite{johnson2016mimic,goldberger2000} and VitalDB~\cite{lee2022vitaldb}. We used every MIMIC-III patient with at least 300 valid segments (1,492 patients, 300 evenly spaced segments each) and split them at random by patient into 1,300 for training the ICU models and 192 for development. The surgery models were trained on 1,143 VitalDB patients of the PulseDB training set, and 150 more were used for early stopping. For test A we drew raw VitalDB recordings of patients outside the training set, one operation per patient and without looking at BP. Of 300 drawn, 271 had all three signals and 240 passed a check of the timing between ECG and arterial pressure; 40 further patients from an earlier draw served for development. The 231 scored patients had a median age of 63 years (interquartile range 50 to 71); 98 were women. Test A uses continuous recordings, whereas a patient in test B is a series of separate segments, about 100\,s apart in the median. The 1,300 patients of test B trained the ICU models but were never seen by the surgery models that were tested on them.
+
+\subsubsection{Awake people}
+Auricle~\cite{christofferson2026} contains sessions of about 30\,min with ECG, ear and finger PPG, and continuous BP from a finger cuff. We used the ear PPG and only the periods that the BP monitor marked as calibrated.
+
+\subsubsection{Wearable data}
+Aurora-BP~\cite{mieloszyk2022,auroradata} was collected by Microsoft Research. We used its oscillometric part: 548 people with 24,798 recordings, each about 20\,s long and paired with a cuff reading, taken at two visits and every 30 to 60\,min over the roughly 24\,h between them. The PPG came from a study device that resembles a large watch and is worn on the forearm above the wrist; the cuff was on the other arm. In a sample of 700 daily-life recordings the ECG was unusable in 68\%, so we fixed PPG alone as the input of the main analysis before any model had seen the data. The ECG channel was set to zero, as in part of the training segments, and the feature statistics of the training data were computed again without ECG.
+
+\subsection{Signal Processing}
+Signals were cut into 10-s windows, filtered inside the window with zero-phase second-order Butterworth filters (ECG 0.5--40\,Hz, PPG 0.5--8\,Hz), sampled at 125\,Hz, scaled to zero mean and unit SD, and limited to 8 SD. Outside PulseDB, whose segments are already selected, each window got a quality level. The ECG was graded by the method of Zhao and Zhang~\cite{zhao2018sqi} in NeuroKit2~\cite{makowski2021}, and the PPG by the median correlation of its pulses with their average pulse, after Orphanidou \emph{et al.}~\cite{orphanidou2015}. A window was read if the ECG was not graded unacceptable and the PPG correlation was at least 0.80; it was used for updating only with an excellent ECG and a correlation of at least 0.90. In the main analysis of test D, only the PPG rules applied. In tests A and C the reference value of a window was the median SBP and DBP of at least five valid beats. In test D the predictions of up to two windows per recording were averaged and compared with the cuff reading.
+
+\subsection{Networks and Training}
+The main network is a one-dimensional residual network~\cite{he2016} with a convolutional stem and five residual blocks (32 to 128 channels, kernel length 7; half the width for the ICU models), pooled to 128 features. A linear layer maps the features to SBP and DBP. A small residual adapter with 32 hidden units sits between them; it is the identity until the first update. The read-out path has 0.67 million parameters (surgery) and 0.18 million (ICU). The second network has six inception blocks~\cite{fawaz2020} (0.51 million). Both use batch normalization~\cite{ioffe2015}. Two auxiliary heads, one for masked reconstruction and one for uncertainty, were trained jointly with weight 0.1.
+
+Training used the smooth L1 loss, AdamW, a peak learning rate of $3\times10^{-4}$, weight decay 0.05, dropout 0.3, weight averaging, input noise, blanked patches, ECG removal in 15\% of the segments and, for the surgery models, mixup~\cite{zhang2018mixup}, for at most 15 epochs with early stopping. One of four settings was chosen per site by the error on that site's early-stopping patients. The inception network took the chosen values without a new search. Every model was trained three times from different random seeds.
+
+\subsection{Label-Free Updates}
+Each person starts with the frozen model. No update uses a BP value. We tested four updates.
+
+\subsubsection{Subspace alignment}
+This follows the regression method of Adachi \emph{et al.}~\cite{adachi2025}, written by us from the paper. Let $\mathbf{v}_k$ and $\lambda_k$ be the leading eigenvectors and eigenvalues of the feature covariance of the training data, and let $\mu_k$ and $\sigma_k^2$ be the mean and variance of the current batch along $\mathbf{v}_k$ after the training mean is subtracted. The loss is a weighted symmetric Kullback--Leibler divergence between Gaussians,
+\begin{equation}
+\mathcal{L}=\sum_{k=1}^{K} w_k\left[\frac{1}{2}\left(\frac{\sigma_k^2+\mu_k^2}{\lambda_k}+\frac{\lambda_k+\mu_k^2}{\sigma_k^2}\right)-1\right],
+\label{eq:loss}
+\end{equation}
+\begin{equation}
+w_k=1+\left|\mathbf{w}_{\mathrm{S}}^{\top}\mathbf{v}_k\right|+\left|\mathbf{w}_{\mathrm{D}}^{\top}\mathbf{v}_k\right|,
+\label{eq:weight}
+\end{equation}
+where $\mathbf{w}_{\mathrm{S}}$ and $\mathbf{w}_{\mathrm{D}}$ are the output weights for SBP and DBP. The two-output weight is our extension. Only the \emph{adapter} moves in one version ($K$ covers 99\% of the variance, 30 steps); in the other, only the scale and shift parameters and the running statistics of the \emph{normalization layers} move ($K$ covers 95\%; 10 steps for the ICU models in test A, 1 step otherwise). Both use Adam with learning rate $3\times10^{-4}$.
+
+\subsubsection{Statistics only}
+The statistics of the normalization layers become a mixture of those of the training data and of the batch~\cite{schneider2020}, with batch weight 0.3 (test A) or 0.1 (tests B and D).
+
+\subsubsection{Reconstruction}
+The adapter is trained to reconstruct masked parts of the input~\cite{sun2020ttt} through a frozen decoder (30\% of 0.4-s patches, 30 steps, learning rate $10^{-3}$).
+
+Each setting had the lowest SBP plus DBP error on development patients, with one exception: in test B the best setting of the adapter version changed nothing, so the setting of test A was carried over. For the same reason the primary update was the adapter version in test A, but the normalization version in tests B, C and D. Test C used the settings of test B. The original single-output method and its published settings were not tested as such.
+
+\subsection{Schedule}
+In test A, the first 15\,min worth of clean windows formed a calibration period that fed no update. After it, every second minute fed a buffer, and every 10\,min the model was updated on the latest 64 clean windows of the buffer if at least 16 were new. The minutes in between had been kept for a verification step that we dropped (Section~\ref{sec:failed}); they were scored like all others. In test B, updates came every 30 segments on the latest 64. In test C the first update came after 64 clean windows and the next after every 30 more. The recordings of test D are short, so the batch was reduced to 16 clean windows, with an update after every 8 further ones, in force from the next recording on; this choice was made on ICU development patients whose data had been cut to the same pattern. Changes accumulate from update to update, except for the statistics-only method, which always starts from the training statistics.
+
+\subsection{Outcome and Questions}
+For each person we took the mean absolute error (MAE) after the first update, subtracted that of the frozen model on the same windows, and averaged this change over the three training runs. A person was \emph{harmed} if the change exceeded 2\mmHg{} in SBP or DBP, and \emph{improved} if it was below $-2$\mmHg{} in SBP or DBP; a person can be both. The threshold was set before any adaptation result as a small but noticeable change. It is not a clinical limit, so other thresholds are also shown. The questions for the primary update were:
+\begin{enumerate}
+\item[Q1] \emph{Are people harmed?} Yes, if the lower 95\% limit of the harmed share is above 10\%.
+\item[Q2] \emph{Does the average hide it?} Yes, if the mean SBP and DBP errors rise by less than 1\mmHg{}, upper 95\% limits included.
+\item[Q3] \emph{Are they far from the training average?} Yes, if the distance $|\text{person's mean SBP}-\text{training mean}|$ separates people harmed in SBP from the others, with a lower limit of the area under the receiver operating characteristic curve (AUROC) above 0.5 and at least 10 harmed.
+\item[Q4] \emph{Does the check prevent it?} Yes, if fewer people are harmed than without the check and the SBP plus DBP error is not above that of the frozen model, both by the 95\% limits.
+\end{enumerate}
+In test A, Q1 was also asked for the inception network (Q5). Test B counted as confirmation only if Q1 held in test A. Tests C and D were read as ``in line'' or ``not in line'' with these results. People without an update, without a reading before it, or with too few scored values afterward (30 windows; 10 recordings in test D) were left out: 9 in test A, 14 in test C and 24 in test D.
+
+\begin{table*}[!t]
+\centering
+\caption{Answers to the Questions Fixed Before the Tests (Primary Update, Residual Network)}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Test A, surgery & Test B, ICU & Test C, awake (external) & Test D, wearable \\
+ & $n=231$ & $n=1{,}300$ & $n=56$ & $n=524$ \\
+\midrule
+Harmed, $n$ (\%, 95\% CI) & 56 (24\%, 18.9--30.3) & 203 (16\%, 13.7--17.7) & 1 (2\%, 0--9.6) & 200 (38\%, 34.0--42.5) \\
+Improved, \% & 66 & 31 & -- & 15 \\
+\quad\emph{Q1: lower limit above 10\%} & yes & yes & no & yes \\
+\addlinespace
+Change of mean SBP error, mmHg & $-2.52$ ($-3.23$, $-1.77$) & $-0.42$ ($-0.59$, $-0.28$) & $-0.62$ & $-0.02$ ($-0.17$, $+0.13$) \\
+Change of mean DBP error, mmHg & $-1.51$ ($-1.96$, $-1.06$) & $-0.64$ ($-0.74$, $-0.53$) & $-0.40$ & $+1.44$ ($+1.31$, $+1.58$) \\
+\quad\emph{Q2: average hides the harm} & yes & yes & no harm to hide & \textbf{no} \\
+\addlinespace
+AUROC of distance for SBP harm & 0.86 (0.79, 0.91) & 0.88 (0.86, 0.90) & too few harmed & 0.91 (0.88, 0.94) \\
+\quad\emph{Q3: lower limit above 0.5} & yes & yes & -- & yes \\
+\addlinespace
+Harmed with the check, $n$ (\%) & 10 (4\%) & 12 (0.9\%) & 0 & 0 (0--0.7) \\
+SBP$+$DBP error with the check, mmHg & $-3.19$ ($-3.84$, $-2.57$) & $-0.79$ ($-0.93$, $-0.65$) & -- & $-0.10$ ($-0.14$, $-0.07$) \\
+\quad\emph{Q4: fewer harmed, error not higher} & yes & yes & no (nothing to prevent) & yes \\
+\addlinespace
+Inception network, harmed, $n$ (\%) & 85 (37\%, 30.6--43.4) & 92 (7\%, 5.7--8.6) & -- & 93 (18\%, 14.6--21.3) \\
+\bottomrule
+\multicolumn{5}{@{}p{15.8cm}@{}}{\rule{0pt}{2.4ex}Changes are against the frozen model; negative is better. Parentheses hold 95\% intervals. The primary update is subspace alignment on the adapter in test A and on the normalization layers in the other tests.}
+\end{tabular}
+\end{table*}
+
+\subsection{One Reading as a Check}
+The check uses one early BP reading. After an update, the updated and the frozen model both read the windows of that reading. The update is used only if its prediction is at least 5\mmHg{} closer to the reading than that of the frozen model, separately for SBP and DBP; otherwise the frozen model stays in use. In test D the reading is a real cuff reading, the last one before the first update. In tests A to C it is taken from the reference monitor (mean of the last three scored windows before the first update), so it is better than a cuff reading; we therefore repeated the check with a random error (SD 5\mmHg{}). Because a reading can be used in other ways, we always show two simpler ones: holding the reading unchanged, and adding to it the change predicted by the frozen model. We also show a new reading at every update.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2.pdf}
+\caption{Between hospitals the average improves while part of the patients get worse; with wearable sensors the diastolic error rises for most people. Change of each person's mean absolute error after label-free updating, against the frozen model (primary update, residual network, mean of three training runs). Colors mark changes of more than 2\mmHg{}; the percentages are the shares of people in SBP (a--c) and DBP (d--f) separately. The dashed line is the mean change. The outermost bars also hold all changes beyond 15\mmHg{}.}
+\label{fig:hist}
+\end{figure*}
+
+\subsection{Statistics}
+The person is the unit. With the 240 patients of test A, Q1 needed at least 34 harmed; if the true share were 18\%, this would happen with a probability of 95\%. Shares have exact binomial intervals~\cite{clopper1934}. Intervals of means and AUROCs come from resampling people (5,000 and 2,000 bootstrap samples), paired where two methods are compared. The questions concern the primary update only; the many other comparisons are descriptive and not corrected for their number. Models were implemented in PyTorch and run on NVIDIA T4 GPUs. All figures and tables were computed from saved outputs; the main results were recomputed with separate code and agreed. Post hoc analyses are the grouping by signed distance, the split of the error change into level and tracking, the analysis of distance in diastolic BP (DBP), and a constant prediction (the median of the training data) as a reference. In accordance with the data use agreement, Aurora-BP results are given only for groups of at least 10 people.
+
+\section{Results}
+\subsection{Frozen Models After the Transfer}
+On unseen people from their own site, the models were better than a constant: SBP MAE was 14.3 to 14.7\mmHg{} against 17.3\mmHg{} for the surgery models (40 patients) and 15.2 to 16.0 against 18.8\mmHg{} for the ICU models (192 patients, who had also served for early stopping). After the transfer between hospitals this advantage was gone (Table~\ref{tab:strategies}). In test A the frozen residual network had MAEs of 19.9 (SBP) and 14.2\mmHg{} (DBP), against 15.8 and 9.5\mmHg{} for always giving the training median. In test B it had 18.8 and 11.9 against 18.6 and 10.2\mmHg{}. In test D the frozen model was better than the training median (16.8 and 12.5 against 19.0 and 18.6\mmHg{}), whose DBP does not suit these people. The ICU models also did not follow changes within a patient during development. These weak starting points limit what the tests can show about good models.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3.pdf}
+\caption{People far from the training average are the ones made worse. Share of people whose SBP error (a--c) or DBP error (d) rose by more than 2\mmHg{}, by the distance of their true mean BP from the mean of the training data (primary update; post hoc grouping, at least 10 people per point; bars are exact 95\% intervals). In test A harm lies below the training mean, in test D above it, and in test B mainly above it.}
+\label{fig:distance}
+\end{figure*}
+
+\subsection{How Many People Get Worse}
+Table~\ref{tab:main} and Fig.~\ref{fig:hist} give the main results.
+
+In \emph{test A}, 56 of 231 patients (24\%) were harmed, although the mean SBP and DBP errors fell. All five questions were answered yes. In \emph{test B}, 203 of 1,300 (16\%) were harmed, again with slightly lower mean errors, and all four questions were answered yes. Among patients harmed in SBP, the median rise was 4.8\mmHg{} in test A and 3.3\mmHg{} in test B.
+
+In \emph{test D}, 200 of 524 people (38\%) were harmed and 15\% improved. Here the average did not hide the harm: the mean SBP error was unchanged and the mean DBP error rose by 1.44\mmHg{}, above our limit of 1\mmHg{}. Most of the harm was in DBP (197 of the 200). Updating thus had no average benefit on these wearable signals.
+
+In \emph{test C}, the primary update harmed 1 of 56 people (2\%; upper limit 9.6\%), which is not in line with the other tests. People in this test had only four updates. The absence of harm was specific to this model and setting: in descriptive runs with the ICU models and the same ear sensor, 12\% to 54\% of the people were harmed, depending on the method.
+
+The harmed share depends on the threshold (Table~\ref{tab:threshold}). At 5\mmHg{} it was 11\%, 2\% and 2\% in tests A, B and D.
+
+\begin{table}[!t]
+\centering
+\caption{Share of People Harmed / Improved (\%) for Other Thresholds}
+\label{tab:threshold}
+\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Threshold, mmHg & 1 & \textbf{2} & 3 & 4 & 5 & 10 \\
+\midrule
+Test A & 32 / 76 & \textbf{24 / 66} & 19 / 55 & 14 / 48 & 11 / 42 & 2 / 9 \\
+Test B & 32 / 49 & \textbf{16 / 31} & 9 / 17 & 4 / 11 & 2 / 6 & 0 / 1 \\
+Test D & 65 / 27 & \textbf{38 / 15} & 15 / 6 & 5 / 2 & 2 / 0 & 0 / 0 \\
+\bottomrule
+\multicolumn{7}{@{}p{8.4cm}@{}}{\rule{0pt}{2.4ex}Primary update, residual network; change in SBP or DBP error. The threshold fixed before the tests is in bold.}
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4.pdf}
+\caption{Harm depends on the update method and the network, and the one-reading check removes most of it. Share of people harmed by four label-free updates, always applied (filled) or used only if at least 5\mmHg{} closer to one early reading than the frozen model (open). Lines are exact 95\% intervals; the dashed line is the 10\% limit. Except for the primary updates, these results are descriptive.}
+\label{fig:methods}
+\end{figure*}
+
+\subsection{Who Gets Worse}
+People harmed in SBP had a true mean SBP far from the training average, with an AUROC of the distance between 0.86 and 0.91 in tests A, B and D. In the third of patients closest to that average, 1 of 77 (test A), 2 of 434 (test B) and 0 of 175 (test D) were harmed in SBP; in the farthest third it was 32 of 77, 160 of 434 and 53 of 175.
+
+\begin{table*}[!t]
+\centering
+\caption{All Update Methods: Share Harmed, Change of the Mean Error, and Share Harmed With the One-Reading Check}
+\label{tab:methods}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}ll@{\hspace{8pt}}cccc@{\hspace{10pt}}cccc@{\hspace{10pt}}cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{Test A, $n=231$} & \multicolumn{4}{c}{Test B, $n=1{,}300$} & \multicolumn{4}{c}{Test D, $n=524$} \\
+\cmidrule(r{8pt}){3-6}\cmidrule(r{8pt}){7-10}\cmidrule{11-14}
+Network & Update & Harmed & $\Delta$SBP & $\Delta$DBP & Check & Harmed & $\Delta$SBP & $\Delta$DBP & Check & Harmed & $\Delta$SBP & $\Delta$DBP & Check \\
+\midrule
+Residual & Subspace alignment, adapter & \textbf{24} & $-2.52$ & $-1.51$ & 4 & 19 & $+0.05$ & $+0.11$ & 0.5 & 10 & $+0.19$ & $+0.54$ & 0 \\
+ & Subspace alignment, normalization & 37 & $-2.72$ & $-3.87$ & 7 & \textbf{16} & $-0.42$ & $-0.64$ & 0.9 & \textbf{38} & $-0.02$ & $+1.44$ & 0 \\
+ & Statistics only & 25 & $-4.39$ & $-4.25$ & 3 & 24 & $-0.80$ & $-1.17$ & 2 & 49 & $+0.16$ & $+1.76$ & 0.8 \\
+ & Reconstruction & 19 & $-1.48$ & $-0.17$ & 2 & 7 & $-0.36$ & $-0.39$ & 0.2 & 1 & $+0.01$ & $+0.37$ & 0 \\
+\addlinespace
+Inception & Subspace alignment, adapter & \textbf{37} & $-0.26$ & $-0.94$ & 6 & 26 & $+0.06$ & $+0.34$ & 1 & 20 & $+0.21$ & $+1.02$ & 0.2 \\
+ & Subspace alignment, normalization & 40 & $-0.11$ & $-1.15$ & 5 & \textbf{7} & $-0.05$ & $-0.12$ & 0.2 & \textbf{18} & $+0.20$ & $+1.00$ & 0.2 \\
+ & Statistics only & 24 & $-0.89$ & $-1.30$ & 2 & 9 & $-0.25$ & $-0.07$ & 0.5 & 9 & $+0.05$ & $+0.64$ & 0 \\
+ & Reconstruction & 93 & $+9.71$ & $+4.68$ & 15 & 48 & $+1.62$ & $+0.68$ & 3 & 78 & $+3.85$ & $+2.17$ & 10 \\
+\bottomrule
+\multicolumn{14}{@{}p{17.4cm}@{}}{\rule{0pt}{2.4ex}Harmed and Check: share of people (\%) whose SBP or DBP error rose by more than 2\mmHg{}, without and with the check. $\Delta$SBP, $\Delta$DBP: change of the mean absolute error (mmHg) without the check; negative is better. Bold: primary update of the test.}
+\end{tabular}
+\end{table*}
+
+The side on which harm occurred differed between tests (Fig.~\ref{fig:distance}). In test A it was the patients with low SBP, in test D the people with high SBP, and in test B mainly those with high SBP. This fits a pull of the predictions toward the training average, which helps people on one side and harms those on the other. The errors in extreme ranges show the same: in test A the error while true SBP was below 90\mmHg{} (109 patients) grew from $+13.7$ to $+22.2$\mmHg{}; in test D the error while true SBP was at least 140\mmHg{} (173 people) grew from $-27.7$ to $-30.0$\mmHg{}. In both cases an abnormal BP looked more normal after the update.
+
+\begin{table*}[!t]
+\centering
+\caption{Accuracy of the Models Next to Simple References (Primary Update, Residual Network)}
+\label{tab:strategies}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Test A} & \multicolumn{2}{c}{Test B} & \multicolumn{2}{c}{Test D} \\
+\cmidrule(r{6pt}){2-3}\cmidrule(r{6pt}){4-5}\cmidrule{6-7}
+ & SBP / DBP MAE & Harmed & SBP / DBP MAE & Harmed & SBP / DBP MAE & Harmed \\
+\midrule
+\emph{No reading from the person} \\
+Training median for everybody & 15.8 / 9.5 & -- & 18.6 / 10.2 & -- & 19.0 / 18.6 & -- \\
+Frozen model & 19.9 / 14.2 & -- & 18.8 / 11.9 & -- & 16.8 / 12.5 & -- \\
+Always updated & 17.3 / 12.7 & 24\% & 18.4 / 11.3 & 16\% & 16.8 / 13.9 & 38\% \\
+\addlinespace
+\emph{One early reading} \\
+Update with check & 17.9 / 13.0 & 4\% & 18.3 / 11.6 & 0.9\% & 16.7 / 12.5 & 0\% \\
+Reading held & 17.4 / 9.3 & 36\% & 13.9 / 7.0 & 32\% & 20.5 / 10.2 & 56\% \\
+Reading plus change predicted by the frozen model & 16.2 / 9.1 & 32\% & 14.6 / 7.7 & 33\% & 20.9 / 10.6 & 52\% \\
+\addlinespace
+\emph{New reading at every update} \\
+Update with check & 16.4 / 12.5 & 0.4\% & 18.0 / 11.5 & 0\% & 16.6 / 12.4 & 0\% \\
+Reading held until the next & 10.5 / 5.6 & 3\% & 8.7 / 4.4 & 4\% & 12.3 / 8.6 & 16\% \\
+\bottomrule
+\multicolumn{7}{@{}p{16.2cm}@{}}{\rule{0pt}{2.4ex}MAE: mean absolute error in mmHg, averaged over people. Harmed: against the frozen model. The harmed share was not computed for the training median, a post hoc reference.}
+\end{tabular}
+\end{table*}
+
+Two post hoc analyses support this reading. First, the change of a person's SBP error followed the change of the \emph{level} error, that is, of the person's mean offset (rank correlation 0.79, 0.90 and 0.89 in tests A, B and D), and hardly that of the tracking error after the offset is removed (0.17 to 0.21). Second, in test D, 98\% of the people had a mean DBP above the training mean, and their distance in DBP separated those harmed in DBP with an AUROC of 0.88 \ci{0.85}{0.90}.
+
+In test A, updating also harmed most often the patients for whom the frozen model had worked best: 33 of 77 in the third with the lowest frozen SBP error and 5 of 77 in the third with the highest. Tests B and D did not show this gradient.
+
+\subsection{Other Methods, Networks and Training Runs}
+With the residual network, all four methods harmed 19\% to 37\% of the patients in test A while lowering the mean SBP error (Fig.~\ref{fig:methods}, Table~\ref{tab:methods}). The picture was less uniform elsewhere. In test B the primary update harmed only 7\% with the inception network, below our limit, and reconstruction harmed 7\% with the residual network. In test D the adapter version harmed 10\% and reconstruction 1\% with the residual network, but 20\% and 78\% with the inception network. The settings of the reconstruction method had been chosen for the residual network and clearly did not carry over. Without a change of hospital there was little to gain: on 40 development patients of the training site, the best setting of the adapter version changed nothing, and the normalization version harmed 12\% to 20\% in the three training runs without a clear average benefit.
+
+Training runs mattered as well. The primary update harmed 65, 49 and 66 patients in the three runs of test A and 210, 225 and 225 in test B, but 80, 242 and 269 people in test D. In all three runs the same 43, 136 and 80 people were harmed.
+
+\subsection{One Reading as a Check}
+With the check, harm fell from 56 to 10 patients in test A, from 203 to 12 in test B, and from 200 to 0 people in test D (Table~\ref{tab:main}), and the mean error stayed at or below that of the frozen model. With a random error of 5\mmHg{} added to the reading, 11 (5\%) and 14 (1\%) patients were harmed in tests A and B. The check lowered the harmed share for every method and network with one or more harmed people in Table~\ref{tab:methods}, but 15\% remained harmed in the worst case.
+
+The check is safe rather than powerful. In test A it gave up about a fifth of the average gain. In test D it worked mostly by refusing updates: only 1\% of the people were clearly better with it, and the average gain was 0.1\mmHg{}. Table~\ref{tab:strategies} puts this in context. Between hospitals, one held reading had a lower combined error than the updated model, but left about a third of the patients worse off than the frozen model, because BP moved on. Over a day of wearing the sensors, one early reading was a poor guide to SBP. A new reading at every update, simply held until the next one, had by far the lowest error in the table in every test.
+
+\subsection{Extra Wearable Analyses}
+Two further versions of test D used the ECG where it was good. They had more signal per update (32 windows, three steps) and far fewer people. When updates learned only from windows with a good ECG and PPG, 28 of 178 people were harmed (16\%, 95\% CI 10.7--21.9), the SBP error fell by 2.36 and the DBP error rose by 0.33\mmHg{}. When only windows with both signals were read, the numbers were 27 of 152 (18\%, 12.0--24.8), $-2.75$ and $+0.39$\mmHg{}. Both patterns resemble the hospital tests, and the check left 5 people harmed in each. They do not show that the ECG helps, because the people, the update settings and the starting error (SBP MAE 21.2 and 23.0\mmHg{}) differ from the main analysis. With the ICU models and PPG alone, the primary update harmed 15\% (11.9--18.2) with the residual and 11\% (8.7--14.3) with the inception network.
+
+\subsection{Approaches That Did Not Work}
+\label{sec:failed}
+For completeness we report what failed on development patients before the tests. Pulse arrival time follows SBP to some degree~\cite{escobar2018}, so we tried it as an independent witness of bad updates. It did no better than chance (AUROC 0.42, 95\% CI 0.28--0.56; 384 updates in 40 surgical patients, one training run). Signals from inside the model, such as the disagreement under dropout or the size of the shift, found large updates but could not tell the helpful from the harmful ones. Updating on many patients of the new hospital together did not reduce harm among surgical patients.
+
+\section{Discussion}
+\subsection{Main Findings}
+Updating a BP model on a person's unlabeled signals made 24\% and 16\% of the patients clearly worse in two transfers between hospitals, while the average error improved. On the signals of a day with wearable sensors it made 38\% worse without any average benefit. A study that reports only the mean error would have called the first two results a success.
+
+Those harmed in SBP were the people whose BP lay far from the training average. This agrees with theory. Matching the features of one person to those of the training population assumes that both have the same BP distribution, and that is exactly what differs between people. The known limits of feature matching under a shifted outcome~\cite{zhao2019invariant,tachet2020} and the tendency of BP models to predict common values~\cite{schrumpf2021} are here visible at the level of single patients. Because the pull is toward the average, updating makes low and high BP look more normal, which is the wrong direction for a monitor. We note that part of the link between distance and harm is arithmetic once such a pull exists. It explains the harm; it is not independent evidence for a cause.
+
+That an average can hide harm is not new. It has been shown for segmentation~\cite{wang2026case} and classification~\cite{zheng2026}, and TTA has given mixed results on electroencephalography~\cite{lee2026eeg}. To our knowledge, this is the first count of people made worse than the unchanged model for label-free adaptation of BP estimation, with rules fixed in advance and with signals from hospital monitors and from sensors worn in daily life.
+
+\subsection{Implications}
+First, the share of people made worse, with its interval, should stand next to the mean error in every TTA study on patients. It needs no new data. Second, the reference must include simple rules. Between hospitals, our models with or without updates were not clearly better than a constant, and a part of the average ``gain'' may only bring poor predictions closer to that constant. Third, label-free checks deserve suspicion: a model's own signals can tell that an update is large, not that it is wrong. A single reading was enough to refuse most harmful updates. Its price is that most of the benefit of updating on wearable signals disappears, which says more about the updates than about the check. Fourth, where cuff readings can be repeated, holding the latest one beat all our models, so a cuffless model has to be judged against that.
+
+\subsection{Limitations}
+The models are weak, and none is near clinical accuracy. The ICU models did not follow changes within patients, and after the transfer the frozen models were no better than a constant between hospitals. Better or calibrated models, such as those that include personal context~\cite{huang2026}, may react differently to updating. The size of the harm varied with the training run, the method and the network, so our percentages should not be read as constants of nature; the inception network in test B and the external test C were below the limit. The harm threshold is a judgment, and counting SBP or DBP gives two chances to be harmed and two to be improved.
+
+Settings were chosen with BP labels of development patients, which a truly label-free system would lack; harm could be larger without them. The rules were fixed in a private repository and not registered publicly. Test A was started twice, because the first start stopped with a software error while signals were being prepared; no model had been loaded and no rule was changed. In test D the choice to leave out the ECG was made after looking at signal quality, but before any model saw the data. Test B consists of separate segments and not of a continuous stream, and test C is small. In tests A to C the reading for the check came from the reference monitor. The wearable signals come from one study device on the forearm, with one short recording per cuff reading; no commercial smartwatch was tested. We re-implemented subspace alignment from its paper and did not compare with the authors' code. Finally, we did not analyze harm by sex, age or skin tone.
+
+\section{Conclusion}
+Label-free test-time adaptation of cuffless BP models can improve the average and still make a sizable share of people worse, mainly those whose BP is far from the training average. On wearable signals it had no average benefit in our main analysis. One reading, used only to accept or refuse updates, prevented nearly all of this harm; it kept most of the gain in one hospital test and almost none on wearable signals. We recommend that work on adaptive health monitoring reports how many people get worse than with the unchanged model, and who they are, before such updates are used on patients.
+
+\section*{Data and Code Availability}
+PulseDB, VitalDB and Auricle are public under the terms given by their providers. The Aurora-BP data are available from Microsoft Research under a data use agreement~\cite{auroradata} and are not passed on by us. \fillin{Decide before submission: public code repository, or ``code is available from the corresponding author on request''.}
+
+\section*{Ethics}
+This study analyzed de-identified data collected by others; consent and approvals are described by the original studies~\cite{johnson2016mimic,lee2022vitaldb,wang2023pulsedb,mieloszyk2022,christofferson2026}. Aurora-BP was used under its data use agreement, with \fillin{Supervisor name} as principal investigator. \fillin{Confirm: statement of the university's ethics committee, or that no review was needed.}
+
+\section*{Acknowledgment}
+The authors thank the teams who made the MIMIC-III, VitalDB, PulseDB, Auricle and Aurora-BP data available. Claude (Anthropic), an artificial intelligence system, was used under the authors' direction to write the analysis code, run the analyses, prepare the figures and tables, search the literature, and draft the text of all sections. \fillin{Confirm after your own review: The authors checked and edited the content and take full responsibility for it.} \fillin{Funding statement or ``This work received no specific funding''.} \fillin{Conflicts of interest.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

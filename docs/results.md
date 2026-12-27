@@ -116,7 +116,22 @@ and real cuff readings over about 28 hours; a median of 37 scored recordings per
 
   This does **not** show that the ECG helps: these are other people, a larger batch, three updates instead of nine, and a frozen model that starts out worse on them (SBP 21.2 and 23.0 mmHg against 16.8), so
   there is more to gain. ICU models, adapter version: 6% and 7% harmed, question 1 not met.
-- Limits: PPG on the upper side of the arm, not a commercial watch; PPG only; the reference is an automatic arm cuff; about 20 seconds of signal per reading; one study.
+- Limits: PPG from a watch-like study device on the forearm just above the wrist, not a commercial watch; PPG only; the reference is an automatic arm cuff; about 20 seconds of signal per reading; one study.
+
+## Added for the paper (27 December 2026, post hoc, from the saved outputs; no test was run again)
+
+`scripts/25_paper_statistics.py`, notebook ra-tta-phase-7 version 4, code 355d75b. SBP / DBP MAE on the scored values.
+
+| | Test A | Test B | Test D |
+|---|---|---|---|
+| Always giving the training median | 15.8 / 9.5 | 18.6 / 10.2 | 19.0 / 18.6 |
+| Frozen model | 19.9 / 14.2 | 18.8 / 11.9 | 16.8 / 12.5 |
+| Primary update | 17.3 / 12.7 | 18.4 / 11.3 | 16.8 / 13.9 |
+
+- **Between hospitals the models, updated or not, are not better than a constant.** On Aurora-BP the frozen model is.
+- In test D 98% of the people have a mean DBP above the training mean; that distance separates the people harmed in DBP (AUROC 0.88, 0.85 to 0.90).
+- The change of the SBP error follows the change of the level error (rank correlation 0.79, 0.90, 0.89), hardly the tracking error (0.17 to 0.21).
+- Harmed in all three training runs: 43, 136 and 80 people.
 
 ## Development patients
 
@@ -276,4 +291,4 @@ With both signals required, 152 of 548 people could be scored at batch 32. Test 
 - 40 surgery development patients; the ICU model is weak.
 - ICU patients are 300 separate 10-second segments, about 100 seconds apart, not a continuous recording.
 - Settings were chosen with BP labels of development patients, which a label-free system would not have.
-- Tests A and B use hospital monitors. Only test D has wearable signals (arm PPG); nothing here was tested on a commercial smartwatch.
+- Tests A and B use hospital monitors. Only test D has wearable signals (forearm PPG); nothing here was tested on a commercial smartwatch.

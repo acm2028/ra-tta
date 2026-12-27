@@ -22,7 +22,7 @@ worse when such a model updates itself, and does the average hide it?**
 | Rehearsal | The final test's code on development patients, with a second architecture | done; one cuff reading as a check avoids most of the harm |
 | Final test | 240 surgery test patients and 1,300 ICU patients kept apart | **done: all five questions confirmed in test A, all four in test B** |
 | Test C | Auricle: awake people, ear and finger PPG, external check | done: the main check shows almost no harm (1 of 56), so it is not in line with A and B |
-| Test D | Aurora-BP: 524 people wearing the sensors for a day, arm PPG, real cuff readings | done: 38% harmed, the average gets worse for DBP, one cuff reading as a check avoids the harm; three of four questions in line |
+| Test D | Aurora-BP: 524 people wearing the sensors for a day, forearm PPG, real cuff readings | done: 38% harmed, the average gets worse for DBP, one cuff reading as a check avoids the harm; three of four questions in line |
 
 No model or PAT result had been computed on the 240 test patients when the rules were locked.
 
@@ -140,3 +140,7 @@ PulseDB (MIMIC-III and VitalDB parts) and raw VitalDB are downloaded by the scri
 sources. SSA (Adachi et al., ICLR 2025) is written from the paper; none of the authors' code is used.
 Auricle 1.0.1 (Christofferson et al. 2026, PhysioNet, doi 10.13026/pmet-th75, ODC-BY 1.0) is used for test C.
 Aurora-BP is not part of this repository; its agreement does not allow passing the data on.
+
+## Paper
+
+Draft in IEEE journal format: `paper/RA_TTA_paper.pdf`, source `paper/RA_TTA_paper.tex` (27 December 2026). Red text has to be filled in by the authors.
