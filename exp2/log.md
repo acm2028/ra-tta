@@ -166,6 +166,21 @@ counted, nothing more.
 - So the method fits a wrist device or ring with one light sensor and an occasional cuff. Step J therefore also saves the network's values with PPG alone.
   **Added before any data of step J was collected:** the decision of step J stays with ECG and PPG (as in step I); PPG alone is a second analysis with the same script.
 
+## 2026-12-29: result of step I, repair B is chosen
+
+- `12_rethink.py` (Kaggle `ra-tta-exp2-rethink` v1, 20 min), full log in `results/pilot_i_repair_choice.txt`. The 376 people of step E; written down while the data
+  of step J were still being collected.
+- One real reading about every 60 minutes, SBP / DBP error: last reading held 11.6 / 8.4, mean of the last three 11.5 / 8.1, boosting 11.1 / 7.8, method of step E
+  11.4 / 7.7, A 10.6 / 7.5, **B 10.6 / 7.5**, best case 10.5 / 7.4. SBP against holding: A -0.99 (-1.32 to -0.69), **B -1.02 (-1.28 to -0.76)**.
+- **By the rule B is chosen** (lower error, at least 0.5 mmHg below holding, below both averages and the boosting). It needs few people: -0.90 with 25, -1.02 with
+  50, -1.07 with 100. People more than 2 mmHg worse than holding: 11%, chance alone would give 13%. The 90% range holds 90% of the readings.
+- What the place learned (SBP, surgery -> ICU): people differ more (SD 10.7 -> 16.5), pressure moves more slowly (52 -> 174 minutes).
+- Age of the reading in the ICU: up to about 75 minutes the reading itself is a better guess than the person's average, after that it is worse (13.4 against 13.0 at
+  75 to 150 minutes). In surgery this point came after about 4 minutes.
+- Learning the person's own speed: without it -0.80 instead of -1.02, and 20% of people worse instead of 11%.
+- **Weak points.** (1) ECG and PPG add almost nothing in the ICU with real cuffs: -0.96 without them, -1.02 with them. (2) Low pressure is read too high: below 100 mmHg
+  the mean error is 12.9, kept reading 12.2; the gain is in the middle range (8.4 against 10.2). (3) These people were looked at twice, so this proves nothing.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
