@@ -104,6 +104,31 @@ counted, nothing more.
 - Tested before on an artificial archive (`tests/fake_archive.py`): 524 readings, none at a wrong time or with a wrong value; the network's value
   belongs to the right 30 seconds (largest difference 0.42 mmHg).
 
+## 2026-12-29: search for datasets
+
+- `07_find_datasets.py`, `07b`, `07c`, `07d`, `07e` (Kaggle `ra-tta-exp2-find-datasets`, `-dataset-details`, `-dataset-layout`, `-barcelona-layout`,
+  `-count-barcelona`): PhysioNet's public list (479 titles), DataCite, Zenodo, Figshare, Hugging Face; public pages, file names, headers and column names only.
+- **New and open: a third hospital.** "Continuous high-density physiological signals from a surgical intensive care unit at Hospital Clinic de Barcelona"
+  (PhysioNet, CC BY 4.0, doi 10.13026/hgz9-s056, October 2026): 4,349 recordings, 20,479 hours, no patient identifiers, an estimated 200 to 300 patients.
+  At least 1 h with ECG and PPG: 1,428 recordings with an arterial line (13,422 h), 1,112 with cuff numbers only (5,954 h); at least 4 h: 808 and 452.
+  The numbers of signals agree with the table published with the set. In 60 random cuff-only recordings: median 4 readings, one per hour; 36 have 4 or more.
+- **DOSE-I** (Zenodo, CC BY 4.0): 171 sedations with ECG, PPG and cuff; median 26 min and 8 cuff readings; 166 have 4 or more.
+- **Worn sensors:** MAIBO (smart rings, 1,086 files in the open archive, about 4 readings per person, CC BY-NC; the files are pickles, which can run code when
+  loaded, so they are not opened without the student's yes); Warwick 24 h (30 people, chest strap and ambulatory cuff, CC0, download needs a sign-in);
+  CRHE (two 24-hour recordings, PPG and ambulatory cuff, CC BY in the registry, page closed on 29 December); on request: HEART-Watch, MISSION1BP,
+  CardioWave-Portable, MC-MED. The full table is in the plan, tab "Datasets".
+
+## 2026-12-29: pilot step G, how a real cuff reading ages in surgery
+
+- `10_cuff_ages_in_surgery.py` (Kaggle `ra-tta-exp2-cuff-ages-surgery` v1, 3 min). Tested before on an artificial server (`tests/fake_vitaldb.py`): known
+  errors come back (between people 4.1 for 4, within a person 6.1 for 6).
+- 900 random surgery patients **already used**, with arterial line and arm cuff: 725 had cuff readings while the line worked, 3,915 readings.
+- **A real cuff is far noisier than the SD of 8 assumed in steps C and D.** Cuff minus arterial line, SBP: mean -6.9 mmHg, SD between people 10.5, within a
+  person 12.3; DBP: +2.5, 7.2, 8.1. Limit: with a line in place a cuff is often taken at the start of anaesthesia or when the line looks wrong.
+- **A reading gets old within minutes in surgery.** SBP error of a cuff reading that is kept: 13.9 (0 min), 16.1 (2 min), 18.1 (5 min), 19.8 (10 min), 21.8 (30 min).
+  The average of the readings so far gives 17.2 to 18.7 at every age. So the reading itself is the better guess for about 4 minutes only. Even a perfect
+  reading (the line's own value, kept) is no better than the person's average after 5 minutes (14.4 against 14.3).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

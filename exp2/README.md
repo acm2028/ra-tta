@@ -1,4 +1,4 @@
-# Experiment 2: how far can a cuff reading be trusted as it ages?
+# Experiment 2: how long can a wearable trust its last cuff reading?
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
 and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: groundwork and plan done, waiting for the guide. Nothing is locked.**
