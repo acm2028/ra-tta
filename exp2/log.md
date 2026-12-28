@@ -155,6 +155,17 @@ counted, nothing more.
   (2) is below the two simple averages, and (3) leaves fewer people more than 2 mmHg worse than holding than the method of step E. Otherwise **stop**.
 - Step F (`09_age_and_guard.py`) is not run: step I answers the same questions with the repaired method.
 
+## 2026-12-29: pilot step H, does the method work with PPG alone?
+
+- `11_ppg_alone.py` (Kaggle `ra-tta-exp2-ppg-alone` v1, 41 min), full table in `results/pilot_h_ppg_alone.txt`. 266 surgery and 192 ICU patients **already used**,
+  simulated readings (random error SD 8 or 12). The network gets zeros instead of the ECG; it was trained with a missing ECG in part of the windows.
+- **PPG alone is enough.** Surgery: no difference to ECG and PPG (-0.12 to -0.17 mmHg with SD 8, intervals include 0). ICU: PPG alone is **better** by 0.41 (30 min) and
+  0.53 mmHg (60 min), intervals below 0; with SD 12 by 0.22 and 0.52. Inside a person the network follows SBP better in the ICU without the ECG (median correlation
+  0.35 against 0.26). Not explained yet; one candidate is that ECG and PPG are not exactly in step in this archive. To be checked.
+- PPG alone against no signals at all: surgery -3.15 and -3.14 mmHg, ICU -0.72 and -0.91 (SD 8).
+- So the method fits a wrist device or ring with one light sensor and an occasional cuff. Step J therefore also saves the network's values with PPG alone.
+  **Added before any data of step J was collected:** the decision of step J stays with ECG and PPG (as in step I); PPG alone is a second analysis with the same script.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

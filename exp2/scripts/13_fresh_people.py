@@ -1,7 +1,8 @@
 """Experiment 2, pilot step J, part 1 (development only): the real cuff readings of the OTHER used ICU patients.
 
 Step E looked at the first 700 of the 1,492 used MIMIC-III patients in a fixed random order. This script collects the same data, in the same way, for all the
-others. Their cuff readings were never looked at. It saves the file for the check (12_rethink.py) and prints counts only: no blood pressure, no error."""
+others. Their cuff readings were never looked at. It saves the file for the check (12_rethink.py) and prints counts only: no blood pressure, no error.
+A second file holds the same people and readings with the network fed by PPG alone (the ECG input is zero), for the wearable version of the method."""
 import glob
 import json
 import os
@@ -142,11 +143,15 @@ def one(p):
         for c in range(3):
             if fine[c] and (X.ppg_quality(g[c]) or 0) >= .8:
                 wins.append(inp[c]); idx.append(r)
-    m = np.full((len(keep), 2), np.nan)
+    m, alone = np.full((len(keep), 2), np.nan), np.full((len(keep), 2), np.nan)
     if wins:
-        P = X.read(models, np.stack(wins)).mean(1)
-        for r in set(idx):
-            m[r] = P[np.array(idx) == r].mean(0)
+        both = np.stack(wins)
+        ppg = both.copy()
+        ppg[:, 0] = 0
+        for v, inp in ((m, both), (alone, ppg)):
+            P = X.read(models, inp).mean(1)
+            for r in set(idx):
+                v[r] = P[np.array(idx) == r].mean(0)
     art = np.full((len(keep), 2), np.nan)
     for r, j in enumerate(keep):
         i0, i1 = max(0, int(new[j] - 90 * fs)), max(1, int(new[j] - 30 * fs))
@@ -154,7 +159,7 @@ def one(p):
             v = v[i0:i1]
             v = v[good(v, lo, hi)]
             art[r, c] = np.median(v) if len(v) >= .5 * (i1 - i0) else np.nan
-    return {"t": t[keep] / 60, "y": np.stack([S[new[keep]], D[new[keep]]], 1), "m": m, "art": art}
+    return {"t": t[keep] / 60, "y": np.stack([S[new[keep]], D[new[keep]]], 1), "m": m, "alone": alone, "art": art}
 
 
 if __name__ == "__main__":
@@ -180,7 +185,9 @@ if __name__ == "__main__":
                 P.append(d)
             if k % 40 == 0:
                 print(f"  {k} people asked for, {len(P)} usable, {time.time() - T0:.0f} s", flush=True)
-    np.savez_compressed(OUT / "people.npz", n=np.array([len(d["t"]) for d in P]), t=np.concatenate([d["t"] for d in P]), y=np.concatenate([d["y"] for d in P]), m=np.concatenate([d["m"] for d in P]), art=np.concatenate([d["art"] for d in P]))
+    for folder, key in ((OUT, "m"), (OUT.with_name(OUT.name + "_ppg"), "alone")):
+        folder.mkdir(exist_ok=True)
+        np.savez_compressed(folder / "people.npz", n=np.array([len(d["t"]) for d in P]), t=np.concatenate([d["t"] for d in P]), y=np.concatenate([d["y"] for d in P]), m=np.concatenate([d[key] for d in P]), art=np.concatenate([d["art"] for d in P]))
     n, g = np.array([len(d["t"]) for d in P]), np.concatenate([np.diff(d["t"]) for d in P])
     line = sum(np.isfinite(d["art"][1:]).all(1).sum() >= 3 for d in P)
     print(f"\n{len(P)} people with at least four real cuff readings, {n.sum()} readings; left out: {why}\nreadings per person, 10/25/50/75/90%: {np.percentile(n, [10, 25, 50, 75, 90]).tolist()} | minutes between readings: {np.percentile(g, [10, 25, 50, 75, 90]).round(1).tolist()}"
