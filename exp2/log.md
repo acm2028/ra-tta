@@ -181,6 +181,16 @@ counted, nothing more.
 - **Weak points.** (1) ECG and PPG add almost nothing in the ICU with real cuffs: -0.96 without them, -1.02 with them. (2) Low pressure is read too high: below 100 mmHg
   the mean error is 12.9, kept reading 12.2; the gain is in the middle range (8.4 against 10.2). (3) These people were looked at twice, so this proves nothing.
 
+## 2026-12-29: steps K and L, planned before their runs
+
+- **Step K** (`14_parts.py`): after the decision of step J, on the same people: which part of the method does the work (signals, the person's own speed, number of people
+  to learn from, numbers learned earlier). It describes and decides nothing.
+- **Step L** (`15_last_layer.py`): the answer to weak point 1. The frozen network was trained to give the level of blood pressure of a stranger; the method needs the change
+  inside one person. So only its last layer is learned again, by a closed formula, on the 2,593 training people of experiment 1 (PPG alone, no GPU), and tested on
+  192 ICU and 266 surgery patients already used.
+  **Rule, before any result:** the new last layer (learned in both places) is kept if, with one reading (random error SD 8) an hour, the SBP error is at least 0.3 mmHg
+  lower than with the network's own output in the ICU (95% interval below 0) and not more than 0.3 mmHg higher in surgery (upper end of the interval).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
