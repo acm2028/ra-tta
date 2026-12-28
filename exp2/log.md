@@ -129,6 +129,32 @@ counted, nothing more.
   The average of the readings so far gives 17.2 to 18.7 at every age. So the reading itself is the better guess for about 4 minutes only. Even a perfect
   reading (the line's own value, kept) is no better than the person's average after 5 minutes (14.4 against 14.3).
 
+## 2026-12-29: result of step E: STOP
+
+- `08_real_cuff_icu.py` (Kaggle `ra-tta-exp2-real-icu` v1, 86 min), full log in `results/pilot_e_real_cuff_icu.txt`. 700 of the 1,492 used ICU patients asked
+  for, 376 with at least four real cuff readings, 8,061 readings (median 18 per person, 17 minutes apart).
+- With one real reading about every 60 minutes, judged by the next real cuff reading, SBP error in mmHg: last reading held 11.6, mean of all 11.8, mean of the
+  last three 11.5, trust copied from surgery 13.7, + person 12.5, **+ person and hospital (50 people) 11.4**, learned on ICU cuff readings 10.4.
+- **The rule says stop.** (1) The gain over holding is 0.20 mmHg (95% interval -0.67 to +0.26), not 0.5: **failed**. (2) Below both averages: passed, but only by
+  0.1. (3) 30% of people more than 2 mmHg worse than holding, against 55% with the copied trust: passed.
+- What we learn: (a) trust copied from another hospital does harm with real cuffs (+2.11 mmHg against holding); (b) learning repairs that harm but gains
+  almost nothing; (c) the information is there: the same model with its 14 numbers learned on ICU cuff readings is 1.16 mmHg better than holding (-1.40 to -0.91)
+  and leaves 10% of people worse. Reason: our 108 experts may change how restless a person is, but not how much people differ (surgery 10.7, ICU 17.0 mmHg)
+  and hardly how slowly pressure moves (52 minutes against 260). So people were pulled to an average that does not fit them.
+- Cuff minus arterial line in the ICU: 200 people, 2,852 pairs, SBP mean -1.2, SD 14.6 between people and 11.9 within a person; DBP -2.1, 8.6, 9.1.
+
+## 2026-12-29: steps I and J, the repair, rules fixed before the run
+
+- `12_rethink.py` compares two repairs on the same 376 people: **A** more experts, **B** the place learns its own 14 numbers from the cuff readings of its first
+  people, starting from the surgery numbers. The place sees only the readings that are allowed at each distance. Boosting is given more (all readings).
+- **Rule of step I (choice, proves nothing):** of A and B with 50 people, the one with the lower mean SBP error with readings 60 min apart, if it is at least 0.5 mmHg
+  below holding (95% interval below 0) and below the mean of all, the mean of the last three and the boosting. If neither is: no new method; the paper then only
+  measures how cuff readings age.
+- **Rule of step J (check, once):** the other 792 used ICU patients. Their cuff readings were never looked at. `13_fresh_people.py` collects them and prints
+  counts only; then the same `12_rethink.py` runs on them, unchanged. **Go** if the chosen repair (1) is at least 0.5 mmHg below holding (95% interval below 0),
+  (2) is below the two simple averages, and (3) leaves fewer people more than 2 mmHg worse than holding than the method of step E. Otherwise **stop**.
+- Step F (`09_age_and_guard.py`) is not run: step I answers the same questions with the repaired method.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

@@ -1,0 +1,149 @@
+RULE, fixed on 29 December 2026 before any result. GO if, with one real cuff reading about every 60 minutes as input, the method that learns the person and the hospital (cuff readings of 50 others) (1) has a mean SBP error at least 0.5 mmHg below the last reading held, with the 95% interval below 0, (2) has a lower mean SBP error than the two simple averages (all readings, last three readings), and (3) leaves fewer people more than 2 mmHg worse than holding (SBP or DBP) than the trust copied from surgery does. Otherwise STOP and rethink.
+trust model learned on 266 surgery patients (95 s)
+  40 people asked for, 17 usable, 384 s
+  80 people asked for, 42 usable, 652 s
+  120 people asked for, 60 usable, 945 s
+  160 people asked for, 82 usable, 1203 s
+  200 people asked for, 103 usable, 1477 s
+  240 people asked for, 126 usable, 1746 s
+  280 people asked for, 149 usable, 2080 s
+  320 people asked for, 171 usable, 2344 s
+  360 people asked for, 186 usable, 2603 s
+  400 people asked for, 213 usable, 2838 s
+  440 people asked for, 239 usable, 3123 s
+  480 people asked for, 256 usable, 3352 s
+  520 people asked for, 281 usable, 3642 s
+  560 people asked for, 296 usable, 3868 s
+  600 people asked for, 321 usable, 4139 s
+  640 people asked for, 339 usable, 4417 s
+  680 people asked for, 363 usable, 4701 s
+
+376 people with at least four real cuff readings, 8061 readings; left out: {'fewer than four cuff readings': 259, 'no ECG, PPG and cuff together': 65}
+readings per person, 10/25/50/75/90%: [5.0, 11.0, 18.0, 35.25, 40.0] | minutes between readings: [7.0, 10.0, 17.0, 30.0, 60.0] | hours covered: [5.3, 9.9, 14.8] | readings with a usable signal just before: 94%
+real cuff minus arterial line at the same time: 200 people, 2852 pairs | SBP mean -1.2, SD 18.8 (between people 14.6, within 11.9) | DBP mean -2.1, SD 12.0 (between 8.6, within 9.1)
+
+===== REAL CUFF READINGS IN THE ICU, judged by the next cuff reading: 376 people =====
+SBP / DBP error (mmHg), share of readings with an SBP error above 15 mmHg, by the readings that the device may use
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | 9.9 / 7.4, 20% | 11.0 / 7.8, 23% | 11.6 / 8.4, 25% | 12.8 / 9.0, 29% |
+| mean of all readings | 10.8 / 7.4, 24% | 11.3 / 7.8, 26% | 11.8 / 8.2, 27% | 12.9 / 8.9, 30% |
+| mean of the last three readings | 9.8 / 7.0, 20% | 10.8 / 7.6, 23% | 11.5 / 8.1, 25% | 12.8 / 8.8, 29% |
+| trust copied from surgery | 11.7 / 7.7, 28% | 12.7 / 8.1, 32% | 13.7 / 8.6, 36% | 14.8 / 9.2, 40% |
+| + learns the person | 10.2 / 7.3, 22% | 11.4 / 7.8, 27% | 12.5 / 8.4, 31% | 13.7 / 9.0, 36% |
+| + person and hospital (25 people) | 9.6 / 6.9, 19% | 10.6 / 7.3, 24% | 11.6 / 7.8, 28% | 12.9 / 8.7, 34% |
+| + person and hospital (50 people) | 9.4 / 6.8, 19% | 10.5 / 7.3, 23% | 11.4 / 7.8, 27% | 12.7 / 8.5, 33% |
+| + person and hospital (100 people) | 9.4 / 6.8, 19% | 10.4 / 7.2, 22% | 11.2 / 7.7, 26% | 12.4 / 8.3, 31% |
+| person and hospital (50), no signals | 9.6 / 7.0, 19% | 10.7 / 7.5, 23% | 11.6 / 8.0, 27% | 12.9 / 8.8, 33% |
+| best case: learned from ICU cuff readings | 9.0 / 6.6, 17% | 9.8 / 6.9, 20% | 10.4 / 7.4, 22% | 11.4 / 8.0, 26% |
+
+SBP error minus 'last reading held' (95% interval); people more than 2 mmHg worse / better in SBP or DBP; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| mean of all readings | +0.87 (+0.53 to +1.23); 35% / 23%; 9% | +0.32 (+0.00 to +0.64); 28% / 27%; 8% | +0.24 (-0.06 to +0.57); 25% / 30%; 7% | +0.12 (-0.17 to +0.43); 22% / 22%; 6% |
+| mean of the last three readings | -0.15 (-0.40 to +0.11); 15% / 19%; 2% | -0.21 (-0.48 to +0.04); 15% / 22%; 3% | -0.10 (-0.36 to +0.18); 19% / 28%; 3% | +0.04 (-0.24 to +0.32); 21% / 19%; 4% |
+| trust copied from surgery | +1.72 (+1.27 to +2.15); 49% / 23%; 21% | +1.69 (+1.11 to +2.25); 52% / 28%; 24% | +2.11 (+1.45 to +2.77); 55% / 35%; 29% | +2.06 (+1.20 to +2.91); 55% / 36%; 35% |
+| + learns the person | +0.24 (-0.07 to +0.56); 28% / 26%; 8% | +0.45 (-0.01 to +0.89); 40% / 31%; 15% | +0.89 (+0.33 to +1.43); 47% / 37%; 21% | +0.91 (+0.15 to +1.66); 50% / 39%; 25% |
+| + person and hospital (25 people) | -0.39 (-0.66 to -0.12); 18% / 30%; 4% | -0.36 (-0.75 to +0.02); 26% / 36%; 7% | -0.04 (-0.53 to +0.44); 31% / 40%; 13% | +0.18 (-0.53 to +0.87); 41% / 41%; 21% |
+| + person and hospital (50 people) | -0.51 (-0.76 to -0.24); 16% / 31%; 3% | -0.50 (-0.87 to -0.13); 24% / 36%; 6% | -0.20 (-0.67 to +0.26); 30% / 41%; 12% | -0.05 (-0.73 to +0.63); 39% / 41%; 18% |
+| + person and hospital (100 people) | -0.56 (-0.80 to -0.29); 15% / 31%; 3% | -0.62 (-0.98 to -0.27); 22% / 38%; 6% | -0.40 (-0.85 to +0.04); 28% / 42%; 10% | -0.35 (-1.01 to +0.30); 35% / 43%; 15% |
+| person and hospital (50), no signals | -0.32 (-0.59 to -0.04); 18% / 29%; 5% | -0.32 (-0.72 to +0.05); 27% / 36%; 7% | -0.03 (-0.53 to +0.44); 33% / 40%; 11% | +0.14 (-0.55 to +0.81); 44% / 44%; 19% |
+| best case: learned from ICU cuff readings | -0.97 (-1.16 to -0.77); 5% / 29%; 1% | -1.16 (-1.38 to -0.95); 7% / 35%; 1% | -1.16 (-1.40 to -0.91); 10% / 43%; 1% | -1.37 (-1.71 to -1.04); 13% / 41%; 2% |
+
+SBP error minus 'mean of the last three readings' (95% interval); people more than 2 mmHg worse / better in SBP or DBP; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | +0.15 (-0.11 to +0.40); 19% / 15%; 3% | +0.21 (-0.04 to +0.48); 22% / 15%; 3% | +0.10 (-0.18 to +0.36); 28% / 19%; 3% | -0.04 (-0.32 to +0.24); 19% / 21%; 4% |
+| mean of all readings | +1.02 (+0.80 to +1.25); 25% / 5%; 5% | +0.53 (+0.37 to +0.70); 16% / 5%; 2% | +0.34 (+0.21 to +0.46); 10% / 1%; 1% | +0.08 (+0.01 to +0.17); 3% / 1%; 0% |
+| trust copied from surgery | +1.87 (+1.41 to +2.32); 50% / 16%; 21% | +1.91 (+1.33 to +2.46); 50% / 22%; 24% | +2.21 (+1.52 to +2.86); 57% / 24%; 30% | +2.03 (+1.13 to +2.87); 59% / 35%; 33% |
+| + learns the person | +0.39 (+0.05 to +0.71); 27% / 16%; 7% | +0.67 (+0.20 to +1.08); 37% / 24%; 13% | +0.98 (+0.41 to +1.52); 47% / 26%; 19% | +0.88 (+0.09 to +1.60); 51% / 38%; 24% |
+| + person and hospital (25 people) | -0.24 (-0.52 to +0.03); 16% / 17%; 3% | -0.14 (-0.53 to +0.22); 22% / 25%; 6% | +0.06 (-0.44 to +0.51); 28% / 27%; 10% | +0.14 (-0.56 to +0.81); 41% / 38%; 20% |
+| + person and hospital (50 people) | -0.35 (-0.61 to -0.11); 13% / 16%; 3% | -0.28 (-0.65 to +0.06); 20% / 25%; 5% | -0.10 (-0.58 to +0.34); 26% / 29%; 9% | -0.09 (-0.79 to +0.56); 37% / 37%; 16% |
+| + person and hospital (100 people) | -0.40 (-0.65 to -0.17); 12% / 17%; 2% | -0.41 (-0.76 to -0.08); 18% / 24%; 5% | -0.30 (-0.77 to +0.12); 24% / 30%; 8% | -0.39 (-1.05 to +0.23); 33% / 38%; 13% |
+| person and hospital (50), no signals | -0.17 (-0.41 to +0.06); 14% / 13%; 3% | -0.10 (-0.47 to +0.23); 22% / 19%; 5% | +0.07 (-0.42 to +0.53); 30% / 25%; 9% | +0.11 (-0.59 to +0.77); 40% / 34%; 19% |
+| best case: learned from ICU cuff readings | -0.81 (-0.99 to -0.65); 3% / 16%; 0% | -0.95 (-1.17 to -0.75); 5% / 22%; 0% | -1.06 (-1.34 to -0.82); 7% / 29%; 1% | -1.41 (-1.76 to -1.10); 9% / 38%; 2% |
+
+SBP error minus 'trust copied from surgery' (95% interval); people more than 2 mmHg worse / better in SBP or DBP; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | -1.72 (-2.15 to -1.27); 23% / 49%; 6% | -1.69 (-2.25 to -1.11); 28% / 52%; 10% | -2.11 (-2.77 to -1.45); 35% / 55%; 11% | -2.06 (-2.91 to -1.20); 36% / 55%; 16% |
+| mean of all readings | -0.85 (-1.34 to -0.36); 28% / 39%; 8% | -1.37 (-1.94 to -0.79); 27% / 49%; 9% | -1.87 (-2.54 to -1.16); 27% / 52%; 11% | -1.94 (-2.81 to -1.04); 37% / 59%; 16% |
+| mean of the last three readings | -1.87 (-2.32 to -1.41); 16% / 50%; 4% | -1.91 (-2.46 to -1.33); 22% / 50%; 6% | -2.21 (-2.86 to -1.52); 24% / 57%; 10% | -2.03 (-2.87 to -1.13); 35% / 59%; 16% |
+| + learns the person | -1.48 (-1.72 to -1.26); 0% / 26%; 0% | -1.24 (-1.46 to -1.03); 1% / 23%; 0% | -1.22 (-1.43 to -1.03); 1% / 22%; 0% | -1.15 (-1.36 to -0.96); 1% / 20%; 0% |
+| + person and hospital (25 people) | -2.11 (-2.40 to -1.83); 3% / 42%; 0% | -2.05 (-2.37 to -1.74); 4% / 44%; 0% | -2.15 (-2.48 to -1.84); 5% / 46%; 0% | -1.89 (-2.20 to -1.59); 5% / 44%; 1% |
+| + person and hospital (50 people) | -2.22 (-2.52 to -1.93); 3% / 47%; 0% | -2.19 (-2.52 to -1.87); 4% / 47%; 1% | -2.31 (-2.66 to -1.97); 5% / 49%; 0% | -2.12 (-2.45 to -1.79); 5% / 48%; 0% |
+| + person and hospital (100 people) | -2.27 (-2.58 to -1.96); 3% / 48%; 0% | -2.31 (-2.67 to -1.97); 5% / 50%; 1% | -2.51 (-2.88 to -2.15); 5% / 51%; 1% | -2.41 (-2.81 to -2.04); 6% / 50%; 1% |
+| person and hospital (50), no signals | -2.04 (-2.41 to -1.66); 9% / 47%; 2% | -2.01 (-2.44 to -1.58); 13% / 50%; 3% | -2.14 (-2.60 to -1.68); 14% / 50%; 4% | -1.92 (-2.43 to -1.40); 24% / 51%; 6% |
+| best case: learned from ICU cuff readings | -2.68 (-3.05 to -2.32); 5% / 57%; 1% | -2.85 (-3.30 to -2.39); 9% / 59%; 2% | -3.26 (-3.79 to -2.73); 9% / 60%; 4% | -3.44 (-4.10 to -2.78); 16% / 62%; 6% |
+
+90% interval for the next cuff reading: how often it holds the reading, and its half width (mmHg), SBP | DBP
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| trust copied from surgery | 94%, 30 \| 95%, 21 | 93%, 31 \| 95%, 21 | 92%, 32 \| 95%, 21 | 91%, 32 \| 93%, 22 |
+| + learns the person | 95%, 26 \| 95%, 19 | 95%, 29 \| 95%, 21 | 94%, 31 \| 95%, 22 | 94%, 32 \| 95%, 22 |
+| + person and hospital (50 people) | 92%, 22 \| 92%, 16 | 92%, 24 \| 91%, 16 | 93%, 26 \| 93%, 18 | 94%, 30 \| 93%, 19 |
+
+Reading minus truth in SBP (mmHg), inputs 60 min apart, by true SBP: last reading held: 60-100: +8.0 (mean size 12.2, n=1883), 100-140: -0.5 (mean size 10.2, n=4649), 140-221: -5.8 (mean size 13.6, n=1153) | trust copied from surgery: 60-100: +19.3 (mean size 19.7, n=1883), 100-140: +2.3 (mean size 9.6, n=4649), 140-221: -18.3 (mean size 19.3, n=1153) | + person and hospital (50 people): 60-100: +15.0 (mean size 15.4, n=1883), 100-140: +0.2 (mean size 7.7, n=4649), 140-221: -17.8 (mean size 18.5, n=1153)
+
+
+===== REAL CUFF READINGS IN THE ICU, judged by the arterial line at the same moment: 196 people =====
+SBP / DBP error (mmHg), share of readings with an SBP error above 15 mmHg, by the readings that the device may use
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | 17.6 / 9.6, 46% | 18.2 / 9.9, 47% | 18.8 / 10.3, 48% | 19.2 / 10.2, 50% |
+| mean of all readings | 17.7 / 8.8, 47% | 17.9 / 9.0, 48% | 18.5 / 9.3, 49% | 19.3 / 9.9, 50% |
+| mean of the last three readings | 17.5 / 8.9, 47% | 18.0 / 9.0, 48% | 18.5 / 9.4, 49% | 19.2 / 9.9, 50% |
+| trust copied from surgery | 17.7 / 8.8, 49% | 18.4 / 9.0, 50% | 19.2 / 9.4, 53% | 19.7 / 9.6, 53% |
+| + learns the person | 16.8 / 8.6, 47% | 17.7 / 8.8, 48% | 18.5 / 9.2, 50% | 19.1 / 9.4, 51% |
+| + person and hospital (25 people) | 16.7 / 8.4, 46% | 17.5 / 8.6, 48% | 18.2 / 8.9, 50% | 18.8 / 9.0, 52% |
+| + person and hospital (50 people) | 16.7 / 8.4, 45% | 17.4 / 8.6, 48% | 18.1 / 8.9, 51% | 18.7 / 9.0, 52% |
+| + person and hospital (100 people) | 16.7 / 8.4, 46% | 17.4 / 8.5, 48% | 18.0 / 8.8, 50% | 18.7 / 9.0, 53% |
+| person and hospital (50), no signals | 17.0 / 8.5, 46% | 17.7 / 8.8, 49% | 18.5 / 9.1, 51% | 19.2 / 9.3, 54% |
+| best case: learned from ICU cuff readings | 16.8 / 8.4, 46% | 17.3 / 8.6, 47% | 17.8 / 8.9, 49% | 18.2 / 9.0, 50% |
+
+SBP error minus 'last reading held' (95% interval); people more than 2 mmHg worse / better in SBP or DBP; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| mean of all readings | +0.05 (-0.49 to +0.62); 31% / 43%; 11% | -0.37 (-0.94 to +0.22); 29% / 43%; 9% | -0.25 (-0.83 to +0.32); 28% / 44%; 9% | +0.10 (-0.36 to +0.56); 24% / 35%; 9% |
+| mean of the last three readings | -0.12 (-0.47 to +0.22); 17% / 28%; 3% | -0.18 (-0.60 to +0.26); 21% / 33%; 4% | -0.31 (-0.80 to +0.20); 21% / 35%; 4% | +0.03 (-0.41 to +0.46); 23% / 32%; 7% |
+| trust copied from surgery | +0.06 (-0.74 to +0.85); 45% / 53%; 20% | +0.13 (-0.89 to +1.11); 47% / 53%; 24% | +0.37 (-0.80 to +1.48); 49% / 55%; 31% | +0.53 (-0.83 to +1.84); 54% / 55%; 36% |
+| + learns the person | -0.85 (-1.47 to -0.22); 34% / 57%; 13% | -0.51 (-1.39 to +0.33); 40% / 54%; 21% | -0.32 (-1.35 to +0.69); 45% / 56%; 25% | -0.06 (-1.32 to +1.13); 52% / 56%; 32% |
+| + person and hospital (25 people) | -0.97 (-1.50 to -0.45); 25% / 55%; 8% | -0.75 (-1.50 to -0.03); 32% / 53%; 11% | -0.63 (-1.54 to +0.27); 39% / 58%; 17% | -0.41 (-1.54 to +0.68); 47% / 61%; 24% |
+| + person and hospital (50 people) | -0.96 (-1.47 to -0.45); 22% / 55%; 5% | -0.79 (-1.52 to -0.08); 29% / 54%; 11% | -0.69 (-1.58 to +0.19); 38% / 59%; 19% | -0.46 (-1.54 to +0.58); 46% / 62%; 24% |
+| + person and hospital (100 people) | -0.94 (-1.44 to -0.44); 23% / 56%; 5% | -0.83 (-1.54 to -0.15); 28% / 55%; 9% | -0.77 (-1.59 to +0.08); 37% / 59%; 15% | -0.50 (-1.54 to +0.53); 43% / 61%; 23% |
+| person and hospital (50), no signals | -0.64 (-1.14 to -0.11); 23% / 52%; 7% | -0.53 (-1.28 to +0.20); 33% / 53%; 11% | -0.31 (-1.19 to +0.57); 38% / 53%; 19% | +0.02 (-1.07 to +1.09); 46% / 58%; 24% |
+| best case: learned from ICU cuff readings | -0.84 (-1.19 to -0.49); 14% / 43%; 2% | -0.89 (-1.32 to -0.45); 17% / 47%; 2% | -0.98 (-1.47 to -0.52); 21% / 51%; 3% | -0.94 (-1.54 to -0.38); 26% / 54%; 8% |
+
+SBP error minus 'mean of the last three readings' (95% interval); people more than 2 mmHg worse / better in SBP or DBP; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | +0.12 (-0.22 to +0.47); 28% / 17%; 5% | +0.18 (-0.26 to +0.60); 33% / 21%; 8% | +0.31 (-0.20 to +0.80); 35% / 21%; 10% | -0.03 (-0.46 to +0.41); 32% / 23%; 6% |
+| mean of all readings | +0.17 (-0.22 to +0.59); 21% / 23%; 7% | -0.19 (-0.52 to +0.12); 14% / 16%; 3% | +0.06 (-0.14 to +0.25); 10% / 8%; 1% | +0.07 (-0.06 to +0.23); 4% / 3%; 1% |
+| trust copied from surgery | +0.18 (-0.65 to +0.99); 46% / 43%; 20% | +0.31 (-0.68 to +1.27); 47% / 45%; 27% | +0.68 (-0.46 to +1.80); 53% / 45%; 32% | +0.51 (-0.87 to +1.82); 53% / 53%; 35% |
+| + learns the person | -0.74 (-1.39 to -0.13); 32% / 43%; 11% | -0.34 (-1.18 to +0.50); 41% / 44%; 18% | -0.00 (-1.01 to +0.98); 48% / 46%; 25% | -0.09 (-1.32 to +1.11); 49% / 55%; 29% |
+| + person and hospital (25 people) | -0.85 (-1.40 to -0.33); 25% / 38%; 6% | -0.58 (-1.27 to +0.15); 30% / 40%; 12% | -0.32 (-1.19 to +0.54); 41% / 48%; 19% | -0.44 (-1.53 to +0.67); 43% / 54%; 23% |
+| + person and hospital (50 people) | -0.84 (-1.35 to -0.34); 23% / 37%; 6% | -0.62 (-1.30 to +0.10); 30% / 39%; 9% | -0.38 (-1.23 to +0.44); 38% / 47%; 18% | -0.49 (-1.54 to +0.58); 42% / 53%; 21% |
+| + person and hospital (100 people) | -0.82 (-1.33 to -0.33); 21% / 38%; 5% | -0.66 (-1.32 to +0.03); 29% / 40%; 9% | -0.46 (-1.25 to +0.34); 37% / 45%; 15% | -0.52 (-1.54 to +0.51); 39% / 51%; 21% |
+| person and hospital (50), no signals | -0.52 (-1.01 to -0.04); 26% / 33%; 6% | -0.36 (-1.02 to +0.33); 32% / 38%; 11% | -0.00 (-0.85 to +0.85); 40% / 40%; 17% | -0.01 (-1.06 to +1.06); 44% / 45%; 23% |
+| best case: learned from ICU cuff readings | -0.73 (-1.10 to -0.36); 11% / 26%; 2% | -0.72 (-1.11 to -0.33); 14% / 28%; 3% | -0.67 (-1.13 to -0.22); 20% / 34%; 5% | -0.97 (-1.55 to -0.43); 20% / 40%; 6% |
+
+SBP error minus 'trust copied from surgery' (95% interval); people more than 2 mmHg worse / better in SBP or DBP; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | -0.06 (-0.85 to +0.74); 53% / 45%; 23% | -0.13 (-1.11 to +0.89); 53% / 47%; 28% | -0.37 (-1.48 to +0.80); 55% / 49%; 32% | -0.53 (-1.84 to +0.83); 55% / 54%; 34% |
+| mean of all readings | -0.01 (-0.86 to +0.88); 40% / 47%; 20% | -0.50 (-1.48 to +0.51); 43% / 51%; 20% | -0.62 (-1.75 to +0.54); 47% / 52%; 23% | -0.44 (-1.75 to +0.94); 52% / 54%; 30% |
+| mean of the last three readings | -0.18 (-0.99 to +0.65); 43% / 46%; 17% | -0.31 (-1.27 to +0.68); 45% / 47%; 20% | -0.68 (-1.80 to +0.46); 45% / 53%; 24% | -0.51 (-1.82 to +0.87); 53% / 53%; 28% |
+| + learns the person | -0.91 (-1.23 to -0.60); 5% / 21%; 1% | -0.65 (-0.88 to -0.41); 5% / 17%; 0% | -0.69 (-0.91 to -0.45); 4% / 16%; 0% | -0.59 (-0.81 to -0.38); 4% / 14%; 0% |
+| + person and hospital (25 people) | -1.03 (-1.46 to -0.60); 16% / 38%; 3% | -0.88 (-1.38 to -0.38); 19% / 39%; 5% | -1.00 (-1.43 to -0.56); 17% / 40%; 2% | -0.94 (-1.45 to -0.41); 20% / 43%; 5% |
+| + person and hospital (50 people) | -1.02 (-1.48 to -0.54); 17% / 38%; 4% | -0.92 (-1.43 to -0.40); 22% / 38%; 5% | -1.06 (-1.56 to -0.54); 22% / 46%; 4% | -0.99 (-1.56 to -0.39); 23% / 45%; 7% |
+| + person and hospital (100 people) | -1.00 (-1.48 to -0.51); 20% / 40%; 4% | -0.96 (-1.49 to -0.42); 23% / 40%; 5% | -1.14 (-1.73 to -0.55); 23% / 44%; 5% | -1.03 (-1.64 to -0.38); 25% / 49%; 9% |
+| person and hospital (50), no signals | -0.70 (-1.29 to -0.10); 27% / 41%; 9% | -0.66 (-1.31 to -0.02); 31% / 42%; 12% | -0.68 (-1.38 to +0.01); 34% / 46%; 14% | -0.51 (-1.34 to +0.30); 37% / 44%; 17% |
+| best case: learned from ICU cuff readings | -0.91 (-1.49 to -0.29); 28% / 47%; 11% | -1.02 (-1.73 to -0.26); 33% / 49%; 14% | -1.35 (-2.14 to -0.49); 33% / 52%; 15% | -1.48 (-2.41 to -0.46); 38% / 56%; 16% |
+
+Reading minus truth in SBP (mmHg), inputs 60 min apart, by true SBP: last reading held: 60-100: +17.8 (mean size 20.0, n=893), 100-140: -4.1 (mean size 13.8, n=1210), 140-221: -22.9 (mean size 25.2, n=616) | trust copied from surgery: 60-100: +25.4 (mean size 25.8, n=893), 100-140: -0.4 (mean size 10.5, n=1210), 140-221: -27.0 (mean size 27.7, n=616) | + person and hospital (50 people): 60-100: +22.0 (mean size 22.3, n=893), 100-140: -3.1 (mean size 10.0, n=1210), 140-221: -28.0 (mean size 28.2, n=616)
+
+SBP, surgery, simulated readings: mu_b 117.76, mu_m 117.45, sA 10.71, s1 14.43, t1 5.43, s2 11.06, t2 52.37, gA 0.18, gD 0.44, sO 5.06, sE 8.60, tE 58.78, sW 3.65, sR 12.02
+SBP, ICU, real cuff readings: mu_b 117.83, mu_m 124.18, sA 17.03, s1 7.61, t1 17.51, s2 11.68, t2 260.23, gA 0.09, gD 0.16, sO 9.04, sE 7.02, tE 77.67, sW 4.66, sR 7.24
+DBP, surgery, simulated readings: mu_b 63.64, mu_m 64.24, sA 7.64, s1 8.21, t1 5.27, s2 4.96, t2 58.70, gA 0.04, gD 0.41, sO 3.20, sE 5.13, tE 57.97, sW 2.21, sR 9.25
+DBP, ICU, real cuff readings: mu_b 62.77, mu_m 70.11, sA 10.92, s1 3.47, t1 14.64, s2 6.56, t2 162.49, gA 0.26, gD 0.22, sO 5.86, sE 4.27, tE 84.05, sW 2.92, sR 6.59
+DONE 5132 s
