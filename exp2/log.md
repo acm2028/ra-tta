@@ -93,6 +93,17 @@ counted, nothing more.
 - Papers checked for this: Lee et al. 2026 (doi 10.3390/diagnostics16223713) and Tae et al. 2026 (arXiv 2608.18639), both through an automatic
   summary of the full text; He et al. 2021 (doi 10.1109/EMBC46164.2021.9629594), abstract only.
 
+## 2026-12-29: pilot step E, real cuff readings, rule fixed before the run
+
+- Brought forward because the plan needs it: `08_real_cuff_icu.py` (Kaggle `ra-tta-exp2-real-icu`). Still only patients **already used** in
+  experiment 1, whose results are known. Shared code: `scripts/lib/exp2lib.py` (Kaggle `ra-tta-exp2-code`), same sums as in step D.
+- **Rule, written before any result.** With one real cuff reading about every 60 minutes as input, the method that learns the person and the hospital
+  (cuff readings of 50 others) must (1) have a mean SBP error at least 0.5 mmHg below the held reading, 95% interval below 0, (2) have a lower mean SBP
+  error than the two simple averages (all readings, last three readings), and (3) leave fewer people more than 2 mmHg worse than holding (SBP or DBP)
+  than the trust copied from surgery does. All three: **go**. Otherwise: **stop and rethink**.
+- Tested before on an artificial archive (`tests/fake_archive.py`): 524 readings, none at a wrong time or with a wrong value; the network's value
+  belongs to the right 30 seconds (largest difference 0.42 mmHg).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
