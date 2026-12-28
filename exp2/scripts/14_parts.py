@@ -1,7 +1,8 @@
 """Experiment 2, pilot step K (development only): which part of the chosen method does the work? Same people as step J, after its decision.
 
 The chosen method (the place learns its own 14 numbers) against versions of itself, person by person: ECG and PPG or PPG alone or no signals, with and without the
-person's own speed, with 0 to 100 people to learn from, and with numbers learned earlier from the 376 people of step E. This describes the method. It decides nothing.
+person's own speed, with 0 to 100 people to learn from, and with numbers learned earlier from the 376 people of step E. Also: does the method warn of a low or high next
+reading better than the last reading does (weak point 2 of step I)? This describes the method. It decides nothing.
 Functions: the same text as in 12_rethink.py."""
 import glob
 import os
@@ -188,12 +189,14 @@ print(f"{len(BOTH)} people of step J, {len(OLD)} of step E; surgery numbers lear
 COUNTS, GAPS = [0, 5, 10, 25, 50, 100], [30, 60, 120]
 HELD, FULL, PPG, ZERO = "last reading held", "ECG and PPG, 50 people", "PPG alone, 50 people", "PPG alone, 0 people"
 NONE, SAME, HIST = "no signals, 50 people", "ECG and PPG, 50 people, one speed for everybody", "ECG and PPG, learned earlier from the 376 people of step E"
-fold, out = rng.permutation(np.arange(len(BOTH)) % 4), []
+fold, out, warn = rng.permutation(np.arange(len(BOTH)) % 4), [], []
 
 
 def judge(name, mod, src, te, g, j):
     for i in te:
         c, h, e = mod(src[i], g)
+        if j == 0 and g == 60 and name in (FULL, PPG):
+            warn.extend((name, i, *v) for v in zip(e["truth"], c, h / 1.645, e["held"]))
         out.append((name, g, j, i, np.abs(c - e["truth"]).mean(), (np.abs(c - e["truth"]) <= h).mean(), h.mean()))
         if name == HIST:
             out.append((HELD, g, j, i, np.abs(e["held"] - e["truth"]).mean(), np.nan, np.nan))
@@ -231,4 +234,30 @@ for a, b, words in ((FULL, NONE, "ECG and PPG against no signals"), (PPG, NONE, 
     print(f"| {words} | " + " | ".join(ci(diff(a, b, g)) for g in GAPS) + " |")
 C = A.dropna().groupby(["method", "gap", "bp"])[["inside", "half"]].mean()
 print("\n90% interval: share inside, half width, SBP: " + "; ".join(f"{m}: " + ", ".join(f"{C.loc[(m, g, 0)].inside:.0%} {C.loc[(m, g, 0)].half:.0f}" for g in GAPS) for m in (PPG, FULL)))
+
+
+def area(x, y):
+    """How often a reading with the event is ranked above one without (AUROC)."""
+    r = pd.Series(x).rank().values
+    n = y.sum()
+    return (r[y].sum() - n * (n + 1) / 2) / (n * (len(y) - n))
+
+
+V = pd.DataFrame(warn, columns=["method", "person", "truth", "c", "sd", "held"])
+where = [np.flatnonzero(V[V.method == FULL].person.values == i) for i in who]
+print("\nDoes it warn? One reading every 60 min; ranking of the next SBP reading (AUROC, 95% interval over people)\n| next reading | how many | last reading held | " + FULL + " | " + PPG + " | " + PPG + " minus held |\n|" + "---|" * 6)
+from scipy.stats import norm  # noqa: E402
+for words, L, low in (("below 90 mmHg", 90, True), ("below 100 mmHg", 100, True), ("above 140 mmHg", 140, False), ("above 160 mmHg", 160, False)):
+    a = V[V.method == FULL]
+    y = (a.truth < L).values if low else (a.truth > L).values
+    sign = -1 if low else 1
+    score = {"held": sign * a.held.values, **{m: norm.cdf(sign * (V[V.method == m].c.values - L) / V[V.method == m].sd.values) for m in (FULL, PPG)}}
+    B = []
+    for _ in range(400):
+        k = np.concatenate([where[i] for i in rng.integers(0, len(where), len(where))])
+        B.append([area(v[k], y[k]) for v in score.values()])
+    B = np.array(B)
+    f = lambda v, q: f"{v:.3f} ({np.percentile(q, 2.5):.3f} to {np.percentile(q, 97.5):.3f})"
+    full = [area(v, y) for v in score.values()]
+    print(f"| {words} | {y.sum()} of {len(y)} | " + " | ".join(f(v, B[:, n]) for n, v in enumerate(full)) + f" | {full[2] - full[0]:+.3f} ({np.percentile(B[:, 2] - B[:, 0], 2.5):+.3f} to {np.percentile(B[:, 2] - B[:, 0], 97.5):+.3f}) |")
 print(f"DONE {time.time() - T0:.0f} s")

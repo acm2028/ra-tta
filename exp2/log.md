@@ -184,7 +184,7 @@ counted, nothing more.
 ## 2026-12-29: steps K and L, planned before their runs
 
 - **Step K** (`14_parts.py`): after the decision of step J, on the same people: which part of the method does the work (signals, the person's own speed, number of people
-  to learn from, numbers learned earlier). It describes and decides nothing.
+  to learn from, numbers learned earlier), and whether it warns of a low or high next reading better than the last reading does. It describes and decides nothing.
 - **Step L** (`15_last_layer.py`): the answer to weak point 1. The frozen network was trained to give the level of blood pressure of a stranger; the method needs the change
   inside one person. So only its last layer is learned again, by a closed formula, on the 2,593 training people of experiment 1 (PPG alone, no GPU), and tested on
   192 ICU and 266 surgery patients already used.
