@@ -1,0 +1,34 @@
+Count in the MIMIC-III Waveform Database Matched Subset, log of ra-tta-exp2-count-mimic v1.
+
+people with waveforms 10099 | used in experiment 1: 1492, of them found here 1492 | never used 8607
+  250 people, 126 s
+  500 people, 231 s
+  750 people, 329 s
+  1000 people, 453 s
+  1250 people, 550 s
+  1500 people, 658 s
+  1750 people, 755 s
+  2000 people, 861 s
+
+checked 2000 random never-used people (4176 records, 0 headers not readable) in 861 s; newborn unit: 0.1%
+units: {'': 477, 'micu': 357, 'ccu': 314, 'cvicu': 223, 'tsicu': 212, 'sicu': 211, 'micu/sicu': 204, 'nicu': 2}
+
+| never-used adults with at least | 1 h | 2 h | 3 h | 4 h |
+|---|---|---|---|---|
+| ECG and PPG | 60.0%, about 5,160 (+/- 185) | 59.2%, about 5,100 (+/- 185) | 57.8%, about 4,975 (+/- 186) | 56.8%, about 4,889 (+/- 187) |
+| ECG lead II and PPG | 58.0%, about 4,988 (+/- 186) | 57.2%, about 4,928 (+/- 187) | 55.8%, about 4,803 (+/- 187) | 54.7%, about 4,708 (+/- 188) |
+| ECG, PPG and arterial line | 9.3%, about 805 (+/- 110) | 9.0%, about 779 (+/- 108) | 8.8%, about 753 (+/- 107) | 8.5%, about 732 (+/- 105) |
+| ECG, PPG and real cuff readings | 28.9%, about 2,492 (+/- 171) | 28.8%, about 2,483 (+/- 171) | 28.4%, about 2,449 (+/- 170) | 28.1%, about 2,414 (+/- 169) |
+| ECG, PPG, cuff, no arterial line | 25.8%, about 2,221 (+/- 165) | 25.7%, about 2,212 (+/- 165) | 25.4%, about 2,190 (+/- 164) | 25.2%, about 2,173 (+/- 164) |
+
+USED people, to learn the format: 11 records, first 24 hours
+  values per second [1.0] | share of seconds with a cuff value [0.04, 0.09, 0.19, 0.33, 0.49] | seconds a value stays [297.29, 483.3, 806.59, 2991.96, 3600.0]
+  new cuff values per record [1.0, 9.0, 24.0, 34.5, 57.0] | minutes between them (median per record) [4.98, 5.02, 10.03, 14.97, 59.32] | per hour [0.04, 0.38, 1.0, 1.92, 3.04] | hours [21.24, 23.71, 24.0, 24.0, 24.0]
+  records with at least n cuff values: {5: 9, 10: 8, 20: 6, 30: 5, 50: 2}
+
+NEVER USED, ECG + PPG + cuff for at least 1 h: 60 records, first 24 hours
+  values per second [1.0] | share of seconds with a cuff value [0.47, 0.77, 0.92, 0.95, 0.98] | seconds a value stays [803.02, 1045.96, 1800.83, 2837.98, 3309.85]
+  new cuff values per record [12.3, 23.0, 33.5, 55.75, 96.5] | minutes between them (median per record) [10.0, 14.98, 29.93, 59.86, 59.92] | per hour [0.66, 1.03, 1.61, 2.65, 4.34] | hours [15.12, 18.57, 24.0, 24.0, 24.0]
+  records with at least n cuff values: {5: 55, 10: 54, 20: 46, 30: 34, 50: 17}
+
+DONE 1413 s

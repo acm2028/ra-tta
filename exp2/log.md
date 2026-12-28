@@ -1,0 +1,100 @@
+# Experiment 2: diary
+
+Newest entry last. Everything here is development: only people whose results were already known in experiment 1. Never-used people were
+counted, nothing more.
+
+## 2026-12-28: start, reading, count in VitalDB
+
+- Read all documents of experiment 1, the survey and the code. New branch `experiment-2`, new folder `exp2/`. Nothing of experiment 1 changed.
+- **Count, VitalDB** (`01_count_unused.py`, Kaggle `ra-tta-exp2-count` v1, 4 min): 6,388 cases, 6,090 people, split c6a9016f. Never used, ECG and
+  PPG, at least 1 h: 1,523 people with an arterial line; 2,351 with real cuff readings and no arterial line (one reading every 2.5 min, median
+  44 per operation); 3,845 in either group. Table: `results/never_used_vitaldb.csv`.
+- **PulseDB test file:** 144 people, no model ever run on them; all 144 have a raw case of at least 1 h with an arterial line.
+
+## 2026-12-28: pilot step A, minutes
+
+- `02_pilot_minutes.py`, Kaggle `ra-tta-exp2-pilot-minutes` v1, 17 min: the three surgery models of experiment 1 read every clean window of the
+  280 used surgery patients (40 development, 240 test A); one row per minute.
+- Check: on the 40 development patients the errors are the same as in experiment 1 (SBP 14.7, 14.3, 14.7; DBP 9.3, 9.2, 9.2). Pass.
+
+## 2026-12-28: pilot step B, when to ask
+
+- **Rule fixed before the run:** the timing idea is worth confirming only if a rule that a real device could use beats evenly spread readings,
+  at the same number of readings for every person, by at least 0.5 mmHg SBP, with the 95% interval below 0, at about one reading every 15 or 30 min.
+- `03_pilot_policies.py`, Kaggle `ra-tta-exp2-pilot-policies` v1, 42 min, 266 people, 5 groups by person.
+- **Result: not met, by any rule.** SBP error, rule minus evenly spread (readings with a random error, SD 8 mmHg):
+
+| Rule | about 1.8 readings/h | about 3.7 readings/h |
+|---|---|---|
+| model changes | +0.17 (-0.15 to +0.49) | +0.42 (+0.15 to +0.70) |
+| features move away | +0.46 (+0.09 to +0.84) | 0.00 (-0.21 to +0.23) |
+| random times | +0.54 (+0.27 to +0.82) | +0.32 (+0.10 to +0.53) |
+| largest expected error | +0.64 (+0.34 to +0.95) | +0.44 (+0.20 to +0.70) |
+| largest expected benefit | +0.28 (-0.02 to +0.59) | +0.41 (+0.14 to +0.68) |
+| knows the true error (not possible) | -0.96 (-1.26 to -0.67) | -0.93 (-1.13 to -0.73) |
+| knows the true benefit (not possible) | -2.69 (-2.91 to -2.47) | -2.39 (-2.58 to -2.20) |
+
+- With exact readings the picture is the same (step C prints that half of the report again, it was cut from the log of step B).
+- Why: the device can hardly tell when it is wrong (AUROC 0.67 for an SBP error above 15 mmHg) or when a reading would help (rank correlation 0.04).
+- Random times are 0.3 to 0.5 mmHg worse than evenly spread ones. Tae et al. compared their triggers with random times, Lee et al. with
+  evenly spread ones. That can explain why their conclusions differ.
+
+## 2026-12-28: pilot step C, how often and how much trust
+
+- `04_pilot_trust.py`, Kaggle `ra-tta-exp2-pilot-trust` v1, 22 min. Readings at fixed gaps; 266 surgery patients (5 groups) and the 192 MIMIC
+  development patients of experiment 1 (one 10-second segment about every 100 s), read by the surgery models.
+- **Surgery, one reading every 30 min, SBP error (exact readings / readings with a random error of SD 8):** held 16.1 / 17.9; learned from the
+  readings alone 13.4 / 13.8; learned from readings and signals 10.2 / 11.0. With signals, a reading every 30 min is as good as a held reading
+  every 6.7 min (6.1 to 7.3) / 4.0 min (3.4 to 4.7).
+- **Trust does not travel.** The same method learned on surgery patients and used on ICU patients, every 30 min: 8.9 against 8.3 for the held
+  reading (exact), 23% of people more than 2 mmHg worse than holding. Learned on other ICU patients it is 7.4, and 2% are worse.
+- Placing the same number of readings earlier or later in the recording instead of evenly changes little (0.0 to 0.4 mmHg).
+
+## 2026-12-29: count in a second hospital
+
+- The MIMIC-III Waveform Database Matched Subset (PhysioNet, doi 10.13026/c2294b) is open to everybody under the ODbL licence. It is the
+  database behind the MIMIC part of PulseDB. It has ECG, PPG, arterial pressure and, once a second, the monitor's numbers with real cuff readings.
+- `05a_look_at_mimic_format.py`, Kaggle `ra-tta-exp2-mimic-format` v1: format check on patients already used. The last lines failed, because
+  24 connections at once are too many for the site. `05_count_mimic.py` uses 5 lasting connections and at most 15 requests a second.
+- **Count** (`05_count_mimic.py`, Kaggle `ra-tta-exp2-count-mimic` v1, 24 min): 10,099 people with waveforms, 1,492 used in experiment 1, 8,607
+  never used. A random 2,000 of them were checked by their headers (4,176 records, none unreadable). At least 1 h, 95% range:
+  ECG + PPG + real cuff about 2,490 (+/- 170), of these without any arterial line about 2,220; ECG + PPG + arterial line about 800 (+/- 110).
+  In 60 of them: median 33.5 cuff values in the first 24 h, median one every 30 min (10 to 90%: every 10 to 60 min).
+
+## 2026-12-29: pilot step D, trust that learns from its own readings
+
+- `06_pilot_adaptive_trust.py`, Kaggle `ra-tta-exp2-pilot-adaptive` v1, 32 min, same people as step C. Tested before on artificial people
+  (`tests/fake_people.py`): it finds the numbers that made them, and learning in the new place helps where it should.
+- **Method.** A Gaussian process with 14 numbers per blood pressure value, learned on surgery patients: how BP wanders (one lasting difference
+  between people, one fast and one slow part) and how the frozen network follows it. 54 variants ("types of person"). Every new cuff reading
+  shows how good each variant's estimate was just before it. The weights of the variants change for this person at once, and the hospital's
+  shares, mean BP and mean network output change after every person. Only cuff readings are used for that.
+- **ICU, every 30 min, SBP error in mmHg, in brackets the people more than 2 mmHg worse than with the held reading (SBP or DBP):**
+
+| Method | random error SD 8 | exact readings |
+|---|---|---|
+| last reading held | 11.0 | 8.3 |
+| trust copied from surgery | 10.2 (21%) | 9.3 (36%) |
+| + learns the person | 9.6 (11%) | 8.4 (16%) |
+| + learns person and hospital, 50 people | 9.4 (9%) | 8.1 (9%) |
+| the same without ECG and PPG | 9.7 (10%) | 8.3 (11%) |
+| best case: learned on ICU patients with an arterial line | 8.8 (3%) | 7.7 (2%) |
+
+- In surgery, where it was learned, further learning changes nothing: 11.3 with and without (SD 8), 10.9 and 10.8 (exact).
+- **Weak points:** against the held reading the gain in the ICU is small with exact readings (-0.28, -0.54 to -0.03). ECG and PPG bring 3.0 mmHg
+  in surgery and 0.2 to 0.3 mmHg in the ICU. With only one reading per person there is nothing to learn from.
+- These are patients whose results were known. They set expectations and prove nothing.
+
+## 2026-12-29: decision and plan
+
+- The question moves from "when to ask" to "how far to trust a reading as it ages, and how to learn that in a new place". "When" stays as one test.
+- Plan for the guide: claude.ai document "Experiment 2: short plan for the guide". **Nothing is locked yet; the guide has not agreed yet.**
+- Next, only after the guide agrees: the real cuff readings of ICU and surgery patients **already used** (go or stop), then the method, then the rules.
+- Papers checked for this: Lee et al. 2026 (doi 10.3390/diagnostics16223713) and Tae et al. 2026 (arXiv 2608.18639), both through an automatic
+  summary of the full text; He et al. 2021 (doi 10.1109/EMBC46164.2021.9629594), abstract only.
+
+## Notes on data care
+
+- The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
+  format. VitalDB is open data, but this is against rule 3 of the README. Later scripts print no values of single people.
+- No blood pressure of any never-used person has been printed, saved or looked at.

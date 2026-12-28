@@ -1,0 +1,271 @@
+Pilot step C, log of ra-tta-exp2-pilot-trust v1.
+
+===== Pilot step B, exact readings, 266 people: same number of readings for every person, rule minus evenly spread, SBP error (95% interval); worse / better by more than 2 mmHg =====
+| rule | like every 60 min | like every 30 min | like every 15 min | like every 10 min | like every 5 min |
+|---|---|---|---|---|---|
+| model change | +0.77 (+0.47 to +1.09); 20% / 7% [0.6/h] | +0.51 (+0.25 to +0.79); 19% / 9% [2.2/h] | +0.46 (+0.24 to +0.69); 18% / 7% [3.3/h] | +0.28 (+0.10 to +0.46); 11% / 5% [5.9/h] | +0.11 (+0.02 to +0.21); 2% / 1% [11.7/h] |
+| pulse rate change | +0.57 (+0.30 to +0.85); 18% / 6% [0.7/h] | +0.79 (+0.54 to +1.04); 21% / 7% [1.4/h] | +0.69 (+0.43 to +0.96); 20% / 8% [3.3/h] | +0.49 (+0.30 to +0.70); 14% / 3% [6.1/h] | +0.28 (+0.17 to +0.40); 5% / 1% [11.5/h] |
+| delay change | +0.54 (+0.25 to +0.84); 18% / 9% [0.8/h] | +0.64 (+0.31 to +1.03); 20% / 10% [1.5/h] | +0.44 (+0.23 to +0.67); 15% / 6% [4.5/h] | +0.43 (+0.27 to +0.60); 8% / 2% [6.7/h] | +0.32 (+0.22 to +0.44); 5% / 1% [12.4/h] |
+| feature distance | +0.55 (+0.31 to +0.80); 19% / 6% [0.8/h] | +0.56 (+0.23 to +0.94); 17% / 7% [1.9/h] | +0.19 (-0.01 to +0.40); 14% / 6% [4.2/h] | +0.18 (+0.03 to +0.34); 6% / 3% [6.7/h] | +0.18 (+0.03 to +0.34); 6% / 3% [6.7/h] |
+| random times | +0.55 (+0.28 to +0.84); 16% / 6% [0.8/h] | +0.45 (+0.22 to +0.70); 15% / 6% [1.8/h] | +0.50 (+0.28 to +0.74); 17% / 5% [3.8/h] | +0.30 (+0.15 to +0.45); 8% / 2% [5.3/h] | +0.33 (+0.22 to +0.44); 3% / 1% [11.6/h] |
+| expected error | +1.02 (+0.67 to +1.40); 27% / 9% [0.7/h] | +0.98 (+0.64 to +1.33); 25% / 10% [1.9/h] | +0.76 (+0.48 to +1.05); 23% / 6% [3.9/h] | +0.58 (+0.37 to +0.80); 16% / 4% [5.6/h] | +0.43 (+0.28 to +0.59); 11% / 2% [8.2/h] |
+| expected error, balanced | +0.91 (+0.63 to +1.21); 24% / 6% [0.7/h] | +0.81 (+0.54 to +1.10); 22% / 5% [2.0/h] | +0.56 (+0.35 to +0.78); 17% / 4% [4.0/h] | +0.50 (+0.33 to +0.68); 14% / 3% [5.6/h] | +0.45 (+0.30 to +0.60); 8% / 1% [10.5/h] |
+| benefit of a reading | +0.28 (+0.02 to +0.54); 18% / 10% [0.7/h] | +0.05 (-0.19 to +0.31); 13% / 11% [1.8/h] | +0.11 (-0.09 to +0.32); 9% / 6% [3.4/h] | +0.32 (+0.13 to +0.51); 9% / 4% [5.1/h] | +0.32 (+0.13 to +0.51); 9% / 4% [5.1/h] |
+| expected error, balanced, no signals | +0.14 (-0.11 to +0.38); 9% / 9% [0.7/h] | +0.22 (-0.03 to +0.47); 13% / 11% [2.5/h] | +0.22 (-0.03 to +0.47); 13% / 11% [2.5/h] | +0.11 (-0.06 to +0.29); 8% / 5% [6.1/h] | +0.15 (+0.02 to +0.28); 4% / 1% [12.6/h] |
+| benefit of a reading, no signals | +0.53 (+0.23 to +0.86); 17% / 7% [0.8/h] | +0.41 (+0.13 to +0.70); 19% / 11% [1.9/h] | +0.43 (+0.17 to +0.70); 19% / 11% [3.3/h] | +0.43 (+0.17 to +0.70); 19% / 11% [3.3/h] | +0.43 (+0.17 to +0.70); 19% / 11% [3.3/h] |
+| knows the true error | -0.16 (-0.46 to +0.13); 13% / 18% [0.9/h] | -0.71 (-1.00 to -0.43); 12% / 26% [1.6/h] | -1.08 (-1.29 to -0.89); 2% / 24% [3.5/h] | -1.34 (-1.49 to -1.20); 0% / 26% [6.6/h] | -1.14 (-1.22 to -1.06); 0% / 11% [10.7/h] |
+| knows the true error, balanced | +0.56 (+0.25 to +0.89); 24% / 9% [0.7/h] | -0.54 (-0.77 to -0.32); 7% / 18% [2.0/h] | -0.83 (-1.01 to -0.66); 3% / 19% [3.6/h] | -0.96 (-1.11 to -0.83); 2% / 17% [6.2/h] | -0.90 (-0.98 to -0.81); 0% / 6% [11.8/h] |
+| knows the true benefit | -2.19 (-2.44 to -1.94); 0% / 46% [0.8/h] | -2.48 (-2.68 to -2.28); 0% / 58% [1.6/h] | -2.22 (-2.40 to -2.04); 0% / 47% [3.8/h] | -1.79 (-1.93 to -1.66); 0% / 34% [5.5/h] | -1.79 (-1.93 to -1.66); 0% / 34% [5.5/h] |
+
+Same average number of readings per hour, SBP error (difference to fixed times)
+| rule | like every 60 min | like every 30 min | like every 15 min | like every 10 min | like every 5 min |
+|---|---|---|---|---|---|
+| benefit of a reading | 11.45 (-0.06) | 10.22 (-0.00) | 9.33 (+0.26) | nan (+nan) | nan (+nan) |
+| benefit of a reading, no signals | 14.68 (+3.17) | 13.61 (+3.39) | nan (+nan) | nan (+nan) | nan (+nan) |
+| delay change | 11.88 (+0.37) | 11.06 (+0.84) | 9.64 (+0.57) | 8.91 (+0.43) | 7.54 (+0.33) |
+| expected error | 12.20 (+0.70) | 11.45 (+1.23) | 10.12 (+1.05) | 9.08 (+0.60) | nan (+nan) |
+| expected error, balanced | 12.09 (+0.58) | 10.90 (+0.68) | 9.70 (+0.63) | 8.90 (+0.42) | 7.51 (+0.30) |
+| expected error, balanced, no signals | 14.45 (+2.95) | 13.50 (+3.27) | 12.05 (+2.99) | 10.93 (+2.46) | 8.93 (+1.72) |
+| feature distance | 11.92 (+0.41) | 11.05 (+0.83) | 9.50 (+0.43) | 8.72 (+0.24) | nan (+nan) |
+| fixed times | 11.51 (+0.00) | 10.22 (+0.00) | 9.07 (+0.00) | 8.48 (+0.00) | 7.21 (+0.00) |
+| fixed times, estimate without signals | 14.51 (+3.00) | 13.34 (+3.12) | 11.83 (+2.76) | 10.70 (+2.23) | 8.61 (+1.40) |
+| fixed times, reading held | 18.98 (+7.48) | 16.11 (+5.88) | 13.53 (+4.46) | 11.88 (+3.40) | 9.02 (+1.81) |
+| knows the true benefit | 8.64 (-2.86) | 7.41 (-2.81) | 6.81 (-2.26) | nan (+nan) | nan (+nan) |
+| knows the true error | 11.16 (-0.34) | 9.55 (-0.67) | 8.00 (-1.07) | 7.15 (-1.33) | 6.05 (-1.16) |
+| knows the true error, balanced | 11.41 (-0.09) | 9.70 (-0.52) | 8.20 (-0.86) | 7.43 (-1.04) | 6.29 (-0.92) |
+| model change | 11.98 (+0.47) | 10.94 (+0.72) | 9.72 (+0.65) | 8.79 (+0.31) | 7.37 (+0.17) |
+| pulse rate change | 12.01 (+0.50) | 11.33 (+1.10) | 10.11 (+1.04) | 9.15 (+0.67) | 7.60 (+0.39) |
+| random times | 11.72 (+0.22) | 10.63 (+0.41) | 9.64 (+0.57) | 8.75 (+0.27) | 7.55 (+0.34) |
+
+surgery: 266 people, median 2.6 h; ICU: 192 people, about 8.3 h (174 s)
+
+===== SURGERY, exact readings: 266 people =====
+SBP / DBP error (mmHg) and share of time with an SBP error above 15 mmHg, by time between readings
+| method | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 120 min | only the first |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| model alone | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% |
+| reading held | 6.1 / 3.4, 9% | 7.2 / 4.0, 12% | 9.0 / 5.0, 18% | 11.9 / 6.6, 27% | 13.5 / 7.4, 32% | 14.7 / 8.1, 35% | 16.1 / 8.8, 39% | 18.0 / 9.7, 44% | 19.0 / 10.4, 46% | 22.9 / 12.5, 55% | 25.4 / 13.9, 61% |
+| mean of all readings | 13.1 / 7.1, 33% | 13.2 / 7.1, 33% | 13.4 / 7.3, 34% | 14.2 / 7.7, 36% | 15.0 / 8.2, 39% | 15.7 / 8.6, 40% | 17.1 / 9.4, 43% | 18.7 / 10.3, 48% | 20.0 / 10.9, 50% | 23.4 / 12.8, 57% | 25.4 / 13.9, 61% |
+| reading + model change | 5.6 / 3.2, 8% | 6.4 / 3.7, 10% | 7.8 / 4.4, 14% | 9.7 / 5.4, 20% | 10.7 / 6.0, 23% | 11.6 / 6.6, 26% | 12.8 / 7.2, 30% | 14.3 / 8.1, 34% | 15.4 / 8.8, 37% | 18.7 / 10.8, 47% | 21.1 / 12.1, 54% |
+| learned from readings only | 6.2 / 3.5, 9% | 7.2 / 4.0, 12% | 8.6 / 4.8, 17% | 10.7 / 5.9, 24% | 11.8 / 6.5, 28% | 12.4 / 6.9, 30% | 13.4 / 7.4, 34% | 14.1 / 7.8, 37% | 14.5 / 8.2, 38% | 15.4 / 8.8, 41% | 15.9 / 9.2, 43% |
+| trust table | 5.6 / 3.2, 7% | 6.3 / 3.6, 9% | 7.3 / 4.1, 12% | 8.7 / 4.9, 17% | 9.4 / 5.4, 19% | 10.0 / 5.7, 21% | 10.6 / 6.3, 24% | 11.2 / 6.7, 26% | 11.8 / 7.1, 28% | 12.7 / 7.8, 32% | 13.3 / 8.3, 35% |
+| learned from readings and signals | 5.7 / 3.3, 7% | 6.3 / 3.6, 9% | 7.2 / 4.0, 12% | 8.5 / 4.7, 16% | 9.0 / 5.1, 18% | 9.6 / 5.5, 21% | 10.2 / 5.9, 23% | 10.9 / 6.3, 25% | 11.5 / 6.7, 28% | 12.8 / 7.6, 33% | 13.7 / 8.3, 36% |
+
+'learned from readings and signals' minus another method at the same readings: SBP error (95% interval); people more than 2 mmHg worse / better (SBP)
+| compared with | 15 min | 30 min | 60 min | only the first |
+|---|---|---|---|---|
+| model alone | -4.95 (-5.51 to -4.41); 1% / 71% | -3.78 (-4.33 to -3.27); 2% / 58% | -2.48 (-3.00 to -1.98); 8% / 46% | -0.24 (-0.85 to +0.39); 23% / 27% |
+| reading held | -4.50 (-4.97 to -4.02); 1% / 71% | -5.90 (-6.53 to -5.30); 3% / 79% | -7.47 (-8.46 to -6.51); 5% / 78% | -11.63 (-13.31 to -9.92); 8% / 77% |
+| mean of all readings | -5.97 (-6.52 to -5.42); 2% / 85% | -6.86 (-7.69 to -6.00); 2% / 82% | -8.47 (-9.65 to -7.31); 4% / 79% | -11.63 (-13.31 to -9.92); 8% / 77% |
+| reading + model change | -1.68 (-1.94 to -1.40); 2% / 39% | -2.57 (-3.02 to -2.14); 5% / 45% | -3.85 (-4.67 to -3.06); 7% / 52% | -7.33 (-8.73 to -5.97); 11% / 60% |
+| learned from readings only | -2.79 (-3.12 to -2.47); 2% / 58% | -3.15 (-3.52 to -2.78); 4% / 65% | -3.02 (-3.45 to -2.57); 8% / 60% | -2.19 (-2.85 to -1.51); 20% / 55% |
+| trust table | -0.34 (-0.49 to -0.19); 1% / 7% | -0.39 (-0.55 to -0.23); 2% / 9% | -0.30 (-0.52 to -0.09); 8% / 15% | +0.44 (+0.03 to +0.85); 21% / 19% |
+
+How often would another method need a reading to be as good as 'learned from readings and signals'?
+  signals with a reading every 30 min = 'reading held' with one every 6.7 min (6.1 to 7.3)
+  signals with a reading every 30 min = 'learned from readings only' with one every 8.4 min (7.4 to 9.5)
+  signals with a reading every 60 min = 'reading held' with one every 9.1 min (8.1 to 10.4)
+  signals with a reading every 60 min = 'learned from readings only' with one every 13.4 min (11.2 to 16.0)
+  signals with a reading every 120 min = 'reading held' with one every 12.5 min (10.6 to 15.0)
+  signals with a reading every 120 min = 'learned from readings only' with one every 23.3 min (18.1 to 30.2)
+
+How far the last reading is trusted: change of the estimate when the last reading is 1 mmHg higher
+| readings so far | up to 3 min | 3-7 | 7-15 | 15-30 | 30-60 | over 60 |
+|---|---|---|---|---|---|---|
+| 1 | 0.36 | 0.33 | 0.27 | 0.23 | 0.20 | 0.13 |
+| 2 to 3 | 0.78 | 0.59 | 0.47 | 0.43 | 0.35 | 0.33 |
+| 4 or more | 0.83 | 0.61 | 0.47 | 0.39 | 0.31 | 0.24 |
+
+Same number of readings, placed earlier (power above 1) or later (below 1) instead of evenly (1): SBP error
+power                                     0.7    1.0    1.5    2.0
+method                            rate
+learned from readings and signals 1     11.07  10.81  10.73  10.72
+                                  2     10.26   9.86   9.81  10.06
+                                  4      9.05   8.93   8.93   9.03
+learned from readings only        1     14.09  13.91  13.97  14.08
+                                  2     13.20  12.96  12.90  13.30
+                                  4     11.71  11.66  11.79  11.91
+
+===== ICU, trained on other ICU patients, exact readings: 192 people =====
+SBP / DBP error (mmHg) and share of time with an SBP error above 15 mmHg, by time between readings
+| method | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 120 min | only the first |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| model alone | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% |
+| reading held | 5.1 / 2.6, 6% | 5.1 / 2.6, 6% | 5.6 / 2.9, 8% | 6.5 / 3.3, 10% | 7.1 / 3.6, 12% | 7.6 / 3.8, 14% | 8.3 / 4.2, 16% | 9.0 / 4.6, 19% | 9.8 / 5.0, 21% | 11.5 / 6.0, 27% | 16.9 / 8.8, 44% |
+| mean of all readings | 9.4 / 5.0, 20% | 9.4 / 5.0, 20% | 9.5 / 5.0, 20% | 9.6 / 5.1, 21% | 9.7 / 5.2, 21% | 9.8 / 5.2, 21% | 10.1 / 5.4, 23% | 10.5 / 5.6, 24% | 10.8 / 5.8, 25% | 12.0 / 6.4, 30% | 16.9 / 8.8, 44% |
+| reading + model change | 5.4 / 2.8, 7% | 5.4 / 2.8, 7% | 5.9 / 3.1, 8% | 6.8 / 3.5, 11% | 7.3 / 3.8, 13% | 7.9 / 4.0, 15% | 8.6 / 4.4, 17% | 9.3 / 4.8, 20% | 10.0 / 5.2, 22% | 11.6 / 6.3, 27% | 17.0 / 9.3, 44% |
+| learned from readings only | 5.1 / 2.7, 6% | 5.1 / 2.7, 6% | 5.5 / 2.9, 7% | 6.3 / 3.3, 9% | 6.8 / 3.5, 11% | 7.2 / 3.8, 12% | 7.9 / 4.1, 14% | 8.5 / 4.5, 17% | 9.1 / 4.8, 19% | 10.7 / 5.7, 25% | 15.2 / 7.9, 40% |
+| trust table | 5.2 / 2.6, 6% | 5.2 / 2.6, 6% | 5.6 / 2.8, 7% | 6.4 / 3.2, 9% | 6.8 / 3.5, 10% | 7.3 / 3.7, 12% | 7.9 / 4.0, 14% | 8.6 / 4.4, 16% | 9.1 / 4.7, 19% | 10.7 / 5.5, 25% | 14.5 / 7.4, 39% |
+| learned from readings and signals | 5.0 / 2.6, 5% | 5.0 / 2.6, 5% | 5.3 / 2.8, 6% | 6.0 / 3.1, 8% | 6.5 / 3.3, 10% | 6.9 / 3.5, 11% | 7.4 / 3.8, 13% | 8.0 / 4.1, 15% | 8.5 / 4.4, 16% | 9.8 / 5.2, 21% | 14.2 / 7.5, 37% |
+
+'learned from readings and signals' minus another method at the same readings: SBP error (95% interval); people more than 2 mmHg worse / better (SBP)
+| compared with | 15 min | 30 min | 60 min | only the first |
+|---|---|---|---|---|
+| model alone | -12.38 (-13.81 to -10.97); 0% / 93% | -11.41 (-12.85 to -9.99); 1% / 90% | -10.36 (-11.81 to -8.93); 3% / 82% | -4.65 (-6.37 to -2.92); 24% / 51% |
+| reading held | -0.59 (-0.74 to -0.45); 1% / 7% | -0.91 (-1.11 to -0.72); 2% / 18% | -1.32 (-1.58 to -1.05); 3% / 30% | -2.66 (-3.55 to -1.86); 14% / 47% |
+| mean of all readings | -3.29 (-3.65 to -2.96); 1% / 67% | -2.71 (-3.06 to -2.38); 1% / 57% | -2.30 (-2.68 to -1.95); 2% / 47% | -2.66 (-3.55 to -1.86); 14% / 47% |
+| reading + model change | -0.86 (-1.01 to -0.72); 1% / 7% | -1.17 (-1.37 to -0.97); 3% / 21% | -1.51 (-1.80 to -1.23); 3% / 35% | -2.83 (-3.81 to -1.88); 12% / 47% |
+| learned from readings only | -0.30 (-0.40 to -0.19); 1% / 3% | -0.46 (-0.59 to -0.32); 1% / 8% | -0.63 (-0.80 to -0.46); 1% / 14% | -1.02 (-1.60 to -0.45); 19% / 36% |
+| trust table | -0.37 (-0.47 to -0.28); 1% / 2% | -0.51 (-0.63 to -0.39); 1% / 4% | -0.66 (-0.83 to -0.50); 1% / 12% | -0.27 (-0.86 to +0.31); 23% / 25% |
+
+How often would another method need a reading to be as good as 'learned from readings and signals'?
+  signals with a reading every 30 min = 'reading held' with one every 18.3 min (16.7 to 20.4)
+  signals with a reading every 30 min = 'learned from readings only' with one every 22.8 min (20.8 to 24.7)
+  signals with a reading every 60 min = 'reading held' with one every 32.6 min (28.5 to 37.3)
+  signals with a reading every 60 min = 'learned from readings only' with one every 43.5 min (38.6 to 48.1)
+  signals with a reading every 120 min = 'reading held' with one every 60.1 min (52.9 to 69.0)
+  signals with a reading every 120 min = 'learned from readings only' with one every 81.1 min (73.1 to 89.7)
+
+How far the last reading is trusted: change of the estimate when the last reading is 1 mmHg higher
+| readings so far | up to 3 min | 3-7 | 7-15 | 15-30 | 30-60 | over 60 |
+|---|---|---|---|---|---|---|
+| 1 | 0.91 | 0.81 | 0.76 | 0.67 | 0.62 | 0.58 |
+| 2 to 3 | 0.87 | 0.77 | 0.67 | 0.58 | 0.53 | 0.49 |
+| 4 or more | 0.86 | 0.74 | 0.66 | 0.58 | 0.51 | 0.42 |
+
+===== ICU, everything learned on surgery patients, exact readings: 192 people =====
+SBP / DBP error (mmHg) and share of time with an SBP error above 15 mmHg, by time between readings
+| method | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 120 min | only the first |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| model alone | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% |
+| reading held | 5.1 / 2.6, 6% | 5.1 / 2.6, 6% | 5.6 / 2.9, 8% | 6.5 / 3.3, 10% | 7.1 / 3.6, 12% | 7.6 / 3.8, 14% | 8.3 / 4.2, 16% | 9.0 / 4.6, 19% | 9.8 / 5.0, 21% | 11.5 / 6.0, 27% | 16.9 / 8.8, 44% |
+| mean of all readings | 9.4 / 5.0, 20% | 9.4 / 5.0, 20% | 9.5 / 5.0, 20% | 9.6 / 5.1, 21% | 9.7 / 5.2, 21% | 9.8 / 5.2, 21% | 10.1 / 5.4, 23% | 10.5 / 5.6, 24% | 10.8 / 5.8, 25% | 12.0 / 6.4, 30% | 16.9 / 8.8, 44% |
+| reading + model change | 5.4 / 2.8, 7% | 5.4 / 2.8, 7% | 5.9 / 3.1, 8% | 6.8 / 3.5, 11% | 7.3 / 3.8, 13% | 7.9 / 4.0, 15% | 8.6 / 4.4, 17% | 9.3 / 4.8, 20% | 10.0 / 5.2, 22% | 11.6 / 6.3, 27% | 17.0 / 9.3, 44% |
+| learned from readings only | 5.7 / 3.1, 7% | 5.7 / 3.1, 7% | 6.3 / 3.3, 9% | 7.4 / 3.9, 13% | 8.2 / 4.2, 15% | 8.9 / 4.6, 18% | 9.7 / 4.9, 21% | 10.6 / 5.3, 25% | 11.3 / 5.7, 27% | 13.1 / 6.6, 34% | 17.0 / 8.4, 48% |
+| trust table | 5.9 / 3.0, 7% | 5.9 / 3.0, 7% | 6.4 / 3.2, 8% | 7.5 / 3.8, 12% | 8.2 / 4.1, 14% | 8.8 / 4.5, 16% | 9.5 / 4.9, 19% | 10.5 / 5.4, 24% | 11.2 / 5.8, 26% | 13.2 / 7.0, 35% | 17.1 / 9.1, 49% |
+| learned from readings and signals | 6.2 / 3.0, 8% | 6.2 / 3.0, 8% | 6.6 / 3.2, 9% | 7.4 / 3.6, 12% | 7.9 / 3.9, 14% | 8.3 / 4.1, 15% | 8.9 / 4.4, 18% | 9.5 / 4.7, 20% | 10.0 / 5.0, 22% | 11.3 / 5.8, 27% | 15.0 / 7.8, 42% |
+
+'learned from readings and signals' minus another method at the same readings: SBP error (95% interval); people more than 2 mmHg worse / better (SBP)
+| compared with | 15 min | 30 min | 60 min | only the first |
+|---|---|---|---|---|
+| model alone | -10.90 (-12.12 to -9.69); 0% / 91% | -9.90 (-11.08 to -8.75); 0% / 87% | -8.82 (-9.98 to -7.69); 1% / 82% | -3.89 (-4.94 to -2.88); 21% / 50% |
+| reading held | +0.89 (+0.54 to +1.26); 22% / 5% | +0.60 (+0.17 to +1.05); 23% / 13% | +0.21 (-0.30 to +0.74); 23% / 22% | -1.90 (-3.39 to -0.45); 30% / 41% |
+| mean of all readings | -1.81 (-2.27 to -1.36); 8% / 49% | -1.20 (-1.67 to -0.71); 12% / 39% | -0.77 (-1.30 to -0.20); 19% / 34% | -1.90 (-3.39 to -0.45); 30% / 41% |
+| reading + model change | +0.62 (+0.31 to +0.98); 17% / 3% | +0.34 (-0.03 to +0.76); 18% / 11% | +0.02 (-0.43 to +0.53); 18% / 26% | -2.07 (-3.38 to -0.81); 24% / 45% |
+| learned from readings only | -0.24 (-0.49 to +0.02); 8% / 12% | -0.79 (-1.10 to -0.48); 5% / 20% | -1.29 (-1.70 to -0.89); 7% / 33% | -2.01 (-3.03 to -1.04); 22% / 45% |
+| trust table | -0.26 (-0.45 to -0.06); 3% / 4% | -0.60 (-0.80 to -0.39); 2% / 12% | -1.18 (-1.40 to -0.96); 2% / 25% | -2.10 (-2.87 to -1.35); 20% / 43% |
+
+How often would another method need a reading to be as good as 'learned from readings and signals'?
+  signals with a reading every 30 min = 'reading held' with one every 42.8 min (33.5 to 52.2)
+  signals with a reading every 30 min = 'learned from readings only' with one every 20.8 min (18.3 to 24.0)
+  signals with a reading every 60 min = 'reading held' with one every 65.4 min (54.3 to 83.4)
+  signals with a reading every 60 min = 'learned from readings only' with one every 34.2 min (29.3 to 41.0)
+  signals with a reading every 120 min = 'reading held' with one every 109.9 min (85.2 to 120.0)
+  signals with a reading every 120 min = 'learned from readings only' with one every 59.4 min (49.2 to 71.3)
+(769 s)
+
+===== SURGERY, readings with a random error, SD 8 mmHg: 266 people =====
+SBP / DBP error (mmHg) and share of time with an SBP error above 15 mmHg, by time between readings
+| method | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 120 min | only the first |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| model alone | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% | 14.0 / 9.1, 38% |
+| reading held | 9.4 / 7.6, 18% | 10.2 / 8.0, 21% | 11.6 / 8.6, 27% | 14.1 / 9.5, 34% | 15.4 / 10.2, 38% | 16.3 / 10.5, 41% | 17.9 / 11.1, 45% | 19.1 / 11.8, 48% | 20.4 / 12.4, 50% | 23.9 / 14.4, 57% | 26.0 / 15.7, 62% |
+| mean of all readings | 13.2 / 7.3, 33% | 13.3 / 7.4, 33% | 13.7 / 7.6, 35% | 14.5 / 8.2, 37% | 15.3 / 9.0, 40% | 16.1 / 9.4, 42% | 17.6 / 10.3, 44% | 19.3 / 11.4, 49% | 20.9 / 12.0, 52% | 24.2 / 14.4, 58% | 26.0 / 15.7, 62% |
+| reading + model change | 9.0 / 7.5, 17% | 9.7 / 7.7, 19% | 10.6 / 8.1, 23% | 12.1 / 8.7, 28% | 12.8 / 9.1, 31% | 13.5 / 9.5, 33% | 14.9 / 9.8, 38% | 15.7 / 10.6, 40% | 17.2 / 11.1, 43% | 19.9 / 13.1, 50% | 21.7 / 14.0, 55% |
+| learned from readings only | 8.3 / 6.1, 14% | 9.1 / 6.3, 17% | 10.1 / 6.8, 21% | 11.8 / 7.5, 27% | 12.5 / 7.8, 30% | 13.1 / 8.0, 32% | 13.8 / 8.4, 35% | 14.3 / 8.7, 37% | 14.8 / 8.9, 39% | 15.4 / 9.2, 41% | 16.0 / 9.4, 43% |
+| trust table | 7.7 / 5.1, 11% | 8.1 / 5.3, 14% | 8.7 / 5.6, 16% | 9.7 / 6.2, 20% | 10.1 / 6.5, 22% | 10.7 / 6.6, 24% | 11.2 / 7.0, 26% | 11.6 / 7.4, 28% | 12.2 / 7.7, 30% | 12.9 / 8.1, 33% | 13.3 / 8.4, 35% |
+| learned from readings and signals | 7.6 / 5.2, 12% | 8.1 / 5.4, 13% | 8.6 / 5.6, 16% | 9.6 / 6.1, 20% | 10.0 / 6.3, 22% | 10.5 / 6.6, 23% | 11.0 / 6.9, 26% | 11.4 / 7.1, 27% | 12.1 / 7.5, 30% | 13.0 / 8.0, 34% | 13.8 / 8.4, 37% |
+
+'learned from readings and signals' minus another method at the same readings: SBP error (95% interval); people more than 2 mmHg worse / better (SBP)
+| compared with | 15 min | 30 min | 60 min | only the first |
+|---|---|---|---|---|
+| model alone | -4.03 (-4.56 to -3.52); 2% / 64% | -2.99 (-3.51 to -2.49); 4% / 50% | -1.93 (-2.43 to -1.44); 12% / 44% | -0.15 (-0.75 to +0.46); 24% / 29% |
+| reading held | -5.45 (-5.95 to -4.96); 1% / 82% | -6.95 (-7.67 to -6.26); 3% / 83% | -8.34 (-9.37 to -7.33); 3% / 83% | -12.17 (-13.97 to -10.40); 10% / 76% |
+| mean of all readings | -5.35 (-5.93 to -4.80); 3% / 80% | -6.60 (-7.50 to -5.74); 3% / 76% | -8.81 (-10.08 to -7.57); 5% / 78% | -12.17 (-13.97 to -10.40); 10% / 76% |
+| reading + model change | -2.82 (-3.14 to -2.49); 2% / 61% | -3.94 (-4.49 to -3.41); 3% / 68% | -5.09 (-5.93 to -4.27); 5% / 64% | -7.88 (-9.36 to -6.47); 14% / 61% |
+| learned from readings only | -2.58 (-2.91 to -2.25); 4% / 59% | -2.84 (-3.23 to -2.46); 5% / 60% | -2.71 (-3.16 to -2.22); 9% / 61% | -2.21 (-2.83 to -1.56); 18% / 54% |
+| trust table | -0.15 (-0.29 to +0.00); 2% / 5% | -0.21 (-0.38 to -0.06); 4% / 7% | -0.11 (-0.31 to +0.10); 8% / 10% | +0.49 (+0.13 to +0.87); 18% / 15% |
+
+How often would another method need a reading to be as good as 'learned from readings and signals'?
+  signals with a reading every 30 min = 'reading held' with one every 4.0 min (3.4 to 4.7)
+  signals with a reading every 30 min = 'learned from readings only' with one every 7.3 min (6.2 to 8.6)
+  signals with a reading every 60 min = 'reading held' with one every 5.7 min (4.8 to 6.6)
+  signals with a reading every 60 min = 'learned from readings only' with one every 11.7 min (9.1 to 15.1)
+  signals with a reading every 120 min = 'reading held' with one every 7.5 min (6.2 to 9.0)
+  signals with a reading every 120 min = 'learned from readings only' with one every 19.9 min (14.4 to 27.1)
+
+How far the last reading is trusted: change of the estimate when the last reading is 1 mmHg higher
+| readings so far | up to 3 min | 3-7 | 7-15 | 15-30 | 30-60 | over 60 |
+|---|---|---|---|---|---|---|
+| 1 | 0.32 | 0.30 | 0.25 | 0.21 | 0.18 | 0.12 |
+| 2 to 3 | 0.64 | 0.48 | 0.39 | 0.35 | 0.28 | 0.28 |
+| 4 or more | 0.63 | 0.47 | 0.36 | 0.30 | 0.23 | 0.19 |
+
+Same number of readings, placed earlier (power above 1) or later (below 1) instead of evenly (1): SBP error
+power                                     0.7    1.0    1.5    2.0
+method                            rate
+learned from readings and signals 1     11.71  11.38  11.45  11.24
+                                  2     10.98  10.61  10.56  10.78
+                                  4     10.08   9.99   9.87  10.02
+learned from readings only        1     14.39  14.22  14.34  14.35
+                                  2     13.61  13.45  13.37  13.70
+                                  4     12.55  12.61  12.55  12.66
+
+===== ICU, trained on other ICU patients, readings with a random error, SD 8 mmHg: 192 people =====
+SBP / DBP error (mmHg) and share of time with an SBP error above 15 mmHg, by time between readings
+| method | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 120 min | only the first |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| model alone | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% |
+| reading held | 8.6 / 7.1, 16% | 8.6 / 7.2, 16% | 9.0 / 7.3, 17% | 9.6 / 7.5, 19% | 10.0 / 7.6, 21% | 10.4 / 7.7, 22% | 11.1 / 8.0, 26% | 11.5 / 8.3, 27% | 12.2 / 8.3, 30% | 13.6 / 9.0, 35% | 18.1 / 12.6, 48% |
+| mean of all readings | 9.6 / 5.1, 21% | 9.6 / 5.2, 21% | 9.7 / 5.2, 21% | 9.9 / 5.5, 22% | 10.1 / 5.6, 23% | 10.1 / 5.9, 23% | 10.6 / 6.1, 25% | 11.3 / 6.5, 27% | 11.6 / 6.8, 28% | 12.8 / 8.1, 33% | 18.1 / 12.6, 48% |
+| reading + model change | 8.8 / 7.2, 16% | 8.8 / 7.2, 16% | 9.1 / 7.4, 18% | 9.8 / 7.6, 20% | 10.1 / 7.6, 22% | 10.6 / 7.8, 24% | 11.3 / 8.1, 27% | 11.8 / 8.4, 28% | 12.3 / 8.4, 30% | 13.6 / 9.2, 35% | 18.5 / 12.6, 49% |
+| learned from readings only | 6.8 / 5.9, 9% | 6.7 / 5.9, 8% | 7.1 / 6.0, 10% | 7.7 / 6.2, 12% | 8.1 / 6.3, 14% | 8.4 / 6.4, 15% | 9.1 / 6.5, 18% | 9.8 / 6.8, 21% | 10.3 / 7.0, 22% | 11.7 / 7.4, 28% | 15.7 / 9.6, 43% |
+| trust table | 7.1 / 4.5, 10% | 7.1 / 4.5, 10% | 7.4 / 4.6, 11% | 7.9 / 4.9, 13% | 8.3 / 5.0, 15% | 8.5 / 5.2, 16% | 9.1 / 5.4, 18% | 9.8 / 5.8, 21% | 10.2 / 6.0, 23% | 11.4 / 6.8, 28% | 14.8 / 8.7, 41% |
+| learned from readings and signals | 6.7 / 4.5, 8% | 6.7 / 4.6, 8% | 7.0 / 4.7, 9% | 7.5 / 4.9, 12% | 7.9 / 5.1, 13% | 8.1 / 5.2, 14% | 8.7 / 5.4, 16% | 9.3 / 5.8, 19% | 9.7 / 6.0, 20% | 10.9 / 6.7, 25% | 14.7 / 9.4, 39% |
+
+'learned from readings and signals' minus another method at the same readings: SBP error (95% interval); people more than 2 mmHg worse / better (SBP)
+| compared with | 15 min | 30 min | 60 min | only the first |
+|---|---|---|---|---|
+| model alone | -10.98 (-12.35 to -9.59); 0% / 88% | -10.12 (-11.54 to -8.74); 1% / 83% | -9.14 (-10.57 to -7.74); 4% / 75% | -4.19 (-5.88 to -2.44); 24% / 49% |
+| reading held | -2.10 (-2.28 to -1.90); 1% / 54% | -2.36 (-2.62 to -2.11); 2% / 61% | -2.48 (-2.78 to -2.15); 2% / 58% | -3.47 (-4.40 to -2.59); 13% / 48% |
+| mean of all readings | -2.24 (-2.57 to -1.92); 2% / 49% | -1.88 (-2.22 to -1.55); 3% / 43% | -1.87 (-2.26 to -1.49); 6% / 43% | -3.47 (-4.40 to -2.59); 13% / 48% |
+| reading + model change | -2.24 (-2.43 to -2.03); 1% / 58% | -2.57 (-2.83 to -2.32); 2% / 66% | -2.60 (-2.92 to -2.26); 3% / 60% | -3.88 (-4.89 to -2.91); 12% / 54% |
+| learned from readings only | -0.21 (-0.33 to -0.09); 1% / 1% | -0.39 (-0.53 to -0.24); 2% / 7% | -0.57 (-0.75 to -0.39); 2% / 12% | -1.09 (-1.65 to -0.51); 16% / 31% |
+| trust table | -0.40 (-0.51 to -0.30); 1% / 3% | -0.42 (-0.53 to -0.30); 1% / 4% | -0.49 (-0.67 to -0.32); 3% / 7% | -0.13 (-0.76 to +0.47); 29% / 30% |
+
+How often would another method need a reading to be as good as 'learned from readings and signals'?
+  signals with a reading every 30 min = 'reading held' with one every 3.4 min (2.0 to 5.2)
+  signals with a reading every 30 min = 'learned from readings only' with one every 23.9 min (21.7 to 25.9)
+  signals with a reading every 60 min = 'reading held' with one every 11.2 min (7.9 to 15.6)
+  signals with a reading every 60 min = 'learned from readings only' with one every 42.4 min (37.0 to 48.6)
+  signals with a reading every 120 min = 'reading held' with one every 26.4 min (20.5 to 36.4)
+  signals with a reading every 120 min = 'learned from readings only' with one every 80.8 min (68.4 to 90.8)
+
+How far the last reading is trusted: change of the estimate when the last reading is 1 mmHg higher
+| readings so far | up to 3 min | 3-7 | 7-15 | 15-30 | 30-60 | over 60 |
+|---|---|---|---|---|---|---|
+| 1 | 0.82 | 0.74 | 0.69 | 0.61 | 0.57 | 0.53 |
+| 2 to 3 | 0.69 | 0.61 | 0.54 | 0.47 | 0.42 | 0.41 |
+| 4 or more | 0.64 | 0.56 | 0.50 | 0.44 | 0.39 | 0.33 |
+
+===== ICU, everything learned on surgery patients, readings with a random error, SD 8 mmHg: 192 people =====
+SBP / DBP error (mmHg) and share of time with an SBP error above 15 mmHg, by time between readings
+| method | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 120 min | only the first |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| model alone | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% | 18.8 / 12.0, 53% |
+| reading held | 8.6 / 7.1, 16% | 8.6 / 7.2, 16% | 9.0 / 7.2, 17% | 9.7 / 7.5, 20% | 10.1 / 7.8, 21% | 10.5 / 7.8, 23% | 11.0 / 8.0, 25% | 11.6 / 8.2, 27% | 12.1 / 8.3, 29% | 13.3 / 9.4, 33% | 18.1 / 11.3, 48% |
+| mean of all readings | 9.5 / 5.2, 21% | 9.5 / 5.2, 20% | 9.6 / 5.3, 21% | 9.9 / 5.5, 22% | 10.1 / 5.7, 23% | 10.1 / 5.8, 22% | 10.6 / 6.3, 24% | 10.9 / 6.6, 25% | 11.5 / 7.0, 27% | 12.9 / 8.3, 33% | 18.1 / 11.3, 48% |
+| reading + model change | 8.8 / 7.2, 16% | 8.7 / 7.2, 16% | 9.1 / 7.3, 18% | 9.8 / 7.5, 20% | 10.2 / 7.9, 22% | 10.7 / 7.9, 24% | 11.2 / 8.1, 26% | 11.6 / 8.3, 27% | 12.2 / 8.4, 30% | 13.2 / 9.4, 33% | 18.0 / 11.5, 48% |
+| learned from readings only | 7.7 / 6.5, 12% | 7.7 / 6.5, 12% | 8.1 / 6.5, 14% | 8.8 / 6.9, 17% | 9.4 / 7.0, 19% | 9.9 / 7.1, 21% | 10.6 / 7.3, 24% | 11.5 / 7.6, 28% | 12.0 / 7.7, 30% | 13.8 / 8.5, 37% | 17.6 / 9.6, 49% |
+| trust table | 7.9 / 5.0, 13% | 7.8 / 5.0, 13% | 8.3 / 5.1, 14% | 9.1 / 5.5, 18% | 9.6 / 5.7, 20% | 10.0 / 5.9, 22% | 10.6 / 6.3, 24% | 11.4 / 6.6, 28% | 12.1 / 7.0, 31% | 13.8 / 7.9, 38% | 17.3 / 9.4, 50% |
+| learned from readings and signals | 8.2 / 5.6, 14% | 8.2 / 5.6, 14% | 8.5 / 5.7, 15% | 9.1 / 5.9, 18% | 9.5 / 6.0, 20% | 9.8 / 6.2, 21% | 10.3 / 6.4, 23% | 10.8 / 6.6, 25% | 11.3 / 6.8, 28% | 12.4 / 7.4, 32% | 15.3 / 8.8, 44% |
+
+'learned from readings and signals' minus another method at the same readings: SBP error (95% interval); people more than 2 mmHg worse / better (SBP)
+| compared with | 15 min | 30 min | 60 min | only the first |
+|---|---|---|---|---|
+| model alone | -9.32 (-10.45 to -8.22); 0% / 85% | -8.52 (-9.63 to -7.46); 1% / 82% | -7.56 (-8.61 to -6.51); 1% / 74% | -3.53 (-4.50 to -2.59); 18% / 44% |
+| reading held | -0.57 (-0.97 to -0.16); 16% / 33% | -0.69 (-1.21 to -0.15); 16% / 39% | -0.84 (-1.46 to -0.20); 18% / 42% | -2.79 (-4.48 to -1.14); 27% / 47% |
+| mean of all readings | -0.56 (-1.04 to -0.09); 17% / 32% | -0.24 (-0.78 to +0.33); 18% / 28% | -0.19 (-0.84 to +0.46); 23% / 33% | -2.79 (-4.48 to -1.14); 27% / 47% |
+| reading + model change | -0.70 (-1.07 to -0.29); 14% / 36% | -0.83 (-1.31 to -0.32); 16% / 41% | -0.97 (-1.55 to -0.35); 18% / 45% | -2.72 (-4.23 to -1.32); 26% / 46% |
+| learned from readings only | +0.09 (-0.21 to +0.39); 12% / 9% | -0.32 (-0.66 to +0.02); 12% / 18% | -0.74 (-1.15 to -0.34); 14% / 28% | -2.31 (-3.42 to -1.26); 25% / 42% |
+| trust table | -0.07 (-0.25 to +0.13); 6% / 4% | -0.31 (-0.50 to -0.12); 4% / 8% | -0.78 (-0.97 to -0.60); 1% / 18% | -1.94 (-2.65 to -1.26); 17% / 36% |
+
+How often would another method need a reading to be as good as 'learned from readings and signals'?
+  signals with a reading every 30 min = 'reading held' with one every 17.4 min (11.7 to 26.5)
+  signals with a reading every 30 min = 'learned from readings only' with one every 25.1 min (20.7 to 30.2)
+  signals with a reading every 60 min = 'reading held' with one every 36.7 min (23.9 to 53.3)
+  signals with a reading every 60 min = 'learned from readings only' with one every 41.4 min (33.9 to 50.4)
+  signals with a reading every 120 min = 'reading held' with one every 70.9 min (49.4 to 114.8)
+  signals with a reading every 120 min = 'learned from readings only' with one every 70.1 min (56.7 to 85.6)
+(1348 s)
+DONE

@@ -1,0 +1,46 @@
+Pilot step B, second half of the log of ra-tta-exp2-pilot-policies v1 (the first half, exact readings, was cut by warnings; it is printed again in pilot_c_trust.txt).
+
+===== reading with a random error, SD 8 mmHg: 266 people =====
+Fixed times: SBP / DBP error and share of minutes with an SBP error above 15 mmHg
+| a reading every | reading held | estimate without signals | estimate with signals |
+|---|---|---|---|
+| 5 min | 11.65 / 8.41, 26.0% | 10.09 / 6.85, 21.0% | 8.78 / 6.27, 16.2% |
+| 10 min | 14.05 / 9.51, 34.1% | 11.72 / 7.59, 27.0% | 9.67 / 6.60, 19.9% |
+| 15 min | 15.61 / 10.23, 38.4% | 12.54 / 7.96, 30.0% | 10.08 / 6.88, 22.1% |
+| 20 min | 16.37 / 10.71, 40.9% | 13.10 / 8.15, 32.3% | 10.52 / 6.88, 23.8% |
+| 30 min | 17.79 / 11.21, 44.1% | 13.74 / 8.50, 34.7% | 10.95 / 7.25, 25.5% |
+| 60 min | 20.57 / 12.85, 51.3% | 15.01 / 8.79, 40.0% | 12.07 / 7.65, 29.9% |
+| 120 min | 23.55 / 14.28, 56.6% | 15.46 / 9.28, 42.0% | 13.00 / 7.83, 33.7% |
+Same AVERAGE number of readings per hour (rules may give more to some people): SBP error, difference to fixed times
+| rule | like every 60 min (0.8/h) | like every 30 min (1.8/h) | like every 15 min (3.7/h) | like every 10 min (5.7/h) | like every 5 min (11.5/h) |
+|---|---|---|---|---|---|
+| benefit of a reading | 11.92 (-0.15); >15: 29.7% | 11.21 (+0.26); >15: 26.9% | 10.43 (+0.35); >15: 23.5% | nan (+nan); >15: nan% | nan (+nan); >15: nan% |
+| benefit of a reading, no signals | 15.10 (+3.03); >15: 40.2% | 14.21 (+3.26); >15: 37.1% | nan (+nan); >15: nan% | nan (+nan); >15: nan% | nan (+nan); >15: nan% |
+| expected error, balanced | 12.24 (+0.17); >15: 30.6% | 11.48 (+0.53); >15: 27.5% | 10.41 (+0.33); >15: 23.7% | 9.96 (+0.29); >15: 21.7% | 8.89 (+0.11); >15: 16.9% |
+| expected error, balanced, no signals | 14.98 (+2.91); >15: 39.6% | 14.11 (+3.16); >15: 36.4% | 13.06 (+2.98); >15: 31.8% | 12.08 (+2.42); >15: 28.2% | 10.53 (+1.75); >15: 22.3% |
+| feature distance | 12.18 (+0.11); >15: 30.6% | 11.71 (+0.76); >15: 28.7% | 10.35 (+0.27); >15: 23.1% | 9.75 (+0.09); >15: 20.4% | nan (+nan); >15: nan% |
+| fixed times | 12.07 (+0.00); >15: 29.9% | 10.95 (+0.00); >15: 25.5% | 10.08 (+0.00); >15: 22.1% | 9.67 (+0.00); >15: 19.9% | 8.78 (+0.00); >15: 16.2% |
+| fixed times, estimate without signals | 15.01 (+2.94); >15: 40.0% | 13.74 (+2.78); >15: 34.7% | 12.54 (+2.45); >15: 30.0% | 11.72 (+2.05); >15: 27.0% | 10.09 (+1.31); >15: 21.0% |
+| fixed times, reading held | 20.57 (+8.50); >15: 51.3% | 17.79 (+6.84); >15: 44.1% | 15.61 (+5.53); >15: 38.4% | 14.05 (+4.38); >15: 34.1% | 11.65 (+2.87); >15: 26.0% |
+| knows the true benefit | 9.25 (-2.82); >15: 18.4% | 8.05 (-2.90); >15: 14.1% | 7.67 (-2.41); >15: 13.1% | nan (+nan); >15: nan% | nan (+nan); >15: nan% |
+| knows the true error, balanced | 11.38 (-0.69); >15: 27.3% | 9.96 (-1.00); >15: 21.6% | 8.93 (-1.16); >15: 17.0% | 8.48 (-1.19); >15: 15.2% | 7.69 (-1.09); >15: 12.5% |
+| model change | 12.28 (+0.22); >15: 30.8% | 11.40 (+0.45); >15: 27.3% | 10.58 (+0.49); >15: 24.1% | 9.87 (+0.20); >15: 21.1% | 8.74 (-0.03); >15: 16.2% |
+| random times | 12.23 (+0.16); >15: 30.5% | 11.36 (+0.41); >15: 27.4% | 10.37 (+0.28); >15: 23.3% | 9.99 (+0.33); >15: 21.5% | 8.91 (+0.13); >15: 17.0% |
+Same number of readings FOR EVERY PERSON, evenly spread instead (timing alone): SBP error of the rule minus fixed times, 95% interval, worse / better by more than 2 mmHg
+| rule | about 0.8/h | about 1.8/h | about 3.7/h | about 5.7/h | about 11.5/h |
+|---|---|---|---|---|---|
+| model change | +0.60 (+0.25 to +0.96); 22% / 14%; >15: +2.7% [0.6/h] | +0.17 (-0.15 to +0.49); 19% / 17%; >15: +0.6% [2.2/h] | +0.42 (+0.15 to +0.70); 20% / 11%; >15: +2.1% [3.3/h] | +0.25 (+0.03 to +0.48); 15% / 8%; >15: +0.9% [5.9/h] | +0.02 (-0.12 to +0.15); 5% / 4%; >15: -0.1% [11.7/h] |
+| feature distance | +0.35 (+0.03 to +0.68); 23% / 17%; >15: +1.7% [0.8/h] | +0.46 (+0.09 to +0.84); 22% / 17%; >15: +2.2% [1.9/h] | +0.00 (-0.21 to +0.23); 14% / 11%; >15: +0.3% [4.2/h] | +0.07 (-0.13 to +0.30); 12% / 9%; >15: +0.5% [6.7/h] | +0.07 (-0.13 to +0.30); 12% / 9%; >15: +0.5% [6.7/h] |
+| random times | +0.52 (+0.22 to +0.83); 23% / 12%; >15: +2.3% [0.7/h] | +0.54 (+0.27 to +0.82); 20% / 10%; >15: +2.6% [1.9/h] | +0.32 (+0.10 to +0.53); 14% / 7%; >15: +1.6% [3.7/h] | +0.30 (+0.10 to +0.50); 11% / 7%; >15: +1.4% [5.3/h] | +0.14 (-0.00 to +0.28); 6% / 2%; >15: +0.7% [11.6/h] |
+| expected error, balanced | +0.60 (+0.29 to +0.94); 24% / 12%; >15: +2.7% [0.7/h] | +0.64 (+0.34 to +0.95); 25% / 12%; >15: +3.2% [1.8/h] | +0.44 (+0.20 to +0.70); 17% / 10%; >15: +2.6% [3.3/h] | +0.37 (+0.16 to +0.59); 13% / 6%; >15: +1.9% [5.8/h] | +0.25 (+0.10 to +0.42); 5% / 3%; >15: +0.8% [12.1/h] |
+| benefit of a reading | +0.19 (-0.16 to +0.53); 21% / 17%; >15: +1.1% [0.7/h] | +0.28 (-0.02 to +0.59); 22% / 15%; >15: +1.7% [1.6/h] | +0.41 (+0.14 to +0.68); 18% / 10%; >15: +2.5% [3.2/h] | +0.31 (+0.10 to +0.53); 15% / 9%; >15: +1.7% [5.1/h] | +0.31 (+0.10 to +0.53); 15% / 9%; >15: +1.7% [5.1/h] |
+| expected error, balanced, no signals | +0.42 (+0.12 to +0.72); 19% / 12%; >15: +1.2% [0.6/h] | +0.37 (+0.07 to +0.68); 20% / 13%; >15: +1.9% [1.5/h] | +0.43 (+0.14 to +0.74); 17% / 9%; >15: +1.8% [4.2/h] | +0.26 (+0.06 to +0.47); 10% / 5%; >15: +0.9% [7.4/h] | +0.23 (+0.02 to +0.44); 9% / 5%; >15: +0.8% [10.3/h] |
+| benefit of a reading, no signals | +0.64 (+0.30 to +0.99); 26% / 15%; >15: +2.3% [0.7/h] | +0.43 (+0.09 to +0.78); 20% / 14%; >15: +2.1% [1.9/h] | +0.52 (+0.22 to +0.83); 23% / 14%; >15: +2.3% [2.7/h] | +0.52 (+0.22 to +0.83); 23% / 14%; >15: +2.3% [2.7/h] | +0.52 (+0.22 to +0.83); 23% / 14%; >15: +2.3% [2.7/h] |
+| knows the true error, balanced | -0.01 (-0.36 to +0.36); 19% / 20%; >15: +0.2% [0.6/h] | -0.96 (-1.26 to -0.67); 11% / 28%; >15: -3.6% [1.9/h] | -0.93 (-1.13 to -0.73); 4% / 25%; >15: -4.4% [3.4/h] | -1.04 (-1.23 to -0.86); 3% / 24%; >15: -4.2% [5.9/h] | -0.95 (-1.08 to -0.82); 2% / 15%; >15: -3.6% [12.3/h] |
+| knows the true benefit | -2.07 (-2.35 to -1.80); 1% / 43%; >15: -8.3% [0.7/h] | -2.69 (-2.91 to -2.47); 0% / 62%; >15: -10.3% [2.0/h] | -2.39 (-2.58 to -2.20); 0% / 61%; >15: -8.6% [3.2/h] | -2.32 (-2.51 to -2.15); 0% / 60%; >15: -8.6% [4.6/h] | -2.32 (-2.51 to -2.15); 0% / 60%; >15: -8.6% [4.6/h] |
+Can the device tell when it is wrong? Readings every 30 min, held-out people, 42943 minutes, 24.9% with an SBP error above 15 mmHg. AUROC: expected error 0.670; time since the reading 0.545; size of the model's change 0.577; feature distance 0.595; without signals (33.5% above 15): expected error 0.614
+Can it tell when a reading would help over the next 30 minutes? True benefit now: mean 0.94 mmHg, negative (a reading would hurt) in 43% of minutes. Rank correlation with the true benefit: predicted benefit 0.039; expected error 0.033; time since the reading 0.038; size of the model's change 0.025; the true error itself 0.331; without signals, predicted benefit 0.040
+  change since the reading uses most: {'R_minus_read_s': 0.32, 'read_s': 0.136, 'dR_s': 0.103, 'dz0': 0.072, 'offset_s': 0.058, 'mean_minus_last': 0.03, 'last_change': 0.026, 'trend5': 0.024, 'd_delay_ms': 0.017, 'dR_d': 0.015}
+  expected error uses most: {'sd10': 0.082, 'now_skew': 0.057, 'dist': 0.055, 'read_s': 0.048, 'offset_s': 0.044, 'now_delay_ms': 0.039, 'now_pulse_rate': 0.034, 'd_delay_ms': 0.033, 'd_clarity': 0.033, 'since_start': 0.032}
+  benefit uses most: {'read_s': 0.097, 'offset_s': 0.079, 'read_d': 0.066, 'rough': 0.042, 'sd_read': 0.041, 'age': 0.035, 'last_change': 0.033, 'now_delay_ms': 0.032, 'd_harmonic2': 0.028, 'dz1': 0.028}
+DONE 2515 s
