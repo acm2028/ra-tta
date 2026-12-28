@@ -191,6 +191,16 @@ counted, nothing more.
   **Rule, before any result:** the new last layer (learned in both places) is kept if, with one reading (random error SD 8) an hour, the SBP error is at least 0.3 mmHg
   lower than with the network's own output in the ICU (95% interval below 0) and not more than 0.3 mmHg higher in surgery (upper end of the interval).
 
+## 2026-12-29: result of step L, the new last layer is not adopted
+
+- `15_last_layer.py` (Kaggle `ra-tta-exp2-last-layer` v1, 41 min, no GPU), full log in `results/pilot_l_last_layer.txt`. Learned on 1,300 ICU and 1,293 surgery training
+  people, tested on 192 ICU and 266 surgery patients already used, with the chosen method of step I and simulated readings (SD 8), judged by the arterial line.
+- One reading an hour, SBP error, new last layer (both places) minus the network's own output, PPG alone: **ICU -0.28 mmHg (-0.37 to -0.19)**, surgery -0.26 (-0.44 to -0.08).
+  **The rule asked for at least 0.3 in the ICU, so it is not adopted**, although it helps a little in both places. It nearly doubles what the signal adds in the ICU
+  (from 0.37 to 0.65 mmHg against no signals). The correlation with SBP inside a person rises from 0.35 to 0.41 in the ICU and stays at 0.71 to 0.73 in surgery.
+- Meaning: the features of the frozen network hold little more about changes in the ICU than its output shows. A clearly larger gain needs features trained for changes.
+- The chosen method itself does well here: ICU 9.7 against 12.2 for the held reading (2% of people more than 2 mmHg worse), surgery 13.1 against 20.7 (6%).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
