@@ -226,6 +226,17 @@ counted, nothing more.
   reading: AUROC below 100 mmHg 0.836 against 0.818 (+0.019, +0.011 to +0.026), above 140 mmHg 0.915 against 0.898.
 - All of these people were used in experiment 1. The locked test on never-used people is still to come.
 
+## 2026-12-29: plan rewritten after steps E to L
+
+- The claude.ai document for the guide now has six tabs: Plan, Gaps and papers, Datasets, Data requests (mails for the student, nothing sent), Architecture and steps,
+  Reviews and experiment 1. Working title: "How long can a wearable trust its last cuff reading? Adaptive machine learning for non-stationary wearable sensor data in
+  IoT healthcare systems".
+- Main locked test: Boston, real cuff. The first 50 people teach the place, all later ones are the test. Success with one reading an hour: SBP error at least 0.5 mmHg below the
+  kept reading (95% interval excludes zero), below both simple averages and the boosting, and people more than 2 mmHg worse at most 5 points above chance.
+- Time per estimate with 40 remembered readings and 108 experts: about 10 ms on one core; one round of slopes 2 ms; about 70 kB sent per person while the place learns.
+- `tests/test_safety.py`: the limit on the total log score against the keep experts was never broken on 1,200 artificial people.
+- Still open: the guide's decisions, the data requests, the Warwick files (sign-in at Dryad), the MAIBO ring files (pickles, only with the student's yes).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
