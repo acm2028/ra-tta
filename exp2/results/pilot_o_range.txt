@@ -1,0 +1,150 @@
+RULES, fixed on 29 December 2026 before any result of this script. (a) Choice, on the 376 used ICU patients of step E: of the two repairs the one whose 90% range of SBP is closest to 90% in its worst group. Groups: 0, 1, 2, 3, 5 readings at the     start, one an hour, one every four hours, last reading under 1 h, 1 to 4 h, over 4 h old. If they differ by less than half a point there, the one with the narrower range. (b) Check, once, on the 399 used ICU patients of step J (PPG alone): the chosen repair is adopted for the plan if the range holds 85 to 95% of the SBP readings in every one of these     groups (the limits of version 2, section S). If not, the range stays open and nothing may be registered. (c) Low pressure: 'no number if the lower end of the repaired range is below 90 mmHg' is adopted if, on the 399 with one reading an hour, at most 5% of the numbers shown are     followed by a cuff reading below 90 mmHg. The share of moments without a number is reported, whatever it is. Everything else that is printed describes and decides nothing.
+
+surgery numbers learned (105 s)
+
+choice: 376 people, 8061 real cuff readings
+  choice, SBP fold 1 done, 140 s; mean factor, SBP or DBP, cells 1.11, smooth 1.10
+  choice, SBP fold 2 done, 172 s; mean factor, SBP or DBP, cells 1.16, smooth 1.15
+  choice, SBP fold 3 done, 203 s; mean factor, SBP or DBP, cells 1.15, smooth 1.12
+  choice, SBP fold 4 done, 232 s; mean factor, SBP or DBP, cells 1.12, smooth 1.10
+  choice, DBP fold 1 done, 261 s; mean factor, SBP or DBP, cells 1.35, smooth 1.30
+  choice, DBP fold 2 done, 292 s; mean factor, SBP or DBP, cells 1.14, smooth 1.12
+  choice, DBP fold 3 done, 322 s; mean factor, SBP or DBP, cells 1.24, smooth 1.20
+  choice, DBP fold 4 done, 354 s; mean factor, SBP or DBP, cells 1.18, smooth 1.20
+
+check: 399 people, 8440 real cuff readings
+  check, SBP fold 1 done, 387 s; mean factor, SBP or DBP, cells 1.27, smooth 1.22
+  check, SBP fold 2 done, 425 s; mean factor, SBP or DBP, cells 1.16, smooth 1.13
+  check, SBP fold 3 done, 457 s; mean factor, SBP or DBP, cells 1.16, smooth 1.16
+  check, SBP fold 4 done, 492 s; mean factor, SBP or DBP, cells 1.18, smooth 1.15
+  check, DBP fold 1 done, 527 s; mean factor, SBP or DBP, cells 1.19, smooth 1.15
+  check, DBP fold 2 done, 559 s; mean factor, SBP or DBP, cells 1.15, smooth 1.15
+  check, DBP fold 3 done, 589 s; mean factor, SBP or DBP, cells 1.12, smooth 1.10
+  check, DBP fold 4 done, 619 s; mean factor, SBP or DBP, cells 1.28, smooth 1.27
+
+O1. choice, SBP: share of readings inside the 90% range, mean half width (mmHg)
+| group | people | before | repair 'cells' | repair 'smooth' |
+|---|---|---|---|---|
+| 0 at the start | 312 | 91.0%, 37 | 93.3%, 41 | 93.3%, 41 |
+| 1 at the start | 312 | 87.6%, 28 | 91.6%, 31 | 92.1%, 32 |
+| 2 at the start | 312 | 88.6%, 27 | 91.8%, 31 | 91.2%, 30 |
+| 3 at the start | 312 | 89.1%, 26 | 92.1%, 29 | 91.7%, 29 |
+| 5 at the start | 312 | 88.3%, 25 | 91.5%, 28 | 90.5%, 26 |
+| one an hour | 376 | 89.2%, 22 | 92.4%, 25 | 92.3%, 25 |
+| one every four hours | 376 | 88.0%, 25 | 91.6%, 29 | 91.8%, 28 |
+| last under 1 h | 376 | 88.8%, 21 | 92.3%, 25 | 91.9%, 25 |
+| last 1 to 4 h | 369 | 88.3%, 25 | 91.4%, 29 | 91.8%, 28 |
+| last over 4 h | 301 | 89.2%, 28 | 92.3%, 31 | 91.6%, 30 |
+  worst distance from 90%: h 2.4 points, cells 3.3 points, smooth 3.3 points; mean half width h 26.3, cells 29.9, smooth 29.4
+  RULE (a): the repair 'smooth' is chosen
+  people for whom fewer than 75% of their readings lie inside, after the repair: 0 at the start 9%, 1 at the start 10%, 2 at the start 12%, 3 at the start 12%, 5 at the start 13%, one an hour 6%, one every four hours 10%
+
+O1. choice, DBP: share of readings inside the 90% range, mean half width (mmHg)
+| group | people | before | repair 'cells' | repair 'smooth' |
+|---|---|---|---|---|
+| 0 at the start | 312 | 89.5%, 23 | 93.4%, 27 | 93.4%, 27 |
+| 1 at the start | 312 | 85.6%, 18 | 93.4%, 23 | 93.6%, 24 |
+| 2 at the start | 312 | 85.8%, 17 | 91.4%, 21 | 90.0%, 20 |
+| 3 at the start | 312 | 87.3%, 17 | 92.0%, 20 | 90.8%, 19 |
+| 5 at the start | 312 | 87.9%, 16 | 91.9%, 19 | 91.1%, 18 |
+| one an hour | 376 | 88.6%, 15 | 93.0%, 18 | 93.1%, 18 |
+| one every four hours | 376 | 87.0%, 16 | 93.0%, 21 | 92.8%, 21 |
+| last under 1 h | 376 | 88.9%, 15 | 93.1%, 18 | 93.3%, 18 |
+| last 1 to 4 h | 369 | 87.2%, 16 | 92.4%, 21 | 92.0%, 20 |
+| last over 4 h | 301 | 86.1%, 17 | 92.6%, 22 | 91.7%, 21 |
+  worst distance from 90%: h 4.4 points, cells 3.4 points, smooth 3.6 points; mean half width h 17.0, cells 21.1, smooth 20.6
+  people for whom fewer than 75% of their readings lie inside, after the repair: 0 at the start 8%, 1 at the start 7%, 2 at the start 13%, 3 at the start 12%, 5 at the start 11%, one an hour 5%, one every four hours 8%
+
+O1. check, SBP: share of readings inside the 90% range, mean half width (mmHg)
+| group | people | before | repair 'cells' | repair 'smooth' |
+|---|---|---|---|---|
+| 0 at the start | 340 | 91.3%, 34 | 93.4%, 37 | 93.4%, 37 |
+| 1 at the start | 340 | 87.1%, 28 | 93.0%, 36 | 92.9%, 35 |
+| 2 at the start | 340 | 88.3%, 27 | 92.8%, 35 | 91.7%, 31 |
+| 3 at the start | 340 | 88.8%, 26 | 93.2%, 33 | 92.4%, 30 |
+| 5 at the start | 340 | 89.1%, 25 | 93.4%, 30 | 92.5%, 28 |
+| one an hour | 399 | 88.8%, 22 | 91.6%, 25 | 92.3%, 26 |
+| one every four hours | 399 | 87.6%, 25 | 92.0%, 30 | 92.5%, 30 |
+| last under 1 h | 398 | 88.7%, 21 | 91.8%, 24 | 92.7%, 25 |
+| last 1 to 4 h | 390 | 88.2%, 25 | 91.9%, 30 | 92.2%, 30 |
+| last over 4 h | 327 | 89.3%, 28 | 94.9%, 37 | 93.0%, 33 |
+  worst distance from 90%: h 2.9 points, cells 4.9 points, smooth 3.4 points; mean half width h 26.2, cells 31.6, smooth 30.6
+  RULE (b): 'smooth' PASSES (lowest 91.7%, highest 93.4%; asked for 85 to 95%)
+  people for whom fewer than 75% of their readings lie inside, after the repair: 0 at the start 7%, 1 at the start 11%, 2 at the start 11%, 3 at the start 9%, 5 at the start 9%, one an hour 6%, one every four hours 8%
+
+O1. check, DBP: share of readings inside the 90% range, mean half width (mmHg)
+| group | people | before | repair 'cells' | repair 'smooth' |
+|---|---|---|---|---|
+| 0 at the start | 340 | 88.2%, 22 | 91.2%, 24 | 91.2%, 24 |
+| 1 at the start | 340 | 87.8%, 18 | 94.4%, 24 | 93.9%, 23 |
+| 2 at the start | 340 | 87.8%, 18 | 92.2%, 21 | 91.5%, 20 |
+| 3 at the start | 340 | 88.2%, 17 | 92.2%, 20 | 91.7%, 20 |
+| 5 at the start | 340 | 88.1%, 17 | 92.9%, 20 | 92.9%, 20 |
+| one an hour | 399 | 89.6%, 15 | 92.5%, 18 | 92.4%, 18 |
+| one every four hours | 399 | 89.1%, 17 | 92.8%, 20 | 92.6%, 20 |
+| last under 1 h | 398 | 89.4%, 15 | 92.3%, 18 | 92.1%, 18 |
+| last 1 to 4 h | 390 | 88.8%, 17 | 92.3%, 20 | 92.3%, 20 |
+| last over 4 h | 327 | 87.6%, 18 | 93.7%, 23 | 92.7%, 22 |
+  worst distance from 90%: h 2.4 points, cells 4.4 points, smooth 3.9 points; mean half width h 17.5, cells 20.8, smooth 20.5
+  people for whom fewer than 75% of their readings lie inside, after the repair: 0 at the start 11%, 1 at the start 6%, 2 at the start 9%, 3 at the start 10%, 5 at the start 8%, one an hour 7%, one every four hours 7%
+
+O2. choice, SBP, one reading an hour (376 people): method 10.5, last reading kept 11.6; difference -1.11 (-1.34 to -0.89)
+Where is low pressure missed? readings, people; mean error of the last reading kept; mean error of the method (plus = shown too high)
+  next reading below 100: 1883, 221; +8.0; +10.8
+    and the last one also below 100: 1146, 145; -0.4; +5.3
+    but the last one 100 or more (a fall): 737, 190; +21.1; +19.5
+  next reading below 90: 756, 150; +12.0; +15.4
+    and the last one also below 90: 349, 80; -0.5; +6.6
+    but the last one 90 or more (a fall): 407, 141; +22.6; +23.0
+  last reading below 100 (known at the time): 1752, 174; -6.8; -0.7
+  last reading 140 or more (known at the time): 1210, 129; +9.5; +2.3
+O3. choice: no number if the lower end of the repaired range ('smooth') is below a limit; SBP
+| schedule | limit | moments without a number (people counted the same) | numbers shown that are followed by a reading below the limit | the same without the rule | readings below the limit that came while no number was shown | error of the numbers shown |
+|---|---|---|---|---|---|---|
+| one an hour | 90 | 47% | 1.8% of 3937 | 9.8% | 90% of 756 | 10.7 against 10.1 for all |
+| one an hour | 100 | 67% | 2.6% of 2390 | 24.5% | 97% of 1883 | 11.3 against 10.1 for all |
+| one every four hours | 90 | 50% | 2.6% of 3609 | 9.8% | 87% of 756 | 13.9 against 12.4 for all |
+| one every four hours | 100 | 71% | 4.7% of 2074 | 24.5% | 95% of 1883 | 14.9 against 12.4 for all |
+| 1 at the start | 90 | 55% | 3.4% of 2652 | 9.7% | 85% of 597 | 16.9 against 14.5 for all |
+| 1 at the start | 100 | 76% | 6.8% of 1446 | 25.0% | 94% of 1542 | 18.3 against 14.5 for all |
+| 3 at the start | 90 | 51% | 2.5% of 2906 | 9.7% | 88% of 597 | 14.9 against 13.6 for all |
+| 3 at the start | 100 | 70% | 5.2% of 1722 | 25.0% | 94% of 1542 | 15.7 against 13.6 for all |
+O4. choice: how good is a number, by the half width of its repaired range? all schedules with at least one own reading, SBP: moments, share within 10 / 15 / 20 mmHg of the next cuff reading, mean error
+  half width 0 to 15: 323; 81% / 92% / 98%; 6.4
+  half width 15 to 20: 2839; 67% / 83% / 92%; 8.7
+  half width 20 to 25: 8355; 60% / 77% / 88%; 10.1
+  half width 25 to 30: 14329; 50% / 68% / 80%; 12.7
+  half width 30 to 35: 9822; 44% / 62% / 75%; 14.2
+  half width 35 to 99: 4398; 35% / 51% / 66%; 17.6
+
+O2. check, SBP, one reading an hour (399 people): method 10.8, last reading kept 12.2; difference -1.37 (-1.67 to -1.09)
+Where is low pressure missed? readings, people; mean error of the last reading kept; mean error of the method (plus = shown too high)
+  next reading below 100: 2130, 270; +8.7; +11.5
+    and the last one also below 100: 1272, 178; -0.6; +5.3
+    but the last one 100 or more (a fall): 858, 238; +22.4; +20.5
+  next reading below 90: 848, 183; +12.8; +16.5
+    and the last one also below 90: 409, 81; -0.2; +7.7
+    but the last one 90 or more (a fall): 439, 168; +25.0; +24.7
+  last reading below 100 (known at the time): 2015, 229; -7.8; -1.0
+  last reading 140 or more (known at the time): 984, 137; +13.1; +3.7
+O3. check: no number if the lower end of the repaired range ('smooth') is below a limit; SBP
+| schedule | limit | moments without a number (people counted the same) | numbers shown that are followed by a reading below the limit | the same without the rule | readings below the limit that came while no number was shown | error of the numbers shown |
+|---|---|---|---|---|---|---|
+| one an hour | 90 | 54% | 2.7% of 3723 | 10.5% | 88% of 848 | 11.4 against 10.5 for all |
+| one an hour | 100 | 73% | 3.9% of 2089 | 26.5% | 96% of 2130 | 11.6 against 10.5 for all |
+| one every four hours | 90 | 61% | 3.4% of 3083 | 10.5% | 88% of 848 | 14.1 against 12.4 for all |
+| one every four hours | 100 | 81% | 4.5% of 1479 | 26.5% | 97% of 2130 | 14.6 against 12.4 for all |
+| 1 at the start | 90 | 69% | 5.3% of 1903 | 10.1% | 84% of 651 | 17.5 against 14.3 for all |
+| 1 at the start | 100 | 90% | 9.3% of 612 | 26.3% | 97% of 1689 | 20.2 against 14.3 for all |
+| 3 at the start | 90 | 64% | 3.5% of 2160 | 10.1% | 88% of 651 | 14.1 against 13.1 for all |
+| 3 at the start | 100 | 83% | 7.5% of 1050 | 26.3% | 95% of 1689 | 15.4 against 13.1 for all |
+O4. check: how good is a number, by the half width of its repaired range? all schedules with at least one own reading, SBP: moments, share within 10 / 15 / 20 mmHg of the next cuff reading, mean error
+  half width 0 to 15: 152; 82% / 92% / 97%; 6.3
+  half width 15 to 20: 2100; 69% / 85% / 93%; 8.4
+  half width 20 to 25: 7083; 62% / 80% / 88%; 9.9
+  half width 25 to 30: 12033; 54% / 72% / 83%; 11.8
+  half width 30 to 35: 10784; 48% / 65% / 77%; 13.3
+  half width 35 to 99: 9606; 40% / 56% / 70%; 15.9
+
+RULE (c): ADOPTED (2.7% of the numbers shown are followed by a reading below 90; asked for at most 5%)
+DONE 631 s
