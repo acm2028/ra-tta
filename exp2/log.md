@@ -274,6 +274,17 @@ counted, nothing more.
 - **Harm after taking out reading noise:** 4.6% of people (1.3 to 7.7%) are truly more than 2 mmHg worse than with the last reading held; 6.0% look so in the raw count of this analysis.
 - Nothing of the method was changed. The results only shape version 2 of the plan, which waits for the student's approval.
 
+## 2026-12-29: step N, the smaller version on other people (rules fixed before the run)
+
+- Why: step M removed the parts one at a time and on people who had been looked at three times. A plan may only propose the smaller version if all changes together hold on OTHER used people.
+- `17_small_version.py`, analysis only: the 376 used ICU patients of step E, network values as stored there (ECG and PPG). FULL is the method of steps I to M: 108 + 12 experts, 2% return, 14 numbers.
+  SMALL has 18 + 12 experts, no return, six numbers. Tested on artificial people first: there SMALL was clearly worse without own readings, because the numbers that describe the signal stay
+  as they were in surgery. The rule therefore also looks at people with few or no readings.
+- **Rules, before any result.** (a) SMALL is proposed if, with one reading an hour, SBP is at most 0.05 mmHg worse than FULL, upper end at most +0.10, people more than 2 mmHg worse than the last reading
+  held rise by at most 1 point, and with 0, 1, 2, 3 and 5 readings at the start SBP is at most 0.15 mmHg worse each time. If not, one part goes back, in this order: all 14 numbers, the 2% return,
+  108 experts; the first version that passes is proposed. (b) A repair of the range (factors learned on left-out volunteers, by number of own readings) is proposed if the 90% range of SBP then holds 86 to 94%
+  for 0, 1, 2, 3, 5 readings and for one an hour. (c) No decision: second look at "no own reading against a constant value".
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
