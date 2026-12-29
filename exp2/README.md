@@ -46,6 +46,8 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | `ra-tta-exp2-parts` (step K) | `14_parts.py` | code, minutes, `ra-tta-exp2-fresh-icu`, `ra-tta-exp2-real-icu` | 11 min |
 | `ra-tta-exp2-last-layer` (step L) | `15_last_layer.py` | code, minutes, `ra-tta-phase-4a`, `-6`, `-9` | 41 min |
 | `ra-tta-exp2-no-cuff` (step M) | `16_no_cuff.py` | code, minutes, `ra-tta-exp2-fresh-icu` | 9 min |
+| `ra-tta-exp2-small-version` (step N) | `17_small_version.py` | code, minutes, `ra-tta-exp2-real-icu` | 19 min |
+| `ra-tta-exp2-chart-numbers` | `18_chart_numbers.py` | `ra-tta-exp2-no-cuff`, `ra-tta-exp2-small-version` | 1 min |
 
 Step F (`09_age_and_guard.py`) was written but never run: step I answers its questions.
 

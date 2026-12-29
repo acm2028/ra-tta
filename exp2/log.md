@@ -285,6 +285,20 @@ counted, nothing more.
   108 experts; the first version that passes is proposed. (b) A repair of the range (factors learned on left-out volunteers, by number of own readings) is proposed if the 90% range of SBP then holds 86 to 94%
   for 0, 1, 2, 3, 5 readings and for one an hour. (c) No decision: second look at "no own reading against a constant value".
 
+## 2026-12-29: result of step N: the smaller version is NOT proposed, the repair of the range is not good enough yet
+
+- `17_small_version.py` (Kaggle `ra-tta-exp2-small-version` v1, 19 min), `results/pilot_n_small_version.txt`. The 376 used patients of step E, 312 with at least 8 readings.
+- **Rule (a) says: keep FULL.** SMALL fails everywhere (one reading an hour +0.10, +0.04 to +0.16; with 0 to 5 readings at the start +0.16 to +0.47). With all 14 numbers back it is as good as FULL with one
+  reading an hour (+0.02, -0.01 to +0.05; 7.2% of people harmed instead of 8.5%), but **with one, three and five readings at the start it is 0.16, 0.22 and 0.17 worse; allowed was 0.15.**
+- So step M, which only looked at one reading an hour, was too kind to the smaller version. People with few readings need the variants of speed and cuff noise. **Version 2 of the plan keeps 120 experts and 14 numbers.**
+- **The 2% return makes no difference** here either (same version with and without: +0.019 and +0.015 with one reading an hour, equal to two decimals with few readings). Step M found the same (0.00). It goes.
+- **Rule (b) fails.** The repair lifts the 90% range from 85 to 89% after one reading, but after five readings at the start it falls to 84.8% (asked for: 86 to 94%). Reason: the factor for "five or more" was
+  learned from people with a fresh reading every hour, not from people whose readings are old. The next try has to use the time since the last reading. Open until the worn development.
+- **Rule (c), second look, no own reading:** -0.08 mmHg (-0.42 to +0.27) against the constant value, DBP -0.49 (-0.74 to -0.24). The first look (step M) gave -0.26 (-0.84 to +0.33). Two groups agree: without an own cuff
+  reading there is no usable systolic number in intensive care.
+- **The first own reading again helps most:** -3.32 mmHg (-4.61 to -2.04); step M -1.98 (-3.09 to -0.81). FULL with 0 / 1 / 2 / 3 / 5 readings: 18.1 / 14.6 / 13.8 / 13.2 / 12.1; mean of the same readings 16.7 / 15.5 / 14.8 / 13.5.
+- `18_chart_numbers.py` only prints intervals for one chart of the plan from the saved errors of steps M and N.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

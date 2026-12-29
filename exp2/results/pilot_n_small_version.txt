@@ -1,0 +1,52 @@
+RULES, fixed on 29 December 2026 before any result of this script. They only decide what version 2 of the plan proposes; no code of the method is changed. (a) SMALL is proposed if, with one reading an hour, its SBP error is at most 0.05 mmHg above FULL, the upper end of the 95% interval at most +0.10, and people more than 2 mmHg worse     than the last reading held (SBP or DBP) rise by at most 1 point; and if with 0, 1, 2, 3 and 5 readings at the start its SBP error is at most 0.15 mmHg above FULL each time.     If not, one part goes back, in this order: all 14 numbers, the 2% return, 108 experts. The first version that passes is proposed. (b) The REPAIR is proposed if the 90% range of SBP of the proposed version then holds 86 to 94% for 0, 1, 2, 3 and 5 readings at the start and for one reading an hour. (c) No decision, second look at rule (a) of step M: error without an own reading against the constant value, in these other people.
+
+376 people of step E; surgery numbers learned (155 s)
+312 of them have at least 8 readings
+  SBP fold 1 done, 292 s
+  SBP fold 2 done, 410 s
+  SBP fold 3 done, 526 s
+  SBP fold 4 done, 641 s
+  DBP fold 1 done, 753 s
+  DBP fold 2 done, 867 s
+  DBP fold 3 done, 991 s
+  DBP fold 4 done, 1110 s
+
+N1. 376 people, one reading an hour, judged by the next cuff reading. Last reading held 11.6 / 8.4, mean of all own readings 11.8 / 8.2
+| version | SBP / DBP | SBP minus the last reading held (95% interval) | SBP minus FULL | DBP minus FULL | people more than 2 mmHg worse than holding | 90% range SBP: inside, half width |
+|---|---|---|---|---|---|---|
+| full | 10.6 / 7.5 | -1.03 (-1.26 to -0.81) | - | - | 8.5% | 89%, 22 |
+| small | 10.7 / 7.5 | -0.94 (-1.17 to -0.71) | +0.10 (+0.04 to +0.16) | +0.01 (-0.02 to +0.04) | 9.8% | 91%, 23 |
+| small + 14 numbers | 10.6 / 7.5 | -1.01 (-1.23 to -0.81) | +0.02 (-0.01 to +0.05) | +0.02 (+0.00 to +0.04) | 7.2% | 89%, 22 |
+| small + 14 numbers + return | 10.6 / 7.5 | -1.02 (-1.23 to -0.81) | +0.02 (-0.01 to +0.04) | +0.02 (-0.00 to +0.04) | 7.2% | 89%, 22 |
+
+N2. 312 people, the same later readings (sixth and later) for every row. Constant value 18.1 / 11.6
+| own readings at the start | FULL SBP / DBP | SMALL | SMALL + 14 numbers | mean of these readings | last of these |
+|---|---|---|---|---|---|
+| 0 | 18.1 / 11.0 | 18.2 / 11.0 | 18.1 / 11.1 | - | - |
+| 1 | 14.6 / 9.6 | 15.0 / 9.7 | 14.7 / 9.7 | 16.7 / 11.3 | 16.7 / 11.3 |
+| 2 | 13.8 / 9.5 | 14.1 / 9.8 | 13.9 / 9.7 | 15.5 / 10.6 | 16.3 / 11.4 |
+| 3 | 13.2 / 8.9 | 13.7 / 9.0 | 13.4 / 9.0 | 14.8 / 9.8 | 16.0 / 10.1 |
+| 5 | 12.1 / 7.9 | 12.3 / 8.0 | 12.2 / 8.0 | 13.5 / 8.7 | 14.4 / 9.2 |
+  rule (a), small: fails (one an hour: difference +0.097, upper end +0.158, people worse +1.3%; 0 / 1 / 2 / 3 / 5 readings at the start: +0.16 / +0.38 / +0.32 / +0.47 / +0.23)
+  rule (a), small + 14 numbers: fails (one an hour: difference +0.019, upper end +0.046, people worse -1.3%; 0 / 1 / 2 / 3 / 5 readings at the start: +0.00 / +0.16 / +0.13 / +0.22 / +0.17)
+  rule (a), small + 14 numbers + return: fails (one an hour: difference +0.015, upper end +0.043, people worse -1.3%; 0 / 1 / 2 / 3 / 5 readings at the start: +0.00 / +0.16 / +0.13 / +0.22 / +0.17)
+  proposed: FULL
+
+N3. The version 'small + 14 numbers' in detail
+| own readings at the start | minus the mean of these readings, SBP (95% interval) | minus the last of these | 90% range SBP before the repair: inside, half width | after |
+|---|---|---|---|---|
+| 0 | - | - | 90%, 38 | 89%, 36 |
+| 1 | -1.99 (-2.49 to -1.50) | -1.99 (-2.49 to -1.50) | 85%, 26 | 89%, 30 |
+| 2 | -1.63 (-2.05 to -1.23) | -2.44 (-3.06 to -1.85) | 86%, 26 | 87%, 27 |
+| 3 | -1.39 (-1.80 to -1.00) | -2.61 (-3.28 to -1.98) | 87%, 26 | 87%, 26 |
+| 5 | -1.29 (-1.70 to -0.89) | -2.13 (-2.76 to -1.55) | 87%, 24 | 85%, 22 |
+  rule (c), no own reading minus the constant value: SBP -0.08 (-0.42 to +0.27), DBP -0.49 (-0.74 to -0.24)
+  what one more reading buys (SBP): 0 to 1: -3.32 (-4.61 to -2.04); 1 to 2: -0.83 (-1.38 to -0.29); 2 to 3: -0.47 (-0.99 to +0.04); 3 to 5: -1.20 (-1.71 to -0.70)
+  one reading an hour: range before the repair 89%, 22; after 90%, 22
+  rule (b), small: fails (0 at the start 89.9%, 1 at the start 87.5%, 2 at the start 87.1%, 3 at the start 84.7%, 5 at the start 79.6%, one an hour 90.9%); DBP 0 90%, 1 91%, 2 88%, 3 87%, 5 82%, one an hour 90%
+    factors on the half width, SBP, by 0 | 1 | 2 | 3-4 | 5 or more own readings, four folds: [0.92, 1.09, 1.14, 1.03, 0.89] ; [1.0, 1.17, 1.07, 1.11, 0.8] ; [0.96, 1.16, 1.05, 0.98, 0.87] ; [0.95, 1.1, 1.13, 0.97, 0.95]
+    factors on the half width, DBP, by 0 | 1 | 2 | 3-4 | 5 or more own readings, four folds: [1.06, 1.44, 1.25, 1.1, 0.86] ; [0.97, 1.07, 1.14, 1.05, 0.84] ; [0.94, 1.11, 0.91, 0.93, 0.82] ; [1.01, 1.33, 1.11, 1.07, 0.87]
+  rule (b), small + 14 numbers: fails (0 at the start 89.2%, 1 at the start 89.2%, 2 at the start 87.2%, 3 at the start 87.2%, 5 at the start 84.8%, one an hour 89.5%); DBP 0 90%, 1 92%, 2 89%, 3 88%, 5 81%, one an hour 90%
+    factors on the half width, SBP, by 0 | 1 | 2 | 3-4 | 5 or more own readings, four folds: [0.91, 1.02, 1.01, 0.96, 0.88] ; [0.99, 1.2, 1.07, 1.06, 0.86] ; [0.96, 1.21, 1.02, 0.99, 0.99] ; [0.93, 1.1, 1.1, 1.01, 0.98]
+    factors on the half width, DBP, by 0 | 1 | 2 | 3-4 | 5 or more own readings, four folds: [1.11, 1.47, 1.25, 1.07, 0.8] ; [0.98, 1.07, 1.16, 1.06, 0.82] ; [0.97, 1.13, 0.93, 0.95, 0.83] ; [1.03, 1.35, 1.14, 1.09, 0.88]
+DONE 1111 s
