@@ -8,7 +8,7 @@ none later, one an hour, one every four hours. From their errors a factor on the
   smooth: the logarithm of the factor is a straight line in log(1 + hours since the last reading), with its own level for each number of own readings
 Step N failed because it did not look at the age of the last reading and let the range become narrower.
 
-RULES, fixed on 30 December 2026 before any result of this script.
+RULES, fixed on 29 December 2026 before any result of this script.
 (a) Choice, on the 376 used ICU patients of step E: of the two repairs the one whose 90% range of SBP is closest to 90% in its worst group. Groups: 0, 1, 2, 3, 5 readings at the
     start, one an hour, one every four hours, last reading under 1 h, 1 to 4 h, over 4 h old. If they differ by less than half a point there, the one with the narrower range.
 (b) Check, once, on the 399 used ICU patients of step J (PPG alone): the chosen repair is adopted for the plan if the range holds 85 to 95% of the SBP readings in every one of these

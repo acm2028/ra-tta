@@ -311,7 +311,7 @@ counted, nothing more.
 - Newly found worn sets: CAS-BP Dataset-1 (1,272 people, smartwatch, four days in three weeks, on request), the 672 other people of Aurora-BP, the Shanghai ring cohort (86 people, on request). CRHE is open now on GitHub
   (29 people; only the structure was looked at). Warwick has no PPG and leaves the plan.
 
-## 2026-12-30: review of version 2 by ChatGPT, and step O (rules fixed before the run)
+## 2026-12-29: review of version 2 by ChatGPT, and step O (rules fixed before the run)
 
 - The student sent a second review of version 2, asked for a version 3 with the true points in it, and asked for the IoT part to leave the plan. Two of its points need numbers: the 90% range that is too narrow
   (84 to 87% after one to five readings) and a rule that says when no number may be shown because pressure may be low.
