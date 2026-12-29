@@ -311,6 +311,18 @@ counted, nothing more.
 - Newly found worn sets: CAS-BP Dataset-1 (1,272 people, smartwatch, four days in three weeks, on request), the 672 other people of Aurora-BP, the Shanghai ring cohort (86 people, on request). CRHE is open now on GitHub
   (29 people; only the structure was looked at). Warwick has no PPG and leaves the plan.
 
+## 2026-12-30: review of version 2 by ChatGPT, and step O (rules fixed before the run)
+
+- The student sent a second review of version 2, asked for a version 3 with the true points in it, and asked for the IoT part to leave the plan. Two of its points need numbers: the 90% range that is too narrow
+  (84 to 87% after one to five readings) and a rule that says when no number may be shown because pressure may be low.
+- `19_range_and_low.py`, analysis only, on people already used: choice on the 376 of step E, check once on the 399 of step J (PPG alone). Method as in version 2 (108 + 12 experts, 14 numbers, no return). New against
+  step N: the factor on the range also depends on the age of the last reading, the range is never made narrower, it is learned from volunteers in every schedule (0, 1, 2, 3, 5 readings at the start; one an hour; one
+  every four hours), and it allows for the small number of volunteers. Two ways to learn it: cells, or a smooth line.
+- **Rules, before any result.** (a) Choice on the 376: the way whose 90% range of SBP is closest to 90% in its worst group (0, 1, 2, 3, 5 at the start; one an hour; one every four hours; last reading under 1 h, 1 to 4 h,
+  over 4 h old); if they differ by less than half a point, the one with the narrower range. (b) Check on the 399: adopted if the range holds 85 to 95% in every one of these groups, the limits of version 2. (c) "No
+  number if the lower end of the repaired range is below 90 mmHg" is adopted if, with one reading an hour, at most 5% of the numbers shown are followed by a cuff reading below 90 mmHg.
+- Tested on artificial people first (they fit the model, so their ranges hold 92 to 96% before and after).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
