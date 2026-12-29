@@ -323,6 +323,39 @@ counted, nothing more.
   number if the lower end of the repaired range is below 90 mmHg" is adopted if, with one reading an hour, at most 5% of the numbers shown are followed by a cuff reading below 90 mmHg.
 - Tested on artificial people first (they fit the model, so their ranges hold 92 to 96% before and after).
 
+## 2026-12-29: result of step O: the range is repaired, the rule for low pressure is adopted
+
+- `19_range_and_low.py` (Kaggle `ra-tta-exp2-range-and-low` v1, 11 min), `results/pilot_o_range.txt`. Details from the saved estimates, which decide nothing: `20_range_details.py` (Kaggle
+  `ra-tta-exp2-range-details` v1, 1 min), `results/pilot_o_details.txt`.
+- **Rule (a):** on the 376 both repairs are 3.3 points off in their worst group. The smooth one is narrower (mean half width 29.4 against 29.9 mmHg) and is taken.
+- **Rule (b) PASSES:** on the 399, PPG alone, the range holds 91.7 to 93.4% of the SBP readings in all ten groups (before 87.1 to 91.3%), DBP 91.2 to 93.9%. Mean half width 26.2 before, 30.6 mmHg after.
+  6 to 11% of people still have fewer than 75% of their readings inside.
+- Before the repair this run gives 87 to 89% after one to five readings, step M gave 84 to 87%. The code of the method is the same (compared line by line; the only difference is the 2% return, which changes
+  nothing). Other volunteers were drawn, so the width depends on who teaches. The 20 draws planned for the development will show how much.
+- **Rule (c) ADOPTED:** with one reading an hour 2.7% of the numbers shown are followed by a cuff reading below 90 mmHg, against 10.5% without the rule, and 88% of the readings below 90 come while no number is
+  shown. **Its price: no number in 54% of the moments.** By the usual pressure of the person: below 100 95%, 100 to 110 80%, 110 to 120 52%, 120 to 130 18%, above 5 to 6%. After one single reading at the
+  start the share is 5.3%, just above the 5%. In people whose usual pressure is below 100 the few numbers left are often wrong (29% are followed by a reading below 90).
+- **Both display rules together** (lower end below 90, or half width above 30 mmHg): no number in 63% of the moments with one reading an hour, 78% with one every four hours, 96% after one reading at the start
+  (the 376: 55, 67 and 84%). At the moments shown, one an hour, the error is 10.2 mmHg against 11.1 for the last reading kept.
+- **The width tells how good a number is:** error 6.3 / 8.4 / 9.9 / 11.8 / 13.3 / 15.9 mmHg for a half width under 15 / to 20 / to 25 / to 30 / to 35 / wider.
+- **Correction of a sentence in version 2:** "12 mmHg too much when pressure falls below 100" is the mean over ALL next readings below 100. Counted apart (one reading an hour): the last one was below 100 too, method +5.3,
+  last reading kept -0.6; a real fall from 100 or more, method +20.5, kept +22.4. Known at the time (last reading below 100): method -1.0, kept -7.8.
+- New weak point: after a last reading of 140 or more 86 to 89% lie inside and 9 to 12% fall below the range. The method follows high readings a little too far. To look at in the development.
+- Nothing of the method's shared code was changed. The repair is written in the script of step O and moves into the shared code only after the approval.
+
+## 2026-12-30: version 3 of the plan written, waiting for approval
+
+- claude.ai document "Experiment 2: the plan (version 3)", three tabs: Plan (14 short sections), What changed (the eight points of the review, errors of version 2, what left, what is new), Evidence so far. Versions 1 and 2
+  stay as they were.
+- **The review (ChatGPT, eight points) is right in substance.** The rule for low pressure was missing; the other points were there, but unclear, too short or not solved. All eight are in version 3. The method is not redesigned.
+- **IoT is out** (chain, small processor, data sent, title words). Title: "Adaptive Machine Learning for Non-Stationary Wearable Blood Pressure Monitoring: One Model With or Without a Cuff".
+- **Errors of version 2 that the review did not see:** the 12 mmHg sentence; the simple guess did not get the question about medicine; the last reading kept is too weak a rival in daily life (now the best simple rule);
+  question 3 took its level from people measured with another kind of cuff (now 50 of the 672 teach, 622 are judged); the 672 were to be fetched early, which would close the journals that review the plan first; Boston was
+  called another place although the development patients come from the same hospital; a noisy test of strong changes; arterial-line groups without a use.
+- **About 2,000 usable people in Boston** rests on the count of 28 December: 55 of 60 never-used records had at least five cuff values in 24 hours. In steps E and J only half of the used people were usable, because they had been
+  chosen in experiment 1 for their arterial line and often have few cuff readings.
+- **Not done before approval:** no split of Aurora-BP, no download of the 672, no locked file fetched, no shared code changed. First step after the yes: does the network follow and help on the forearm of the 200 (section 8)?
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

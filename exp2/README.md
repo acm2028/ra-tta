@@ -2,7 +2,8 @@
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
 and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: groundwork done; the method passed its check with real cuff
-readings on patients already used; without any own cuff reading it may not show a number (step M). Version 2 of the plan waits for approval. Nothing is locked.**
+readings on patients already used; without any own cuff reading it may not show a number (step M); its 90% range is repaired and a rule for low pressure is adopted
+(step O). Version 3 of the plan waits for approval. Nothing is locked.**
 
 Everything of experiment 2 lives in this folder and on the branch `experiment-2`. Nothing of experiment 1 is changed: not its scripts, not
 `configs/fasttrack.yaml`, not `docs/final_test_rules.md`, and none of its Kaggle notebooks is run again.
@@ -48,6 +49,8 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | `ra-tta-exp2-no-cuff` (step M) | `16_no_cuff.py` | code, minutes, `ra-tta-exp2-fresh-icu` | 9 min |
 | `ra-tta-exp2-small-version` (step N) | `17_small_version.py` | code, minutes, `ra-tta-exp2-real-icu` | 19 min |
 | `ra-tta-exp2-chart-numbers` | `18_chart_numbers.py` | `ra-tta-exp2-no-cuff`, `ra-tta-exp2-small-version` | 1 min |
+| `ra-tta-exp2-range-and-low` (step O) | `19_range_and_low.py` | code, minutes, `ra-tta-exp2-real-icu`, `ra-tta-exp2-fresh-icu` | 11 min |
+| `ra-tta-exp2-range-details` | `20_range_details.py` | `ra-tta-exp2-range-and-low` | 1 min |
 
 Step F (`09_age_and_guard.py`) was written but never run: step I answers its questions.
 

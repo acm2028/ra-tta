@@ -1,0 +1,139 @@
+===== choice: 376 people, SBP =====
+D1. no number if the lower end is below 90, or if the range is wider than the limit to each side
+| schedule | limit of the width | without a number, all reasons | because of the lower end | because of the width alone | error shown | error not shown | error of the last reading kept, same moments as shown | shown and followed by a reading below 90 |
+|---|---|---|---|---|---|---|---|---|
+| one an hour | 25 | 71% | 47% | 25% | 8.6 (2244) | 10.8 | 9.2 | 1.4% |
+| one an hour | 30 | 55% | 47% | 9% | 9.9 (3295) | 10.4 | 10.5 | 1.7% |
+| one an hour | 35 | 49% | 47% | 2% | 10.5 (3793) | 9.8 | 11.3 | 1.7% |
+| one an hour | none | 47% | 47% | 0% | 10.7 (3937) | 9.5 | 11.8 | 1.8% |
+| one every four hours | 25 | 88% | 50% | 37% | 9.9 (934) | 12.8 | 10.7 | 2.4% |
+| one every four hours | 30 | 67% | 50% | 16% | 12.1 (2381) | 12.6 | 13.0 | 2.4% |
+| one every four hours | 35 | 55% | 50% | 5% | 13.3 (3233) | 11.9 | 14.7 | 2.7% |
+| one every four hours | none | 50% | 50% | 0% | 13.9 (3609) | 11.2 | 15.7 | 2.6% |
+| 1 at the start | 25 | 100% | fewer than 50 numbers shown |
+| 1 at the start | 30 | 84% | 55% | 29% | 15.4 (876) | 14.3 | 15.7 | 3.5% |
+| 1 at the start | 35 | 64% | 55% | 9% | 15.9 (2070) | 13.8 | 17.9 | 3.3% |
+| 1 at the start | none | 55% | 55% | 0% | 16.9 (2652) | 12.6 | 20.3 | 3.4% |
+| 2 at the start | 25 | 93% | 52% | 41% | 12.0 (372) | 14.0 | 13.0 | 4.6% |
+| 2 at the start | 30 | 70% | 52% | 17% | 14.3 (1673) | 13.8 | 16.3 | 3.0% |
+| 2 at the start | 35 | 60% | 52% | 8% | 14.8 (2283) | 13.4 | 17.5 | 2.4% |
+| 2 at the start | none | 52% | 52% | 0% | 15.4 (2738) | 12.7 | 19.2 | 2.4% |
+| 3 at the start | 25 | 83% | 51% | 32% | 11.8 (970) | 13.9 | 13.0 | 4.3% |
+| 3 at the start | 30 | 67% | 51% | 17% | 13.3 (1902) | 13.7 | 14.9 | 2.7% |
+| 3 at the start | 35 | 59% | 51% | 9% | 14.1 (2412) | 13.2 | 16.0 | 2.6% |
+| 3 at the start | none | 51% | 51% | 0% | 14.9 (2906) | 12.5 | 18.0 | 2.5% |
+| 5 at the start | 25 | 74% | 49% | 25% | 10.3 (1453) | 13.3 | 11.1 | 1.7% |
+| 5 at the start | 30 | 62% | 49% | 13% | 11.6 (2189) | 13.1 | 12.9 | 1.8% |
+| 5 at the start | 35 | 54% | 49% | 5% | 12.7 (2688) | 12.4 | 14.4 | 1.8% |
+| 5 at the start | none | 49% | 49% | 0% | 13.4 (3029) | 11.8 | 15.4 | 2.1% |
+The width alone, every schedule with own readings: error where the range is at most 30 to each side against wider ones
+  at most 30: 25846 moments, 373 people, error 11.3, within 10 / 15 / 20 mmHg 55% / 73% / 84%
+  wider: 14220 moments, 318 people, error 15.3, within 10 / 15 / 20 mmHg 42% / 59% / 72%
+D2. by the usual pressure of the person: moments without a number because of the lower end (every person counts the same), shown numbers followed by a reading below 90, readings below 90 without any rule
+  one an hour, usual 0 to 100: 71 people; without a number 95%; shown and then below 90 25.9% of 58; below 90 at all 35.2%
+  one an hour, usual 100 to 110: 83 people; without a number 76%; shown and then below 90 6.0% of 529; below 90 at all 9.0%
+  one an hour, usual 110 to 120: 70 people; without a number 41%; shown and then below 90 1.8% of 887; below 90 at all 3.5%
+  one an hour, usual 120 to 130: 71 people; without a number 21%; shown and then below 90 0.6% of 942; below 90 at all 1.2%
+  one an hour, usual 130 to 140: 42 people; without a number 3%; shown and then below 90 0.3% of 679; below 90 at all 0.3%
+  one an hour, usual 140 to 400: 39 people; without a number 0%; shown and then below 90 0.1% of 842; below 90 at all 0.1%
+  one every four hours, usual 0 to 100: 71 people; without a number 95%; shown and then below 90 nan% of 45; below 90 at all 35.2%
+  one every four hours, usual 100 to 110: 83 people; without a number 79%; shown and then below 90 12.5% of 457; below 90 at all 9.0%
+  one every four hours, usual 110 to 120: 70 people; without a number 49%; shown and then below 90 2.6% of 738; below 90 at all 3.5%
+  one every four hours, usual 120 to 130: 71 people; without a number 27%; shown and then below 90 0.8% of 868; below 90 at all 1.2%
+  one every four hours, usual 130 to 140: 42 people; without a number 5%; shown and then below 90 0.3% of 678; below 90 at all 0.3%
+  one every four hours, usual 140 to 400: 39 people; without a number 3%; shown and then below 90 0.1% of 823; below 90 at all 0.1%
+D3. share inside, below the lower end, above the upper end, by the last own reading
+  one an hour, last below 100: 174 people; inside 92.1%; below 1.3%; above 6.6%
+  one an hour, last 100 to 139: 337 people; inside 92.2%; below 4.4%; above 3.4%
+  one an hour, last 140 or more: 129 people; inside 87.4%; below 10.2%; above 2.4%
+  one an hour, all: 376 people; inside 92.3%; below 4.4%; above 3.3%
+  one every four hours, last below 100: 126 people; inside 93.7%; below 0.9%; above 5.4%
+  one every four hours, last 100 to 139: 302 people; inside 92.0%; below 4.4%; above 3.7%
+  one every four hours, last 140 or more: 106 people; inside 88.2%; below 9.8%; above 1.9%
+  one every four hours, all: 376 people; inside 91.8%; below 4.7%; above 3.4%
+  1 at the start, last below 100: 63 people; inside 93.6%; below 1.4%; above 5.0%
+  1 at the start, last 100 to 139: 178 people; inside 92.7%; below 4.0%; above 3.2%
+  1 at the start, last 140 or more: 71 people; inside 89.1%; below 9.0%; above 1.9%
+  1 at the start, all: 312 people; inside 92.1%; below 4.6%; above 3.3%
+  3 at the start, last below 100: 71 people; inside 93.6%; below 1.6%; above 4.8%
+  3 at the start, last 100 to 139: 176 people; inside 91.9%; below 5.5%; above 2.6%
+  3 at the start, last 140 or more: 65 people; inside 89.0%; below 8.1%; above 2.9%
+  3 at the start, all: 312 people; inside 91.7%; below 5.2%; above 3.2%
+D4. inside, every person / every reading counts the same, before and after the repair
+  no own reading: before 91.0% / 91.5%; after 93.3% / 93.4%
+  one an hour: before 89.2% / 89.6%; after 92.3% / 92.7%
+  one every four hours: before 88.0% / 87.8%; after 91.8% / 91.9%
+  1 at the start: before 87.6% / 87.2%; after 92.1% / 91.4%
+  2 at the start: before 88.6% / 88.2%; after 91.2% / 90.6%
+  3 at the start: before 89.1% / 88.6%; after 91.7% / 90.9%
+  5 at the start: before 88.3% / 88.1%; after 90.5% / 90.2%
+
+===== check: 399 people, SBP =====
+D1. no number if the lower end is below 90, or if the range is wider than the limit to each side
+| schedule | limit of the width | without a number, all reasons | because of the lower end | because of the width alone | error shown | error not shown | error of the last reading kept, same moments as shown | shown and followed by a reading below 90 |
+|---|---|---|---|---|---|---|---|---|
+| one an hour | 25 | 76% | 54% | 22% | 9.4 (2090) | 10.9 | 10.1 | 2.5% |
+| one an hour | 30 | 63% | 54% | 9% | 10.2 (3072) | 10.7 | 11.1 | 2.7% |
+| one an hour | 35 | 57% | 54% | 3% | 10.9 (3504) | 10.3 | 12.0 | 2.7% |
+| one an hour | none | 54% | 54% | 0% | 11.4 (3723) | 9.8 | 12.9 | 2.7% |
+| one every four hours | 25 | 90% | 61% | 30% | 9.7 (783) | 12.6 | 10.3 | 2.2% |
+| one every four hours | 30 | 78% | 61% | 17% | 11.4 (1786) | 12.6 | 12.6 | 3.1% |
+| one every four hours | 35 | 68% | 61% | 7% | 12.8 (2516) | 12.2 | 14.5 | 3.5% |
+| one every four hours | none | 61% | 61% | 0% | 14.1 (3083) | 11.2 | 16.6 | 3.4% |
+| 1 at the start | 25 | 100% | fewer than 50 numbers shown |
+| 1 at the start | 30 | 96% | 69% | 26% | 15.0 (243) | 14.3 | 17.3 | 9.5% |
+| 1 at the start | 35 | 86% | 69% | 16% | 15.6 (821) | 14.2 | 19.2 | 7.3% |
+| 1 at the start | none | 69% | 69% | 0% | 17.5 (1903) | 13.0 | 23.1 | 5.3% |
+| 2 at the start | 25 | 96% | 64% | 32% | 15.2 (230) | 13.6 | 15.4 | 11.3% |
+| 2 at the start | 30 | 82% | 64% | 18% | 13.2 (985) | 13.7 | 14.8 | 5.5% |
+| 2 at the start | 35 | 72% | 64% | 8% | 13.9 (1700) | 13.6 | 16.6 | 5.0% |
+| 2 at the start | none | 64% | 64% | 0% | 15.6 (2183) | 12.6 | 19.3 | 4.9% |
+| 3 at the start | 25 | 92% | 64% | 28% | 11.3 (407) | 13.2 | 11.6 | 3.7% |
+| 3 at the start | 30 | 78% | 64% | 14% | 12.2 (1287) | 13.3 | 13.8 | 4.3% |
+| 3 at the start | 35 | 69% | 64% | 5% | 13.3 (1827) | 13.0 | 15.8 | 4.1% |
+| 3 at the start | none | 64% | 64% | 0% | 14.1 (2160) | 12.6 | 17.9 | 3.5% |
+| 5 at the start | 25 | 83% | 61% | 21% | 10.7 (961) | 12.6 | 12.0 | 3.1% |
+| 5 at the start | 30 | 71% | 61% | 10% | 11.6 (1692) | 12.6 | 13.5 | 3.3% |
+| 5 at the start | 35 | 66% | 61% | 5% | 11.9 (2021) | 12.5 | 14.4 | 3.0% |
+| 5 at the start | none | 61% | 61% | 0% | 12.7 (2319) | 12.1 | 15.2 | 2.8% |
+The width alone, every schedule with own readings: error where the range is at most 30 to each side against wider ones
+  at most 30: 21368 moments, 391 people, error 10.8, within 10 / 15 / 20 mmHg 59% / 76% / 86%
+  wider: 20390 moments, 380 people, error 14.6, within 10 / 15 / 20 mmHg 44% / 61% / 74%
+D2. by the usual pressure of the person: moments without a number because of the lower end (every person counts the same), shown numbers followed by a reading below 90, readings below 90 without any rule
+  one an hour, usual 0 to 100: 81 people; without a number 95%; shown and then below 90 28.6% of 77; below 90 at all 36.3%
+  one an hour, usual 100 to 110: 95 people; without a number 80%; shown and then below 90 7.7% of 465; below 90 at all 8.9%
+  one an hour, usual 110 to 120: 83 people; without a number 52%; shown and then below 90 3.4% of 789; below 90 at all 4.5%
+  one an hour, usual 120 to 130: 74 people; without a number 18%; shown and then below 90 1.0% of 1307; below 90 at all 1.2%
+  one an hour, usual 130 to 140: 33 people; without a number 5%; shown and then below 90 0.0% of 561; below 90 at all 0.0%
+  one an hour, usual 140 to 400: 33 people; without a number 6%; shown and then below 90 0.6% of 524; below 90 at all 0.6%
+  one every four hours, usual 0 to 100: 81 people; without a number 93%; shown and then below 90 38.0% of 100; below 90 at all 36.3%
+  one every four hours, usual 100 to 110: 95 people; without a number 83%; shown and then below 90 10.6% of 385; below 90 at all 8.9%
+  one every four hours, usual 110 to 120: 83 people; without a number 66%; shown and then below 90 2.6% of 544; below 90 at all 4.5%
+  one every four hours, usual 120 to 130: 74 people; without a number 36%; shown and then below 90 1.0% of 1036; below 90 at all 1.2%
+  one every four hours, usual 130 to 140: 33 people; without a number 15%; shown and then below 90 0.0% of 495; below 90 at all 0.0%
+  one every four hours, usual 140 to 400: 33 people; without a number 8%; shown and then below 90 0.6% of 523; below 90 at all 0.6%
+D3. share inside, below the lower end, above the upper end, by the last own reading
+  one an hour, last below 100: 229 people; inside 92.4%; below 2.5%; above 5.1%
+  one an hour, last 100 to 139: 354 people; inside 91.2%; below 5.4%; above 3.3%
+  one an hour, last 140 or more: 137 people; inside 88.5%; below 9.4%; above 2.1%
+  one an hour, all: 399 people; inside 92.3%; below 4.6%; above 3.2%
+  one every four hours, last below 100: 167 people; inside 93.8%; below 1.5%; above 4.7%
+  one every four hours, last 100 to 139: 312 people; inside 93.8%; below 4.1%; above 2.1%
+  one every four hours, last 140 or more: 101 people; inside 86.9%; below 11.3%; above 1.8%
+  one every four hours, all: 399 people; inside 92.5%; below 4.5%; above 3.0%
+  1 at the start, last below 100: 64 people; inside 95.0%; below 0.1%; above 4.8%
+  1 at the start, last 100 to 139: 209 people; inside 94.3%; below 3.4%; above 2.3%
+  1 at the start, last 140 or more: 67 people; inside 86.3%; below 12.2%; above 1.5%
+  1 at the start, all: 340 people; inside 92.9%; below 4.5%; above 2.6%
+  3 at the start, last below 100: 84 people; inside 93.2%; below 2.0%; above 4.8%
+  3 at the start, last 100 to 139: 210 people; inside 93.4%; below 3.7%; above 2.9%
+  3 at the start, last 140 or more: 46 people; inside 86.3%; below 9.9%; above 3.9%
+  3 at the start, all: 340 people; inside 92.4%; below 4.1%; above 3.5%
+D4. inside, every person / every reading counts the same, before and after the repair
+  no own reading: before 91.3% / 91.7%; after 93.4% / 93.8%
+  one an hour: before 88.8% / 89.2%; after 92.3% / 92.4%
+  one every four hours: before 87.6% / 88.1%; after 92.5% / 92.7%
+  1 at the start: before 87.1% / 87.4%; after 92.9% / 93.3%
+  2 at the start: before 88.3% / 88.6%; after 91.7% / 92.5%
+  3 at the start: before 88.8% / 89.0%; after 92.4% / 92.6%
+  5 at the start: before 89.1% / 88.6%; after 92.5% / 92.1%
