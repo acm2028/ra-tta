@@ -296,8 +296,20 @@ counted, nothing more.
   learned from people with a fresh reading every hour, not from people whose readings are old. The next try has to use the time since the last reading. Open until the worn development.
 - **Rule (c), second look, no own reading:** -0.08 mmHg (-0.42 to +0.27) against the constant value, DBP -0.49 (-0.74 to -0.24). The first look (step M) gave -0.26 (-0.84 to +0.33). Two groups agree: without an own cuff
   reading there is no usable systolic number in intensive care.
-- **The first own reading again helps most:** -3.32 mmHg (-4.61 to -2.04); step M -1.98 (-3.09 to -0.81). FULL with 0 / 1 / 2 / 3 / 5 readings: 18.1 / 14.6 / 13.8 / 13.2 / 12.1; mean of the same readings 16.7 / 15.5 / 14.8 / 13.5.
+- **The first own reading again helps most:** FULL goes from 18.06 to 14.58 mmHg (-3.48); the version with 30 experts and 14 numbers -3.32 (-4.61 to -2.04); step M -1.98 (-3.09 to -0.81). FULL with 0 / 1 / 2 / 3 / 5
+  readings: 18.1 / 14.6 / 13.8 / 13.2 / 12.1; mean of the same readings 16.7 / 15.5 / 14.8 / 13.5.
 - `18_chart_numbers.py` only prints intervals for one chart of the plan from the saved errors of steps M and N.
+
+## 2026-12-29: version 2 of the plan written, waiting for approval
+
+- claude.ai document "Experiment 2: revised proposal (version 2)" with five tabs: Proposal (sections A to S), What changed (against version 1, and the check of the review text from ChatGPT), With and
+  without a cuff, Wearable data check (ten questions for every worn set), Mails to send (nothing sent). Version 1 stays as it was.
+- New title: "Adaptive Machine Learning for Non-Stationary Wearable Blood Pressure Monitoring in IoT Healthcare Systems: One Model With or Without a Cuff".
+- **Three main questions** instead of one: (1) with cuff readings at the bedside (Boston), (2) with cuff readings on a worn sensor (348 locked people of Aurora-BP), (3) without any own cuff reading (the 672 people of
+  the two-visit part of Aurora-BP, never downloaded) against a simple guess from age, sex, body size, known high blood pressure and time of day. Holm's correction.
+- **Not done before approval:** no code of the method changed, no split of Aurora-BP drawn, no locked file fetched.
+- Newly found worn sets: CAS-BP Dataset-1 (1,272 people, smartwatch, four days in three weeks, on request), the 672 other people of Aurora-BP, the Shanghai ring cohort (86 people, on request). CRHE is open now on GitHub
+  (29 people; only the structure was looked at). Warwick has no PPG and leaves the plan.
 
 ## Notes on data care
 
