@@ -1,0 +1,107 @@
+===== choice: 376 people, SBP =====
+
+one an hour: 7685 moments, 756 readings below 90 of 150 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 756 readings, 150 people | 10% (72 of 756) | 8% (57 of 756) | 128, 81, 133
+  last own reading below 90: 349 readings, 80 people | 0% (0 of 349) | 0% (0 of 349) | fewer than 10 people
+  last own reading 90 to 99: 201 readings, 73 people | 0% (0 of 201) | 0% (0 of 201) | fewer than 10 people
+  last own reading 100 to 119: 145 readings, 71 people | 15% (22 of 145) | 14% (21 of 145) | 113, 83, 111
+  last own reading 120 or more: 61 readings, 36 people | 82% (50 of 61) | 59% (36 of 61) | 135, 80, 143
+  last own reading 100 or more (a real fall): 206 readings, 99 people | 35% (72 of 206) | 28% (57 of 206) | 128, 81, 133
+F2 moments without a number because of low pressure: 3748, followed by a reading below 90: 18% (684 of 3748); below 100: 44% (1662 of 3748)
+F3 falls of 20 mmHg or more below the last own reading: 708, 231 people; a number is shown at 75% (529 of 708), with both rules 50% (354 of 708); the device is 25 mmHg too high on average, the last reading kept 32; inside the range 61% (433 of 708)
+F3 falls of 30 mmHg or more below the last own reading: 289, 128 people; a number is shown at 78% (226 of 289), with both rules 46% (133 of 289); the device is 34 mmHg too high on average, the last reading kept 44; inside the range 39% (114 of 289)
+F4 people with a reading below 90: 150; at least one of them while a number was shown: 29% (43 of 150), with both rules 26% (39 of 150)
+
+one every four hours: 7685 moments, 756 readings below 90 of 150 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 756 readings, 150 people | 13% (95 of 756) | 8% (58 of 756) | 131, 82, 136
+  last own reading below 90: 276 readings, 56 people | 0% (0 of 276) | 0% (0 of 276) | fewer than 10 people
+  last own reading 90 to 99: 165 readings, 47 people | 0% (0 of 165) | 0% (0 of 165) | fewer than 10 people
+  last own reading 100 to 119: 226 readings, 68 people | 8% (17 of 226) | 8% (17 of 226) | fewer than 10 people
+  last own reading 120 or more: 89 readings, 37 people | 88% (78 of 89) | 46% (41 of 89) | 135, 82, 141
+  last own reading 100 or more (a real fall): 315 readings, 101 people | 30% (95 of 315) | 18% (58 of 315) | 131, 82, 136
+F2 moments without a number because of low pressure: 4076, followed by a reading below 90: 16% (661 of 4076); below 100: 40% (1621 of 4076)
+F3 falls of 20 mmHg or more below the last own reading: 1078, 229 people; a number is shown at 76% (822 of 1078), with both rules 34% (367 of 1078); the device is 26 mmHg too high on average, the last reading kept 33; inside the range 67% (723 of 1078)
+F3 falls of 30 mmHg or more below the last own reading: 516, 130 people; a number is shown at 83% (429 of 516), with both rules 27% (139 of 516); the device is 34 mmHg too high on average, the last reading kept 43; inside the range 45% (231 of 516)
+F4 people with a reading below 90: 150; at least one of them while a number was shown: 27% (41 of 150), with both rules 19% (29 of 150)
+
+3 at the start: 6174 moments, 597 readings below 90 of 123 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 597 readings, 123 people | 12% (74 of 597) | 9% (52 of 597) | 126, 83, 130
+  last own reading below 90: 200 readings, 31 people | 0% (0 of 200) | 0% (0 of 200) | fewer than 10 people
+  last own reading 90 to 99: 137 readings, 22 people | 0% (0 of 137) | 0% (0 of 137) | fewer than 10 people
+  last own reading 100 to 119: 189 readings, 46 people | 13% (25 of 189) | 12% (23 of 189) | fewer than 10 people
+  last own reading 120 or more: 71 readings, 24 people | 69% (49 of 71) | 41% (29 of 71) | 131, 82, 138
+  last own reading 100 or more (a real fall): 260 readings, 70 people | 28% (74 of 260) | 20% (52 of 260) | 126, 83, 130
+F2 moments without a number because of low pressure: 3268, followed by a reading below 90: 16% (523 of 3268); below 100: 40% (1297 of 3268)
+F3 falls of 20 mmHg or more below the last own reading: 1202, 173 people; a number is shown at 74% (886 of 1202), with both rules 38% (451 of 1202); the device is 24 mmHg too high on average, the last reading kept 33; inside the range 74% (888 of 1202)
+F3 falls of 30 mmHg or more below the last own reading: 588, 102 people; a number is shown at 80% (468 of 588), with both rules 29% (170 of 588); the device is 30 mmHg too high on average, the last reading kept 43; inside the range 59% (346 of 588)
+F4 people with a reading below 90: 123; at least one of them while a number was shown: 21% (26 of 123), with both rules 15% (18 of 123)
+
+1 at the start: 6174 moments, 597 readings below 90 of 123 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 597 readings, 123 people | 15% (90 of 597) | 5% (31 of 597) | 131, 83, 139
+  last own reading below 90: 138 readings, 24 people | 0% (0 of 138) | 0% (0 of 138) | fewer than 10 people
+  last own reading 90 to 99: 130 readings, 22 people | 0% (0 of 130) | 0% (0 of 130) | fewer than 10 people
+  last own reading 100 to 119: 238 readings, 48 people | 0% (1 of 238) | 0% (0 of 238) | fewer than 10 people
+  last own reading 120 or more: 91 readings, 29 people | 98% (89 of 91) | 34% (31 of 91) | 131, 83, 139
+  last own reading 100 or more (a real fall): 329 readings, 77 people | 27% (90 of 329) | 9% (31 of 329) | 131, 83, 139
+F2 moments without a number because of low pressure: 3522, followed by a reading below 90: 14% (507 of 3522); below 100: 37% (1306 of 3522)
+F3 falls of 20 mmHg or more below the last own reading: 1327, 178 people; a number is shown at 75% (994 of 1327), with both rules 13% (174 of 1327); the device is 25 mmHg too high on average, the last reading kept 33; inside the range 77% (1017 of 1327)
+F3 falls of 30 mmHg or more below the last own reading: 633, 98 people; a number is shown at 92% (580 of 633), with both rules 11% (67 of 633); the device is 32 mmHg too high on average, the last reading kept 43; inside the range 56% (353 of 633)
+F4 people with a reading below 90: 123; at least one of them while a number was shown: 24% (29 of 123), with both rules 11% (14 of 123)
+
+===== check: 399 people, SBP =====
+
+one an hour: 8041 moments, 848 readings below 90 of 183 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 848 readings, 183 people | 12% (101 of 848) | 10% (83 of 848) | 124, 81, 128
+  last own reading below 90: 409 readings, 81 people | 0% (0 of 409) | 0% (0 of 409) | fewer than 10 people
+  last own reading 90 to 99: 191 readings, 81 people | 1% (1 of 191) | 0% (0 of 191) | fewer than 10 people
+  last own reading 100 to 119: 159 readings, 93 people | 26% (41 of 159) | 26% (41 of 159) | 115, 84, 114
+  last own reading 120 or more: 89 readings, 45 people | 66% (59 of 89) | 47% (42 of 89) | 130, 80, 138
+  last own reading 100 or more (a real fall): 248 readings, 122 people | 40% (100 of 248) | 33% (83 of 248) | 124, 82, 128
+F2 moments without a number because of low pressure: 4318, followed by a reading below 90: 17% (747 of 4318); below 100: 43% (1857 of 4318)
+F3 falls of 20 mmHg or more below the last own reading: 833, 255 people; a number is shown at 72% (601 of 833), with both rules 46% (381 of 833); the device is 25 mmHg too high on average, the last reading kept 33; inside the range 59% (491 of 833)
+F3 falls of 30 mmHg or more below the last own reading: 405, 147 people; a number is shown at 76% (309 of 405), with both rules 42% (172 of 405); the device is 33 mmHg too high on average, the last reading kept 43; inside the range 40% (160 of 405)
+F4 people with a reading below 90: 183; at least one of them while a number was shown: 32% (59 of 183), with both rules 26% (48 of 183)
+
+one every four hours: 8041 moments, 848 readings below 90 of 183 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 848 readings, 183 people | 12% (106 of 848) | 7% (56 of 848) | 128, 82, 133
+  last own reading below 90: 330 readings, 60 people | 0% (0 of 330) | 0% (0 of 330) | fewer than 10 people
+  last own reading 90 to 99: 156 readings, 52 people | 0% (0 of 156) | 0% (0 of 156) | fewer than 10 people
+  last own reading 100 to 119: 241 readings, 83 people | 11% (26 of 241) | 9% (21 of 241) | 119, 84, 116
+  last own reading 120 or more: 121 readings, 45 people | 66% (80 of 121) | 29% (35 of 121) | 130, 81, 138
+  last own reading 100 or more (a real fall): 362 readings, 121 people | 29% (106 of 362) | 15% (56 of 362) | 128, 82, 133
+F2 moments without a number because of low pressure: 4958, followed by a reading below 90: 15% (742 of 4958); below 100: 37% (1858 of 4958)
+F3 falls of 20 mmHg or more below the last own reading: 1206, 245 people; a number is shown at 66% (795 of 1206), with both rules 24% (285 of 1206); the device is 26 mmHg too high on average, the last reading kept 34; inside the range 69% (834 of 1206)
+F3 falls of 30 mmHg or more below the last own reading: 623, 143 people; a number is shown at 78% (483 of 623), with both rules 23% (142 of 623); the device is 34 mmHg too high on average, the last reading kept 44; inside the range 49% (308 of 623)
+F4 people with a reading below 90: 183; at least one of them while a number was shown: 24% (44 of 183), with both rules 14% (25 of 183)
+
+3 at the start: 6419 moments, 651 readings below 90 of 151 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 651 readings, 151 people | 12% (76 of 651) | 8% (55 of 651) | 126, 81, 130
+  last own reading below 90: 215 readings, 28 people | 0% (0 of 215) | 0% (0 of 215) | fewer than 10 people
+  last own reading 90 to 99: 148 readings, 32 people | 0% (0 of 148) | 0% (0 of 148) | fewer than 10 people
+  last own reading 100 to 119: 194 readings, 62 people | 5% (9 of 194) | 5% (9 of 194) | fewer than 10 people
+  last own reading 120 or more: 94 readings, 29 people | 71% (67 of 94) | 49% (46 of 94) | 128, 81, 133
+  last own reading 100 or more (a real fall): 288 readings, 91 people | 26% (76 of 288) | 19% (55 of 288) | 126, 81, 130
+F2 moments without a number because of low pressure: 4259, followed by a reading below 90: 14% (575 of 4259); below 100: 36% (1519 of 4259)
+F3 falls of 20 mmHg or more below the last own reading: 1109, 162 people; a number is shown at 61% (680 of 1109), with both rules 23% (258 of 1109); the device is 22 mmHg too high on average, the last reading kept 33; inside the range 76% (845 of 1109)
+F3 falls of 30 mmHg or more below the last own reading: 570, 95 people; a number is shown at 70% (398 of 570), with both rules 24% (134 of 570); the device is 28 mmHg too high on average, the last reading kept 42; inside the range 62% (355 of 570)
+F4 people with a reading below 90: 151; at least one of them while a number was shown: 15% (23 of 151), with both rules 11% (16 of 151)
+
+1 at the start: 6419 moments, 651 readings below 90 of 151 people
+F1 readings below 90 | missed with the rule for low pressure | missed with both rules | shown then: device, cuff, last own reading (means)
+  all: 651 readings, 151 people | 16% (101 of 651) | 4% (23 of 651) | 131, 81, 138
+  last own reading below 90: 135 readings, 23 people | 0% (0 of 135) | 0% (0 of 135) | fewer than 10 people
+  last own reading 90 to 99: 89 readings, 25 people | 0% (0 of 89) | 0% (0 of 89) | fewer than 10 people
+  last own reading 100 to 119: 255 readings, 55 people | 3% (7 of 255) | 2% (5 of 255) | fewer than 10 people
+  last own reading 120 or more: 172 readings, 48 people | 55% (94 of 172) | 10% (18 of 172) | 132, 81, 140
+  last own reading 100 or more (a real fall): 427 readings, 103 people | 24% (101 of 427) | 5% (23 of 427) | 131, 81, 138
+F2 moments without a number because of low pressure: 4516, followed by a reading below 90: 12% (550 of 4516); below 100: 32% (1462 of 4516)
+F3 falls of 20 mmHg or more below the last own reading: 1556, 201 people; a number is shown at 55% (861 of 1556), with both rules 5% (76 of 1556); the device is 25 mmHg too high on average, the last reading kept 35; inside the range 82% (1276 of 1556)
+F3 falls of 30 mmHg or more below the last own reading: 847, 128 people; a number is shown at 67% (570 of 847), with both rules 5% (39 of 847); the device is 31 mmHg too high on average, the last reading kept 44; inside the range 68% (574 of 847)
+F4 people with a reading below 90: 151; at least one of them while a number was shown: 18% (27 of 151), with both rules 4% (6 of 151)

@@ -356,6 +356,22 @@ counted, nothing more.
   chosen in experiment 1 for their arterial line and often have few cuff readings.
 - **Not done before approval:** no split of Aurora-BP, no download of the 672, no locked file fetched, no shared code changed. First step after the yes: does the network follow and help on the forearm of the 200 (section 8)?
 
+## 2026-12-30: second review (ChatGPT, of version 3), five points checked, version 3 corrected
+
+- The review keeps the method and asks for five corrections. All five are right in substance. No redesign, no new decision.
+- **524 or 548 people of Aurora-BP?** Both are right. Experiment 1 opened all 548 (24,798 recordings with a valid cuff reading: 17,243 in daily life, 5,854 in the first visit, 1,701 in the return visit; log of `ra-tta-phase-2-pat` v10).
+  524 could be scored with the PPG alone (16 clean windows before the first update, a cuff reading before it, 10 recordings after it). All 548 count as already used.
+- **The pulse in Aurora-BP is much shorter than the plan said.** "Two minutes before and after" is how the devices recorded. The public files hold 15 s per reading in daily life, 30 s in the visits and 15 to 27 s (median 19) in the
+  two-visit protocol (public sample of 6 + 6 people, only the length was looked at). The error was ours, the review repeated it. The documents do not say whether these seconds lie before or after the cuff value; the cuff
+  sits on the other arm. No claim about continuous monitoring.
+- **What the rule for low pressure does not catch** (`21_real_falls.py`, Kaggle `ra-tta-exp2-real-falls` v1, 1 min, saved estimates of step O, decides nothing; `results/pilot_o_real_falls.txt`). 399 people, one reading an hour
+  (in brackets the 376): of all readings below 90 mmHg 12% (10%) came while a number was shown, with both display rules 10% (8%); **at a real fall, last own reading 100 or more, 40% (35%), with both rules 33% (28%)**, and the
+  device then showed 124 (128) mmHg on average while the cuff said 82 (81). Of the requests because of low pressure only 17% (18%) were followed by a reading below 90. So it is a rule for the display, not an alarm, and no
+  clinical safety is claimed. Every test reports the four numbers together.
+- **The schedule of teaching and judging is now written down exactly** (plan, section 6), as the code does it (`spaced`): first valid reading, then the next one at least 60 minutes after the last teaching reading in Boston; in daily life
+  "sitting, arm in the lap" of the first visit, then the next one at least 4 hours later, between 8:00 and 22:00; in surgery at least 15 minutes (new, there was no rule yet). A withheld reading never becomes available for learning.
+- **The 50 volunteers in Boston** are drawn at random, taken out first and never judged. About 2,000 people to judge does not include them; the limit for go is 1,500 people to judge.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
