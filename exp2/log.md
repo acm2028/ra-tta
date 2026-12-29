@@ -201,8 +201,33 @@ counted, nothing more.
 - Meaning: the features of the frozen network hold little more about changes in the ICU than its output shows. A clearly larger gain needs features trained for changes.
 - The chosen method itself does well here: ICU 9.7 against 12.2 for the held reading (2% of people more than 2 mmHg worse), surgery 13.1 against 20.7 (6%).
 
+## 2026-12-29: result of step J: GO
+
+- `13_fresh_people.py` (Kaggle `ra-tta-exp2-fresh-icu` v1, 111 min): the other 792 used ICU patients, 399 with at least four real cuff readings, 8,440 readings, 199 also
+  with an arterial line. Then `12_rethink.py`, unchanged (same SHA-256 as in step I; Kaggle `ra-tta-exp2-check` v1, 18 min). Logs: `results/pilot_j_*.txt`.
+- One real reading about every 60 minutes, SBP / DBP error: last reading held 12.2 / 8.5, mean of all 12.2 / 8.3, mean of the last three 12.1 / 8.2, boosting 11.4 / 7.9, method
+  of step E 11.5 / 7.8, **chosen repair B 11.0 / 7.6**.
+- **The rule says go.** (1) SBP against holding **-1.19 mmHg (-1.46 to -0.92)**, asked for: 0.5 with the interval below 0. (2) Below both averages (against the last three:
+  -1.09, -1.37 to -0.84). (3) **9%** of people more than 2 mmHg worse than holding, method of step E 30%; chance alone would give 14%.
+- Judged by the arterial line at the same moment (199 people): -1.12 (-1.53 to -0.70). The 90% range holds 90% of the next SBP readings (half width 23 mmHg).
+- **Second analysis, PPG alone** (`12b_check_ppg_alone.py`, Kaggle `ra-tta-exp2-check-ppg` v1): **-1.33 (-1.61 to -1.06)**, 10% worse (chance 14%).
+- **Age of the reading**, SBP error under 20 / 20 to 40 / 40 to 75 / 75 to 150 / over 150 minutes: kept reading 10.3 / 11.4 / 12.8 / 14.0 / 14.8, person's average 11.1 / 11.9 / 12.8 /
+  13.4 / 13.7, method with PPG alone 9.4 / 10.2 / 11.4 / 12.0 / 12.5. So a kept reading is worth more than the person's average for about an hour.
+
+## 2026-12-29: result of step K, which part does the work
+
+- `14_parts.py` (Kaggle `ra-tta-exp2-parts` v1, 11 min), `results/pilot_k_parts.txt`. The 399 people of step J, after its decision; one reading every 60 minutes unless said.
+- **Learning the place does most of it.** PPG alone, SBP against holding and people more than 2 mmHg worse, by the number of people the place learned from: 0 people -0.71, 30%;
+  5: -0.86, 24%; 10: -1.20, 17%; 25: -1.28, 13%; 50: -1.38, 10%; 100: -1.43, 10%. Numbers learned earlier from the 376 people of step E do as well as 50 people of the group.
+- **Signals, now with real cuffs:** PPG alone against no signals -0.27 (-0.36 to -0.17), ECG and PPG -0.12 (-0.19 to -0.05). PPG alone is better than both together by
+  0.15 (0.08 to 0.21). Known from experiment 1's plan: ECG and PPG in the MIMIC-III part can be out of step by up to 500 ms.
+- **The person's own speed** hardly changes the mean error (-0.16 / -0.04 / -0.15 at 30 / 60 / 120 minutes) but protects people: 10% instead of 18% get worse.
+- **Low pressure.** The value shown is too high when the next reading is below 100 mmHg (+12 mmHg, kept reading +9). As a warning it ranks slightly better than the kept
+  reading: AUROC below 100 mmHg 0.836 against 0.818 (+0.019, +0.011 to +0.026), above 140 mmHg 0.915 against 0.898.
+- All of these people were used in experiment 1. The locked test on never-used people is still to come.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
   format. VitalDB is open data, but this is against rule 3 of the README. Later scripts print no values of single people.
-- No blood pressure of any never-used person has been printed, saved or looked at.
+- No blood pressure of any never-used person has been printed, saved or looked at. Steps E to L use only patients of experiment 1.

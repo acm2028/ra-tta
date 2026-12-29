@@ -1,0 +1,151 @@
+RULES, fixed on 29 December 2026 before any result of this script. Step I (choice, on the 376 used ICU patients of step E, so it proves nothing): of A and B, each with 50 people of the place, take the one with the lower mean SBP error with readings 60 min apart, provided that it is (1) at least 0.5 mmHg below the last reading held, with the 95% interval below 0, and (2) below the mean of all readings, the mean of the last three and the boosting. If neither is: no new method; the paper then only measures how cuff readings age. Step J (check, once, on the used ICU patients whose cuff readings were not looked at before; the same file, other people): GO if the chosen repair, with readings 60 min apart, (1) has a mean SBP error at least 0.5 mmHg below the last reading held, with the 95% interval below 0, (2) is below the two simple averages, and (3) leaves fewer people more than 2 mmHg worse than holding (SBP or DBP) than the method of step E. Otherwise STOP: no new method.
+
+THIS RUN: step J, other people (the check)
+399 people, 8440 real cuff readings
+surgery numbers learned (78 s)
+  SBP fold 1 done, 176 s
+  SBP fold 2 done, 276 s
+  SBP fold 3 done, 377 s
+  SBP fold 4 done, 476 s
+  DBP fold 1 done, 577 s
+  DBP fold 2 done, 679 s
+  DBP fold 3 done, 779 s
+  DBP fold 4 done, 879 s
+
+SBP / DBP error (mmHg), judged by the next real cuff reading
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | 10.3 / 7.7 | 11.3 / 8.1 | 12.2 / 8.5 | 13.3 / 9.2 |
+| mean of all readings | 11.1 / 7.7 | 11.6 / 7.9 | 12.2 / 8.3 | 13.1 / 9.0 |
+| mean of the last three readings | 10.2 / 7.3 | 11.1 / 7.7 | 12.1 / 8.2 | 13.1 / 8.9 |
+| boosting, all readings of 50 ICU people | 9.7 / 7.1 | 10.6 / 7.5 | 11.3 / 7.9 | 12.4 / 8.6 |
+| step E: shares only (50) | 9.6 / 6.9 | 10.6 / 7.4 | 11.4 / 7.8 | 12.5 / 8.3 |
+| A: more experts (50) | 9.2 / 6.8 | 10.1 / 7.2 | 10.9 / 7.6 | 11.8 / 8.1 |
+| B: own numbers from 25 people | 9.3 / 6.8 | 10.1 / 7.2 | 10.8 / 7.6 | 11.8 / 8.1 |
+| B: own numbers from 50 people | 9.2 / 6.8 | 10.1 / 7.1 | 10.9 / 7.6 | 11.8 / 8.0 |
+| B: own numbers from 100 people | 9.2 / 6.8 | 10.1 / 7.1 | 10.8 / 7.5 | 11.7 / 8.0 |
+| B (50), no signals | 9.5 / 6.9 | 10.3 / 7.3 | 11.1 / 7.7 | 12.1 / 8.2 |
+| B (50), without the person's own speed | 9.4 / 6.8 | 10.1 / 7.2 | 10.8 / 7.6 | 11.8 / 8.1 |
+| B (50), without the keep experts | 9.3 / 6.8 | 10.1 / 7.2 | 10.9 / 7.5 | 11.8 / 8.0 |
+| B (50), numbers from all their readings | 9.2 / 6.8 | 10.1 / 7.1 | 10.9 / 7.6 | 11.7 / 8.0 |
+| best case: numbers from all other folds | 9.1 / 6.8 | 10.0 / 7.1 | 10.7 / 7.5 | 11.6 / 8.0 |
+
+SBP error minus 'last reading held' (95% interval); people more than 2 mmHg worse in SBP or DBP [share by chance]; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| mean of all readings | +0.82 (+0.49 to +1.18); 32% [23%]; 13% | +0.25 (-0.08 to +0.60); 28% [20%]; 11% | +0.05 (-0.27 to +0.39); 26% [17%]; 9% | -0.12 (-0.43 to +0.19); 25% [14%]; 9% |
+| mean of the last three readings | -0.09 (-0.31 to +0.15); 17% [17%]; 3% | -0.17 (-0.44 to +0.09); 18% [17%]; 4% | -0.10 (-0.38 to +0.19); 18% [15%]; 6% | -0.13 (-0.42 to +0.17); 21% [12%]; 6% |
+| boosting, all readings of 50 ICU people | -0.54 (-0.69 to -0.39); 6% [10%]; 1% | -0.68 (-0.93 to -0.45); 11% [13%]; 3% | -0.86 (-1.17 to -0.55); 15% [14%]; 4% | -0.81 (-1.19 to -0.42); 22% [18%]; 7% |
+| step E: shares only (50) | -0.68 (-0.99 to -0.38); 16% [20%]; 4% | -0.74 (-1.14 to -0.34); 21% [23%]; 7% | -0.81 (-1.29 to -0.31); 28% [24%]; 8% | -0.79 (-1.38 to -0.19); 33% [25%]; 14% |
+| A: more experts (50) | -1.04 (-1.29 to -0.81); 7% [16%]; 1% | -1.19 (-1.50 to -0.91); 11% [17%]; 3% | -1.33 (-1.70 to -0.96); 17% [18%]; 3% | -1.49 (-1.94 to -1.04); 20% [20%]; 6% |
+| B: own numbers from 25 people | -1.02 (-1.25 to -0.81); 6% [14%]; 1% | -1.17 (-1.42 to -0.93); 8% [15%]; 2% | -1.37 (-1.66 to -1.07); 11% [14%]; 1% | -1.48 (-1.84 to -1.11); 18% [17%]; 3% |
+| B: own numbers from 50 people | -1.05 (-1.27 to -0.85); 6% [13%]; 1% | -1.22 (-1.46 to -1.00); 7% [14%]; 2% | -1.33 (-1.61 to -1.06); 10% [14%]; 1% | -1.49 (-1.83 to -1.15); 15% [15%]; 2% |
+| B: own numbers from 100 people | -1.04 (-1.26 to -0.85); 6% [13%]; 1% | -1.23 (-1.49 to -0.98); 8% [14%]; 2% | -1.36 (-1.66 to -1.06); 11% [15%]; 1% | -1.58 (-1.93 to -1.23); 14% [16%]; 3% |
+| B (50), no signals | -0.78 (-0.95 to -0.61); 5% [12%]; 1% | -0.98 (-1.20 to -0.77); 6% [13%]; 1% | -1.06 (-1.31 to -0.80); 8% [12%]; 2% | -1.16 (-1.44 to -0.87); 13% [13%]; 3% |
+| B (50), without the person's own speed | -0.92 (-1.17 to -0.69); 11% [17%]; 2% | -1.19 (-1.46 to -0.94); 13% [17%]; 2% | -1.36 (-1.68 to -1.04); 15% [17%]; 3% | -1.46 (-1.86 to -1.05); 22% [20%]; 7% |
+| B (50), without the keep experts | -0.99 (-1.23 to -0.77); 8% [15%]; 1% | -1.21 (-1.47 to -0.96); 9% [16%]; 2% | -1.32 (-1.62 to -1.03); 12% [15%]; 2% | -1.48 (-1.84 to -1.11); 19% [17%]; 3% |
+| B (50), numbers from all their readings | -1.05 (-1.27 to -0.85); 6% [13%]; 1% | -1.21 (-1.46 to -0.97); 8% [15%]; 2% | -1.33 (-1.62 to -1.05); 10% [14%]; 1% | -1.54 (-1.86 to -1.21); 12% [14%]; 2% |
+| best case: numbers from all other folds | -1.13 (-1.35 to -0.94); 5% [13%]; 0% | -1.34 (-1.58 to -1.10); 7% [14%]; 1% | -1.46 (-1.74 to -1.18); 9% [14%]; 1% | -1.68 (-2.01 to -1.34); 13% [15%]; 2% |
+
+SBP error minus 'mean of the last three readings' (95% interval); people more than 2 mmHg worse in SBP or DBP [share by chance]; more than 5 mmHg worse
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | +0.09 (-0.15 to +0.31); 24% [17%]; 5% | +0.17 (-0.09 to +0.44); 29% [16%]; 6% | +0.10 (-0.19 to +0.38); 27% [15%]; 5% | +0.13 (-0.17 to +0.42); 28% [13%]; 7% |
+| mean of all readings | +0.90 (+0.69 to +1.14); 25% [9%]; 6% | +0.42 (+0.27 to +0.59); 17% [4%]; 3% | +0.15 (+0.03 to +0.27); 10% [2%]; 0% | +0.01 (-0.08 to +0.09); 5% [1%]; 0% |
+| boosting, all readings of 50 ICU people | -0.45 (-0.68 to -0.23); 13% [15%]; 1% | -0.51 (-0.81 to -0.23); 18% [15%]; 3% | -0.76 (-1.15 to -0.39); 23% [17%]; 4% | -0.68 (-1.12 to -0.24); 30% [19%]; 8% |
+| step E: shares only (50) | -0.59 (-0.84 to -0.32); 12% [13%]; 2% | -0.57 (-0.94 to -0.19); 18% [14%]; 5% | -0.71 (-1.18 to -0.25); 23% [16%]; 7% | -0.66 (-1.22 to -0.09); 31% [19%]; 12% |
+| A: more experts (50) | -0.96 (-1.15 to -0.75); 4% [9%]; 1% | -1.02 (-1.31 to -0.74); 8% [11%]; 1% | -1.23 (-1.60 to -0.87); 13% [11%]; 2% | -1.36 (-1.78 to -0.97); 18% [14%]; 4% |
+| B: own numbers from 25 people | -0.93 (-1.12 to -0.74); 3% [9%]; 1% | -1.00 (-1.25 to -0.76); 6% [8%]; 1% | -1.27 (-1.56 to -0.99); 6% [9%]; 1% | -1.35 (-1.70 to -1.01); 11% [11%]; 3% |
+| B: own numbers from 50 people | -0.96 (-1.13 to -0.78); 3% [8%]; 1% | -1.05 (-1.28 to -0.84); 4% [8%]; 0% | -1.23 (-1.50 to -0.98); 5% [8%]; 0% | -1.36 (-1.66 to -1.08); 9% [10%]; 1% |
+| B: own numbers from 100 people | -0.96 (-1.13 to -0.77); 3% [8%]; 1% | -1.06 (-1.30 to -0.83); 4% [8%]; 0% | -1.26 (-1.56 to -0.99); 5% [9%]; 1% | -1.45 (-1.78 to -1.14); 10% [10%]; 2% |
+| B (50), no signals | -0.69 (-0.84 to -0.55); 3% [7%]; 1% | -0.81 (-1.02 to -0.62); 4% [7%]; 0% | -0.96 (-1.21 to -0.73); 4% [7%]; 1% | -1.03 (-1.29 to -0.78); 9% [8%]; 1% |
+| B (50), without the person's own speed | -0.83 (-1.03 to -0.64); 6% [10%]; 0% | -1.02 (-1.25 to -0.79); 9% [10%]; 0% | -1.26 (-1.57 to -0.96); 11% [11%]; 2% | -1.33 (-1.69 to -0.97); 17% [14%]; 5% |
+| B (50), without the keep experts | -0.91 (-1.09 to -0.72); 3% [9%]; 1% | -1.04 (-1.28 to -0.82); 5% [8%]; 0% | -1.22 (-1.51 to -0.95); 6% [9%]; 1% | -1.35 (-1.67 to -1.05); 10% [11%]; 2% |
+| B (50), numbers from all their readings | -0.96 (-1.13 to -0.78); 3% [8%]; 1% | -1.04 (-1.27 to -0.82); 4% [8%]; 0% | -1.23 (-1.51 to -0.99); 5% [8%]; 0% | -1.40 (-1.70 to -1.13); 7% [9%]; 1% |
+| best case: numbers from all other folds | -1.05 (-1.22 to -0.86); 2% [8%]; 1% | -1.17 (-1.42 to -0.93); 4% [9%]; 0% | -1.36 (-1.66 to -1.09); 6% [9%]; 0% | -1.55 (-1.87 to -1.24); 8% [11%]; 1% |
+
+SBP error by the age of the last reading (all gaps together, each person once per cell)
+| method | under 20 min | 20-40 | 40-75 | 75-150 | over 150 |
+|---|---|---|---|---|---|
+| last reading held | 10.3 | 11.4 | 12.8 | 14.0 | 14.8 |
+| mean of all readings | 11.1 | 11.9 | 12.8 | 13.4 | 13.7 |
+| mean of the last three readings | 10.4 | 11.5 | 12.6 | 13.4 | 13.9 |
+| boosting, all readings of 50 ICU people | 10.0 | 10.8 | 11.9 | 12.6 | 13.1 |
+| step E: shares only (50) | 9.9 | 10.9 | 11.8 | 12.2 | 12.8 |
+| A: more experts (50) | 9.4 | 10.2 | 11.4 | 11.9 | 12.5 |
+| B: own numbers from 25 people | 9.4 | 10.3 | 11.4 | 11.9 | 12.5 |
+| B: own numbers from 50 people | 9.4 | 10.2 | 11.4 | 12.0 | 12.5 |
+| B: own numbers from 100 people | 9.4 | 10.2 | 11.4 | 11.9 | 12.5 |
+| B (50), no signals | 9.6 | 10.6 | 11.7 | 12.3 | 13.0 |
+| B (50), without the person's own speed | 9.6 | 10.3 | 11.4 | 12.0 | 12.3 |
+| B (50), without the keep experts | 9.4 | 10.3 | 11.4 | 12.0 | 12.5 |
+| B (50), numbers from all their readings | 9.4 | 10.2 | 11.4 | 12.0 | 12.5 |
+| best case: numbers from all other folds | 9.3 | 10.1 | 11.3 | 11.8 | 12.4 |
+| people | 341 | 356 | 389 | 384 | 219 |
+
+90% interval for the next cuff reading: share inside, half width; SBP | DBP
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| step E: shares only (50) | 92%, 21 \| 92%, 15 | 93%, 24 \| 92%, 16 | 92%, 25 \| 92%, 17 | 93%, 28 \| 93%, 19 |
+| A: more experts (50) | 93%, 21 \| 92%, 15 | 93%, 23 \| 92%, 16 | 93%, 25 \| 92%, 17 | 93%, 28 \| 93%, 19 |
+| B: own numbers from 25 people | 90%, 19 \| 90%, 14 | 90%, 21 \| 90%, 15 | 88%, 21 \| 89%, 15 | 88%, 24 \| 91%, 17 |
+| B: own numbers from 50 people | 90%, 19 \| 90%, 14 | 90%, 21 \| 90%, 15 | 90%, 22 \| 89%, 15 | 90%, 25 \| 91%, 18 |
+| B: own numbers from 100 people | 91%, 19 \| 90%, 14 | 91%, 21 \| 90%, 15 | 90%, 23 \| 89%, 15 | 91%, 25 \| 92%, 18 |
+| B (50), no signals | 90%, 19 \| 90%, 14 | 90%, 21 \| 90%, 15 | 90%, 23 \| 89%, 16 | 90%, 25 \| 91%, 18 |
+| B (50), without the person's own speed | 91%, 21 \| 91%, 15 | 90%, 22 \| 91%, 16 | 90%, 23 \| 90%, 16 | 90%, 25 \| 91%, 18 |
+| B (50), without the keep experts | 90%, 19 \| 90%, 14 | 90%, 21 \| 90%, 15 | 90%, 22 \| 89%, 15 | 90%, 24 \| 91%, 17 |
+| B (50), numbers from all their readings | 90%, 19 \| 90%, 14 | 90%, 21 \| 90%, 15 | 90%, 22 \| 90%, 15 | 90%, 24 \| 91%, 17 |
+| best case: numbers from all other folds | 91%, 19 \| 90%, 14 | 91%, 21 \| 90%, 15 | 90%, 22 \| 90%, 15 | 90%, 24 \| 91%, 17 |
+
+SBP reading minus truth and mean size of the error, 60 min apart, by true SBP: under 100 | 100-140 | over 140
+  last reading held: +8.7, 12.8 | -0.6, 10.8 | -7.9, 15.7
+  mean of all readings: +12.4, 14.4 | +0.6, 10.1 | -9.5, 15.7
+  mean of the last three readings: +11.1, 13.6 | -0.1, 10.2 | -9.3, 15.3
+  boosting, all readings of 50 ICU people: +11.1, 12.4 | -1.9, 9.2 | -13.7, 17.3
+  step E: shares only (50): +15.0, 15.4 | -0.3, 7.7 | -18.5, 19.5
+  A: more experts (50): +12.8, 13.9 | -0.2, 8.2 | -13.4, 16.2
+  B: own numbers from 25 people: +12.0, 13.4 | -0.4, 8.4 | -12.6, 15.7
+  B: own numbers from 50 people: +11.6, 13.1 | -0.3, 8.7 | -12.2, 15.3
+  B: own numbers from 100 people: +12.0, 13.3 | -0.2, 8.5 | -12.8, 15.5
+  B (50), no signals: +11.9, 13.5 | -0.2, 8.8 | -12.3, 15.5
+  B (50), without the person's own speed: +12.3, 13.4 | -0.2, 8.5 | -12.6, 15.4
+  B (50), without the keep experts: +12.0, 13.2 | -0.2, 8.6 | -12.7, 15.5
+  B (50), numbers from all their readings: +11.7, 13.1 | -0.3, 8.6 | -12.1, 15.3
+  best case: numbers from all other folds: +11.5, 12.9 | -0.3, 8.6 | -12.4, 15.3
+
+Judged by the arterial line at the same moment, 199 people: SBP / DBP error; SBP error minus the last reading held (95% interval)
+| method | every reading | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|---|
+| last reading held | 17.6 / 10.1 | 18.1 / 10.0 | 18.6 / 10.4 | 19.2 / 10.8 |
+| mean of all readings | 17.7 / 9.4; +0.12 (-0.53 to +0.81) | 17.8 / 9.4; -0.25 (-0.92 to +0.42) | 18.1 / 9.8; -0.52 (-1.13 to +0.10) | 18.7 / 10.2; -0.48 (-1.07 to +0.09) |
+| mean of the last three readings | 17.3 / 9.3; -0.24 (-0.63 to +0.16) | 17.6 / 9.3; -0.42 (-0.90 to +0.09) | 18.1 / 9.7; -0.52 (-1.04 to +0.02) | 18.8 / 10.2; -0.39 (-0.94 to +0.17) |
+| boosting, all readings of 50 ICU people | 16.9 / 9.2; -0.64 (-0.96 to -0.31) | 17.3 / 9.2; -0.74 (-1.19 to -0.26) | 18.0 / 9.8; -0.64 (-1.19 to -0.10) | 18.2 / 10.2; -1.02 (-1.73 to -0.35) |
+| step E: shares only (50) | 16.6 / 8.7; -0.96 (-1.50 to -0.41) | 17.0 / 8.7; -1.05 (-1.66 to -0.42) | 17.4 / 9.0; -1.22 (-1.96 to -0.51) | 17.6 / 9.2; -1.59 (-2.45 to -0.77) |
+| A: more experts (50) | 16.4 / 8.7; -1.18 (-1.59 to -0.77) | 16.8 / 8.7; -1.23 (-1.70 to -0.74) | 17.2 / 9.0; -1.44 (-1.96 to -0.94) | 17.3 / 9.2; -1.84 (-2.44 to -1.23) |
+| B: own numbers from 25 people | 16.5 / 8.8; -1.07 (-1.44 to -0.69) | 17.0 / 8.8; -1.09 (-1.51 to -0.65) | 17.2 / 9.2; -1.39 (-1.86 to -0.96) | 17.4 / 9.4; -1.75 (-2.31 to -1.20) |
+| B: own numbers from 50 people | 16.4 / 8.8; -1.11 (-1.47 to -0.75) | 16.9 / 8.8; -1.19 (-1.58 to -0.78) | 17.2 / 9.1; -1.38 (-1.79 to -0.96) | 17.5 / 9.3; -1.71 (-2.18 to -1.23) |
+| B: own numbers from 100 people | 16.5 / 8.8; -1.10 (-1.47 to -0.72) | 16.9 / 8.8; -1.16 (-1.57 to -0.74) | 17.2 / 9.1; -1.39 (-1.83 to -0.95) | 17.4 / 9.3; -1.81 (-2.31 to -1.31) |
+| B (50), no signals | 16.7 / 8.9; -0.84 (-1.17 to -0.50) | 17.2 / 9.0; -0.91 (-1.28 to -0.51) | 17.5 / 9.3; -1.08 (-1.46 to -0.69) | 18.0 / 9.6; -1.21 (-1.64 to -0.80) |
+| B (50), without the person's own speed | 16.4 / 8.7; -1.12 (-1.55 to -0.68) | 16.7 / 8.7; -1.32 (-1.75 to -0.87) | 17.0 / 9.0; -1.60 (-2.09 to -1.11) | 17.2 / 9.4; -1.95 (-2.52 to -1.38) |
+| B (50), without the keep experts | 16.5 / 8.7; -1.07 (-1.47 to -0.66) | 16.9 / 8.7; -1.20 (-1.61 to -0.77) | 17.2 / 9.0; -1.42 (-1.88 to -0.97) | 17.4 / 9.3; -1.78 (-2.29 to -1.26) |
+| B (50), numbers from all their readings | 16.4 / 8.8; -1.11 (-1.47 to -0.75) | 16.9 / 8.8; -1.17 (-1.57 to -0.76) | 17.2 / 9.1; -1.36 (-1.80 to -0.93) | 17.5 / 9.3; -1.64 (-2.10 to -1.19) |
+| best case: numbers from all other folds | 16.4 / 8.8; -1.11 (-1.47 to -0.75) | 16.8 / 8.8; -1.21 (-1.59 to -0.81) | 17.2 / 9.1; -1.40 (-1.81 to -0.99) | 17.4 / 9.3; -1.80 (-2.28 to -1.33) |
+
+SBP numbers, surgery: mu_b 117.8, mu_m 117.5, sA 10.7, s1 14.4, t1 5.4, s2 11.1, t2 52.4, gA 0.2, gD 0.4, sO 5.1, sE 8.6, tE 58.8, sW 3.6, sR 12.0
+   this place, every reading, 100 people (median of folds): mu_b 115.2, mu_m 119.0, sA 16.8, s1 8.0, t1 11.5, s2 10.4, t2 142.9, gA 0.1, gD 0.2, sO 9.1, sE 6.8, tE 73.3, sW 5.4, sR 6.3
+   this place, every reading, 25 people (median of folds): mu_b 114.4, mu_m 118.2, sA 12.6, s1 6.4, t1 9.9, s2 11.2, t2 134.1, gA 0.0, gD 0.3, sO 7.4, sE 8.0, tE 96.6, sW 4.9, sR 6.9
+   this place, every reading, 50 people (median of folds): mu_b 115.4, mu_m 119.2, sA 19.0, s1 7.4, t1 7.8, s2 10.7, t2 108.1, gA 0.2, gD 0.2, sO 8.2, sE 7.5, tE 84.6, sW 5.2, sR 6.8
+   this place, every reading, all other folds (median of folds): mu_b 115.5, mu_m 120.2, sA 16.0, s1 8.8, t1 16.5, s2 12.2, t2 305.9, gA 0.2, gD 0.2, sO 8.6, sE 7.2, tE 96.8, sW 5.0, sR 6.4
+   this place, 60 min apart, 100 people (median of folds): mu_b 115.8, mu_m 119.3, sA 16.4, s1 7.4, t1 5.4, s2 11.1, t2 131.9, gA 0.1, gD 0.2, sO 8.8, sE 7.4, tE 96.0, sW 4.7, sR 7.2
+   this place, 60 min apart, 25 people (median of folds): mu_b 115.2, mu_m 118.0, sA 14.2, s1 7.0, t1 5.4, s2 9.7, t2 136.6, gA 0.1, gD 0.3, sO 6.8, sE 8.9, tE 74.9, sW 3.6, sR 5.3
+   this place, 60 min apart, 50 people (median of folds): mu_b 115.8, mu_m 119.0, sA 17.8, s1 7.1, t1 5.4, s2 11.9, t2 115.1, gA 0.2, gD 0.2, sO 8.2, sE 8.8, tE 86.9, sW 3.8, sR 6.1
+
+DBP numbers, surgery: mu_b 64.0, mu_m 64.4, sA 7.4, s1 9.2, t1 5.2, s2 6.1, t2 58.8, gA 0.1, gD 0.3, sO 3.3, sE 5.0, tE 48.9, sW 2.8, sR 8.2
+   this place, every reading, 100 people (median of folds): mu_b 60.8, mu_m 69.8, sA 10.3, s1 4.8, t1 11.6, s2 7.0, t2 177.8, gA 0.3, gD 0.2, sO 5.6, sE 4.5, tE 77.0, sW 3.1, sR 5.5
+   this place, every reading, 25 people (median of folds): mu_b 61.5, mu_m 69.1, sA 10.4, s1 6.1, t1 7.8, s2 6.4, t2 88.3, gA 0.2, gD 0.2, sO 4.9, sE 4.3, tE 58.4, sW 3.2, sR 4.8
+   this place, every reading, 50 people (median of folds): mu_b 61.2, mu_m 70.6, sA 10.1, s1 5.0, t1 10.5, s2 6.6, t2 139.0, gA 0.3, gD 0.2, sO 5.1, sE 4.5, tE 63.5, sW 3.1, sR 5.4
+   this place, every reading, all other folds (median of folds): mu_b 60.8, mu_m 69.6, sA 9.8, s1 4.5, t1 12.2, s2 7.3, t2 181.4, gA 0.3, gD 0.2, sO 5.5, sE 4.5, tE 91.2, sW 3.1, sR 6.2
+   this place, 60 min apart, 100 people (median of folds): mu_b 60.8, mu_m 69.8, sA 10.3, s1 5.1, t1 5.2, s2 7.5, t2 158.9, gA 0.3, gD 0.2, sO 4.9, sE 4.6, tE 85.7, sW 2.7, sR 5.1
+   this place, 60 min apart, 25 people (median of folds): mu_b 60.2, mu_m 68.5, sA 9.6, s1 4.6, t1 5.2, s2 7.8, t2 113.1, gA 0.3, gD 0.1, sO 4.7, sE 4.8, tE 53.1, sW 2.7, sR 4.6
+   this place, 60 min apart, 50 people (median of folds): mu_b 61.0, mu_m 70.6, sA 10.2, s1 4.9, t1 5.2, s2 7.4, t2 137.8, gA 0.3, gD 0.1, sO 4.8, sE 4.7, tE 68.4, sW 2.9, sR 4.7
+DONE 887 s

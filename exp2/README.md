@@ -1,7 +1,8 @@
 # Experiment 2: how long can a wearable trust its last cuff reading?
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
-and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: groundwork and plan done, waiting for the guide. Nothing is locked.**
+and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: groundwork done; the method passed its check with real cuff
+readings on patients already used; the plan waits for the guide. Nothing is locked.**
 
 Everything of experiment 2 lives in this folder and on the branch `experiment-2`. Nothing of experiment 1 is changed: not its scripts, not
 `configs/fasttrack.yaml`, not `docs/final_test_rules.md`, and none of its Kaggle notebooks is run again.
@@ -34,8 +35,20 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | `ra-tta-exp2-mimic-format` | `05a_look_at_mimic_format.py` | `ra-tta-phase-7-data`, physionet.org | 2 min |
 | `ra-tta-exp2-count-mimic` | `05_count_mimic.py` | `ra-tta-phase-7-data`, physionet.org | 24 min |
 | `ra-tta-exp2-pilot-adaptive` | `06_pilot_adaptive_trust.py` | `ra-tta-exp2-pilot-minutes`, `ra-tta-phase-4a`, `ra-tta-phase-9` | 32 min |
+| `ra-tta-exp2-code` | `lib/make_code_notebook.py` | none; writes `exp2lib.py`, the shared code of all notebooks below | 1 min |
+| `ra-tta-exp2-find-datasets`, `-dataset-details`, `-dataset-layout`, `-barcelona-layout`, `-count-barcelona`, `-daily-life-layout` | `07`, `07b`, `07c`, `07d`, `07e`, `10a` | public pages of the datasets | 1 to 40 min |
+| `ra-tta-exp2-real-icu` (step E) | `08_real_cuff_icu.py` | code, minutes, `ra-tta-phase-7-data`, `ra-tta-phase-9`, physionet.org | 86 min |
+| `ra-tta-exp2-cuff-ages-surgery` (step G) | `10_cuff_ages_in_surgery.py` | `ra-tta-phase-7-data`, VitalDB's web interface | 3 min |
+| `ra-tta-exp2-ppg-alone` (step H) | `11_ppg_alone.py` | code, minutes, `ra-tta-phase-4a`, `-6`, `-9` | 41 min |
+| `ra-tta-exp2-rethink` (step I) | `12_rethink.py` | code, minutes, `ra-tta-exp2-real-icu` | 20 min |
+| `ra-tta-exp2-fresh-icu` (step J, data) | `13_fresh_people.py` | code, `ra-tta-phase-7-data`, `ra-tta-phase-9`, physionet.org | 111 min |
+| `ra-tta-exp2-check`, `-check-ppg` (step J) | `12_rethink.py` unchanged, `12b_check_ppg_alone.py` | code, minutes, `ra-tta-exp2-fresh-icu` | 18 and 15 min |
+| `ra-tta-exp2-parts` (step K) | `14_parts.py` | code, minutes, `ra-tta-exp2-fresh-icu`, `ra-tta-exp2-real-icu` | 11 min |
+| `ra-tta-exp2-last-layer` (step L) | `15_last_layer.py` | code, minutes, `ra-tta-phase-4a`, `-6`, `-9` | 41 min |
 
-These hold their code themselves. A new notebook can only read this private repository after `GH_TOKEN` has been ticked in it by hand, and the
+Step F (`09_age_and_guard.py`) was written but never run: step I answers its questions.
+
+These notebooks hold their code themselves. A new notebook can only read this private repository after `GH_TOKEN` has been ticked in it by hand, and the
 pilot should not wait for that. Later notebooks use the three-line template again and clone this branch.
 
 ## Rules
