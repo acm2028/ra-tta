@@ -237,6 +237,21 @@ counted, nothing more.
 - `tests/test_safety.py`: the limit on the total log score against the keep experts was never broken on 1,200 artificial people.
 - Still open: the guide's decisions, the data requests, the Warwick files (sign-in at Dryad), the MAIBO ring files (pickles, only with the student's yes).
 
+## 2026-12-29: step M, people without a cuff, and what each part is worth (rules fixed before the run)
+
+- Why: the student's question. In real life many people have no cuff, and a review of the plan (written with ChatGPT) asked which parts of the method are really needed and
+  whether anything personal is learned at all. Analysis only, on the 399 used ICU patients of step J, network fed by PPG alone. No code of the method is changed, no locked
+  group is touched.
+- `16_no_cuff.py`. **M1:** the person has 0, 1, 2, 3 or 5 cuff readings at the start of the stay and none later; every variant is judged on the same later readings. With 0
+  readings the person gets the network and what 0 to 100 other people of the place taught (volunteers with a cuff). **M2:** number of experts, reset share, share of the keep
+  experts, which of the 14 numbers must be learned, own weights against another person's weights. **M3:** error by the last reading, error where the range is widest, true harm
+  after taking out reading noise. `tests/test_few_readings.py`: with every reading allowed the new function gives exactly the method's estimate; an unseen reading or a later
+  signal never changes an estimate.
+- **Rules, before any result.** (a) Without any own cuff reading the plan may show a number only if the SBP error is at least 0.5 mmHg below the constant value, 95% interval
+  below 0; otherwise a range and an average over many days, no number. (b) A part is proposed for removal if the smaller version is at most 0.05 mmHg worse in SBP, upper end
+  at most +0.10, and people more than 2 mmHg worse rise by at most 1 point. (c) "Learns the person's own ageing speed" stays a claim only if own weights beat another person's
+  weights, 95% interval below 0. The rules decide what version 2 of the plan proposes, nothing else.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
