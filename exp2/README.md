@@ -2,7 +2,7 @@
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
 and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: groundwork done; the method passed its check with real cuff
-readings on patients already used; the plan waits for the guide. Nothing is locked.**
+readings on patients already used; without any own cuff reading it may not show a number (step M). Version 2 of the plan waits for approval. Nothing is locked.**
 
 Everything of experiment 2 lives in this folder and on the branch `experiment-2`. Nothing of experiment 1 is changed: not its scripts, not
 `configs/fasttrack.yaml`, not `docs/final_test_rules.md`, and none of its Kaggle notebooks is run again.
@@ -45,6 +45,7 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | `ra-tta-exp2-check`, `-check-ppg` (step J) | `12_rethink.py` unchanged, `12b_check_ppg_alone.py` | code, minutes, `ra-tta-exp2-fresh-icu` | 18 and 15 min |
 | `ra-tta-exp2-parts` (step K) | `14_parts.py` | code, minutes, `ra-tta-exp2-fresh-icu`, `ra-tta-exp2-real-icu` | 11 min |
 | `ra-tta-exp2-last-layer` (step L) | `15_last_layer.py` | code, minutes, `ra-tta-phase-4a`, `-6`, `-9` | 41 min |
+| `ra-tta-exp2-no-cuff` (step M) | `16_no_cuff.py` | code, minutes, `ra-tta-exp2-fresh-icu` | 9 min |
 
 Step F (`09_age_and_guard.py`) was written but never run: step I answers its questions.
 

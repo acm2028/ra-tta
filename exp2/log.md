@@ -252,6 +252,28 @@ counted, nothing more.
   at most +0.10, and people more than 2 mmHg worse rise by at most 1 point. (c) "Learns the person's own ageing speed" stays a claim only if own weights beat another person's
   weights, 95% interval below 0. The rules decide what version 2 of the plan proposes, nothing else.
 
+## 2026-12-29: result of step M
+
+- `16_no_cuff.py` (Kaggle `ra-tta-exp2-no-cuff` v1, 9 min), `results/pilot_m_no_cuff.txt`. 399 used ICU patients, PPG alone; 340 of them have at least 8 readings and are judged from the
+  sixth reading on.
+- **Rule (a): no number without an own cuff reading.** With 50 volunteers and no own reading the SBP error is 16.8 against 17.0 mmHg for a constant value: -0.26 (-0.84 to +0.33). Asked
+  for was -0.5 with the interval below 0. With 100 volunteers -0.45 (-0.96 to +0.05). DBP does better (-0.72, -1.08 to -0.37). Ranking people whose average is 130 mmHg or more:
+  AUROC 0.62 without a reading, 0.83 with one.
+- **One reading changes the picture.** SBP error with 0 / 1 / 2 / 3 / 5 readings at the start and none later: 16.8 / 14.8 / 14.0 / 13.2 / 11.9. The mean of the same readings gives 17.4 / 15.9 / 14.8 /
+  13.4 for 1 / 2 / 3 / 5. Method minus this mean with one reading: -2.65 (-3.20 to -2.11).
+- **Weak point found:** with one to five readings the 90% range holds only 84 to 87% (one reading 79 to 80% if only 5 to 10 volunteers taught the place). It has to be widened in development.
+- **Rule (b), parts that can go.** 30 experts (6 restless x 3 signals + 12 that keep the reading) do as well as 120: +0.02 (-0.01 to +0.05), 9% of people more than 2 mmHg worse instead of 10%. Speed and
+  cuff-noise variants can go. Signal variants cannot (+0.07, +0.03 to +0.12). The 2% reset does nothing between 0 and 10%. The place needs only 6 of its 14 numbers here: two means and four
+  spreads (+0.03, -0.02 to +0.08); means alone are not enough (+0.27, 19% worse).
+- The floor of 10% for the keep experts changes nothing on average (without it -0.02). It works as a safety setting: at 25% only 7% of people get worse and the error rises by 0.09, at 50% 5% and 0.31.
+- **Rule (c): the personal part is real but small.** Own weights against the weights of another person: SBP -0.12 (-0.19 to -0.05), DBP -0.07 (-0.11 to -0.03). Against the weights of the place:
+  -0.05 (-0.11 to +0.02), and 10% instead of 12% of people get worse.
+- **Low and high pressure, grouped by the LAST reading** (known when the estimate is made): below 100 mmHg the held reading is 7.8 too low, the method 1.4 too low; from 140 on 13.1 and 4.5 too high.
+  The error grouped by the NEXT reading (step K) mixes in sudden changes and chance.
+- The range knows when it is unsure: from the narrowest to the widest fifth the error rises from 7.9 to 14.0 mmHg, and 87 to 89% of readings lie inside in every fifth.
+- **Harm after taking out reading noise:** 4.6% of people (1.3 to 7.7%) are truly more than 2 mmHg worse than with the last reading held; 6.0% look so in the raw count of this analysis.
+- Nothing of the method was changed. The results only shape version 2 of the plan, which waits for the student's approval.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
