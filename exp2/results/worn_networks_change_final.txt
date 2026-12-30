@@ -1,0 +1,48 @@
+commit 1f2a1e5; 47_networks_for_change_and_final.py 3920a7267bfd; exp2method.py f67e9a4c9194; exp2net.py 7c16d4c89bb5
+WHAT IS TRAINED, written down before the run. The recipe is that of 44_networks_all_repeats.py (A): learning rate 0.0001 or 0.0003, fixed signal statistics, number of epochs chosen in four
+parts of the training people, three networks.
+1 TESTS OF CHANGE: the five folds of repeats 1 and 2; values in daily life and at every reading of both visits (lying, standing, arm positions, after the exercise bike), for tested people
+from networks that have not seen them. Judged by 48_when_things_change.py.
+2 FINAL NETWORKS: all development people teach. The people who teach the 14 numbers later (the first 50 of the draw) get the value of a network that has not seen them.
+
+[   45 s] cuda:1: 197 people, 6042 readable readings of the stream, 2616 of 2705 in the visits
+[   46 s] cuda:0: 197 people, 6042 readable readings of the stream, 2616 of 2705 in the visits
+[  114 s] repeat 0, fold 0, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8719 (closed formula 0.9069, after 12 epochs 0.9066)
+[  135 s] repeat 100, fold 0, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8686 (closed formula 0.9077, after 12 epochs 0.9572)
+[  174 s] repeat 0, fold 0, A: learning rate 0.0003, fixed statistics: best after 3 epochs, error left 0.8823 (closed formula 0.9069, after 11 epochs 0.9805)
+[  218 s] repeat 100, fold 0, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8579 (closed formula 0.9077, after 12 epochs 1.0451)
+[  237 s] repeat 0, fold 0, A: chosen 0.0001, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.116, DBP 0.154
+[  299 s] repeat 100, fold 0, A: chosen 0.0003, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.126, DBP 0.164
+[  303 s] repeat 0, fold 2, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8806 (closed formula 0.9196, after 12 epochs 0.9399)
+[  303 s] final networks saved, and after loading they give the same values
+[  362 s] repeat 0, fold 2, A: learning rate 0.0003, fixed statistics: best after 3 epochs, error left 0.8659 (closed formula 0.9196, after 11 epochs 1.0011)
+[  371 s] repeat 0, fold 1, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8748 (closed formula 0.9151, after 12 epochs 0.9195)
+[  410 s] repeat 0, fold 2, A: chosen 0.0003, fixed statistics, 3 epochs; share explained in training people who were left out, three networks together: SBP 0.117, DBP 0.154
+[  438 s] repeat 0, fold 1, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8864 (closed formula 0.9151, after 12 epochs 1.0208)
+[  470 s] repeat 0, fold 4, A: learning rate 0.0001, fixed statistics: best after 3 epochs, error left 0.8925 (closed formula 0.9248, after 11 epochs 0.9419)
+[  504 s] repeat 0, fold 1, A: chosen 0.0001, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.119, DBP 0.151
+[  534 s] repeat 0, fold 4, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8879 (closed formula 0.9248, after 12 epochs 1.0457)
+[  583 s] repeat 0, fold 3, A: learning rate 0.0001, fixed statistics: best after 6 epochs, error left 0.8696 (closed formula 0.9126, after 14 epochs 0.9526)
+[  596 s] repeat 0, fold 4, A: chosen 0.0003, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.106, DBP 0.153
+[  655 s] repeat 0, fold 3, A: learning rate 0.0003, fixed statistics: best after 5 epochs, error left 0.8606 (closed formula 0.9126, after 13 epochs 1.0080)
+[  673 s] repeat 1, fold 1, A: learning rate 0.0001, fixed statistics: best after 6 epochs, error left 0.8565 (closed formula 0.9014, after 14 epochs 0.9375)
+[  732 s] repeat 1, fold 1, A: learning rate 0.0003, fixed statistics: best after 3 epochs, error left 0.8696 (closed formula 0.9014, after 11 epochs 0.9906)
+[  735 s] repeat 0, fold 3, A: chosen 0.0003, fixed statistics, 5 epochs; share explained in training people who were left out, three networks together: SBP 0.128, DBP 0.166
+[  806 s] repeat 1, fold 0, A: learning rate 0.0001, fixed statistics: best after 5 epochs, error left 0.8737 (closed formula 0.9192, after 13 epochs 0.9435)
+[  824 s] repeat 1, fold 1, A: chosen 0.0001, fixed statistics, 6 epochs; share explained in training people who were left out, three networks together: SBP 0.135, DBP 0.179
+[  871 s] repeat 1, fold 0, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8689 (closed formula 0.9192, after 12 epochs 1.0266)
+[  896 s] repeat 1, fold 3, A: learning rate 0.0001, fixed statistics: best after 5 epochs, error left 0.8762 (closed formula 0.9172, after 13 epochs 0.9601)
+[  934 s] repeat 1, fold 0, A: chosen 0.0003, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.122, DBP 0.154
+[  972 s] repeat 1, fold 3, A: learning rate 0.0003, fixed statistics: best after 6 epochs, error left 0.8811 (closed formula 0.9172, after 14 epochs 1.0457)
+[ 1003 s] repeat 1, fold 2, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8817 (closed formula 0.9126, after 12 epochs 0.9156)
+[ 1050 s] repeat 1, fold 3, A: chosen 0.0001, fixed statistics, 5 epochs; share explained in training people who were left out, three networks together: SBP 0.115, DBP 0.169
+[ 1065 s] repeat 1, fold 2, A: learning rate 0.0003, fixed statistics: best after 3 epochs, error left 0.8731 (closed formula 0.9126, after 11 epochs 0.9820)
+[ 1115 s] repeat 1, fold 2, A: chosen 0.0003, fixed statistics, 3 epochs; share explained in training people who were left out, three networks together: SBP 0.105, DBP 0.152
+[ 1183 s] repeat 1, fold 4, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8921 (closed formula 0.9186, after 12 epochs 0.9445)
+[ 1249 s] repeat 1, fold 4, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8798 (closed formula 0.9186, after 12 epochs 1.0246)
+[ 1314 s] repeat 1, fold 4, A: chosen 0.0003, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.106, DBP 0.138
+[ 1315 s] DONE
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 380573 bytes to __results__.html
