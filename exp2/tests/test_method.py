@@ -155,4 +155,10 @@ for d in test[:12]:
         e = {k: (x if k == "answers" else x[:i + 1]) for k, x in d.items()}
         assert np.abs(level({**e, "y": np.full((i + 1, 2), np.nan)}, e["F"]) - v[:i + 1]).max() < 1e-9
 print("   level from the pulse: only the pulse up to now, no cuff reading of the person")
+for d in P:
+    d["rate"] = 70 + 3 * d["F"][:, 1:2]
+a = M.signal(M.SIGNALS[4], train, test, start, np.random.default_rng(8))
+b = M.stacked([lambda d: np.c_[d["F"], d["rate"]]], train, test, start, np.random.default_rng(8))
+assert max(np.nanmax(np.abs(u - v)) for x, y in zip(a, b) for u, v in zip(x, y)) < 1e-9 and all((np.isnan(u) == np.isnan(v)).all() for x, y in zip(a, b) for u, v in zip(x, y))
+print("   several sources: with one source the same signal as before")
 print("ALL PASSED")

@@ -23,17 +23,28 @@ OUT.mkdir(parents=True, exist_ok=True)
 URL = os.environ.get("EXP2_URL", "https://zenodo.org/records/19099166/files/features.tsv?download=1")
 HEAD = 904                                                            # length of the first line, known from the public sample of the dataset
 KEEP = ["arm_angle", "motion_level", "steps_last_five_mins", "steps_last_thirty_mins", "hr_optical", "sbp", "dbp"]
-asked = [0, 0]
+asked, waited = [0, 0], [0]
 
 
 def piece(a, b):
     """Bytes a to b (both included) of the table; and its full length. Zenodo allows guests 60 requests a minute."""
-    time.sleep(0 if "EXP2_URL" in os.environ else 1.1)
-    r = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "research notebook (experiment 2)", "Range": f"bytes={a}-{b}"}), timeout=120)
-    if r.status != 206:
-        r.close()
-        raise SystemExit("the server does not send parts of the table; nothing was read")
-    x = r.read()
+    quick = "EXP2_URL" in os.environ
+    time.sleep(0 if quick else 1.1)
+    for wait in (15, 30, 60, 120, 240, 240, 240, None):               # a busy server (first run: "504 Gateway Time-out" after 2.5 minutes) is asked again later
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "research notebook (experiment 2)", "Range": f"bytes={a}-{b}"}), timeout=120)
+            if r.status != 206:
+                r.close()
+                raise SystemExit("the server does not send parts of the table; nothing was read")
+            x = r.read()
+            if len(x) != b - a + 1:
+                raise OSError("piece cut short")
+            break
+        except OSError as e:                                          # urllib's own errors are OSErrors too
+            if wait is None or getattr(e, "code", 500) in (400, 401, 403, 404, 410, 416):
+                raise
+            waited[0] += 1
+            time.sleep(.01 if quick else wait)
     asked[0] += 1; asked[1] += len(x)
     return x, int(r.headers["Content-Range"].rsplit("/", 1)[1])
 
@@ -82,7 +93,7 @@ else:                                                                 # it comes
             seen = take(line)
             if seen < low or seen.startswith("a"):
                 break
-print(f"read {asked[1] / 1e6:.1f} of {size / 1e6:.0f} MB in {asked[0]} pieces; the last person looked at: {'inside the 24-hour group' if seen.startswith('o') else 'the first of the other group, dropped unread'}; {len(rows)} lines of {len({k[0] for k in rows})} development people")
+print(f"read {asked[1] / 1e6:.1f} of {size / 1e6:.0f} MB in {asked[0]} pieces, {waited[0]} times asked again; the last person looked at: {'inside the 24-hour group' if seen.startswith('o') else 'the first of the other group, dropped unread'}; {len(rows)} lines of {len({k[0] for k in rows})} development people")
 
 A = np.full((len(D["t"]), 5), np.nan, np.float32)
 fits = []

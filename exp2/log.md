@@ -517,6 +517,14 @@ counted, nothing more.
 - The authors give arm angle, movement and the steps of the last 5 and 30 minutes in one table for everybody, also for the 672 people who must stay closed. `38b_arm_and_steps.py` therefore does not download it: it asks the server for pieces, reads only as far as
   the 200 reach, and stops before the lines of the others. `tests/test_arm_and_steps.py` counts the bytes that are asked for: at most one line (800 bytes) of the other group, and it is dropped unread.
 
+- First run of `38b_arm_and_steps.py` (Kaggle `ra-tta-exp2-worn-steps` v1, commit bc4eaab): **stopped after 2.5 minutes, nothing was saved.** The server of the dataset answered "504 Gateway Time-out" in the middle of the table. The script now waits and asks
+  again; the test has a server that is busy now and then. The arm and steps of the 200 people had not been compared with anything.
+
+- **Rules for arm position, movement and steps, before the run** (`40_arm_and_steps_test.py`, change 5): same people, stream, schedule, folds, volunteers and method as in the first test. Three signals: the pulse as now | arm angle, movement and the steps
+  of the last 5 and 30 minutes, without the pulse | both, one layer after the other (the pulse layer learns what arm and steps leave open). They are taken into the method if, together with the pulse, they lower the SBP error on the schedule by at least
+  0.1 mmHg against the pulse as now, with the 95% interval below 0. If they are taken, every rival gets them too, and the comparison with the rivals is run again. Steps are not known at the study visit; there they count as 0, because people had been
+  sitting for ten minutes.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

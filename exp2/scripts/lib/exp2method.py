@@ -334,7 +334,7 @@ SIGNALS = ["no signal", "network as it is", "new last layer", "pulse rate alone"
 
 
 def worn(path):
-    """One dict per person with a stream: the first own reading of the study visit and every valid reading of daily life."""
+    """One dict per person with a stream: the first own reading of the study visit and every valid reading of daily life. row: their places in the file."""
     D, P = np.load(path), []
     for i in range(len(D["pid"])):
         k = np.flatnonzero(D["person"] == i)
@@ -343,7 +343,7 @@ def worn(path):
         s = np.r_[first, life]
         s = s[np.argsort(D["t"][s], kind="stable")]
         if len(s) > 1:
-            P.append({"id": i, "t": D["t"][s] - D["t"][s[0]], "clock": D["clock"][s], "home": D["phase"][s] == "ambulatory", "y": D["y"][s].astype(float), "answers": D["answers"][i, :5],
+            P.append({"id": i, "row": s, "t": D["t"][s] - D["t"][s[0]], "clock": D["clock"][s], "home": D["phase"][s] == "ambulatory", "y": D["y"][s].astype(float), "answers": D["answers"][i, :5],
                       "net": D["net"][s].mean(1).astype(float), "F": D["feature"][s].astype(float), "rate": D["rate"][s].astype(float)[:, None]})
     return P
 
@@ -418,3 +418,29 @@ class Level:
         trust = 1 / (1 + self.noise[None] / np.maximum(n, 1)[:, None]) / self.full
         usual = np.r_[1., self.asked(d["answers"])[0]] @ self.back
         return np.where(n[:, None] > 0, ((m - usual) * np.minimum(trust, 1.)) @ self.w, 0.)
+
+
+# ------------------------------------------------------------------ 10. several sources of a signal, one layer after the other (change 5)
+def stacked(parts, T, E, start, rng):
+    """`parts`: functions that give the features of a person (NaN rows where the source is missing). The first layer learns blood pressure from the first source, the next one what is
+    left of it, and so on; the value is the sum. Where one source is missing the others still speak; NaN only where all are missing. Returns the values for the training people (each
+    from layers that never saw this person) and for the others, freed from answers and time of day. With one part this is signal() of section 8."""
+    a, b = [np.zeros((len(d["t"]), 2)) for d in T], [np.zeros((len(d["t"]), 2)) for d in E]
+    seen = [np.zeros((len(d["t"]), 1), bool) for d in T], [np.zeros((len(d["t"]), 1), bool) for d in E]
+    for get in parts:
+        FT, FE = [get(d) for d in T], [get(d) for d in E]
+        g = Start(T, FT)
+        FT, FE = [v - g(d) for d, v in zip(T, FT)], [v - g(d) for d, v in zip(E, FE)]
+        ok = [np.isfinite(v).all(1) for v in FT]
+        use = [i for i, k in enumerate(ok) if k.sum() > 1]
+        layer = LastLayer([(T[i]["y"] - start(T[i]) - a[i])[ok[i]] for i in use], [FT[i][ok[i]] for i in use], rng)
+        for k, i in enumerate(use):
+            a[i][ok[i]] += layer.crossed(k, FT[i][ok[i]])
+            seen[0][i][ok[i]] = True
+        for i, v in enumerate(FE):
+            k = np.isfinite(v).all(1)
+            b[i][k] += layer(v[k])
+            seen[1][i][k] = True
+    a, b = [np.where(s, v, np.nan) for v, s in zip(a, seen[0])], [np.where(s, v, np.nan) for v, s in zip(b, seen[1])]
+    own = Start(T, a)
+    return [v - own(d) for d, v in zip(T, a)], [v - own(d) for d, v in zip(E, b)]

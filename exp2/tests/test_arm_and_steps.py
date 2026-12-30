@@ -1,5 +1,5 @@
 """38b_arm_and_steps.py must not ask the server for lines of the people of the other group: python test_arm_and_steps.py FOLDER (after fake_worn.py and 30). A small server on this
-computer sends pieces of an artificial table and notes which bytes were asked for. Tried with the 24-hour group first and last."""
+computer sends pieces of an artificial table and notes which bytes were asked for. Tried with the 24-hour group first and last, and with a server that is busy now and then."""
 import json
 import os
 import subprocess
@@ -28,11 +28,15 @@ a = "".join(f"a{i:03d}\tinitial\tCalibration {k}\tt\tFORBIDDEN" + "\t" * 11 + "\
 for order in ("first", "last"):
     table = (head + (o + a if order == "first" else a + o)).encode()
     bad = (len(head) + len(o), len(table)) if order == "first" else (len(head), len(head) + len(a))
-    touched = [0]
+    touched, count = [0], [0]
 
     class S(BaseHTTPRequestHandler):
         def do_GET(self):
             x, y = map(int, self.headers["Range"].split("=")[1].split("-"))
+            count[0] += 1
+            if count[0] % 5 == 3:                                     # a busy server now and then
+                self.send_error(504)
+                return
             touched[0] += max(0, min(y + 1, bad[1]) - max(x, bad[0]))
             self.send_response(206); self.send_header("Content-Range", f"bytes {x}-{y}/{len(table)}"); self.end_headers()
             self.wfile.write(table[x:y + 1])
