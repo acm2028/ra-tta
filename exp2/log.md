@@ -435,6 +435,11 @@ counted, nothing more.
   error on the schedule, interval above 0; otherwise it is thought over before anything is locked. The update without true readings (the harmful method of experiment 1) is not in this run.
 - Tested on artificial people who are all alike in how their pressure moves. There a linear mixed model does as well as the 120 experts, as it should. Whether real people differ enough for the experts to pay is the question of (B).
 
+## 2026-12-30: checks of the first test, expectations before the run
+
+- `35_controls.py` decides nothing, it looks for mistakes: (1) schedule and simple rules again with other, very plain code; expected: the same numbers. (2) Pulse signals of the test people in random order inside each person; expected: no gain over
+  the method without signal. (3) The pulse of the reading before instead of the pulse of now; expected: a smaller gain.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
