@@ -136,7 +136,13 @@ All in mmHg. Question 3 can therefore find a gain that is too small to be of use
 
 **23. If something goes wrong.** Each locked group is run once. If a run stops for a technical reason before a result is printed, it is started again unchanged and this is reported. If a real error in the code is found after a result is known, both results are published. The numbers of a new place are fitted with a fixed number of steps, as in development, so there is no choice to make if the fit has not settled.
 
-**24. Robustness.** Reported beside the main results, whatever they show: diastolic pressure; no, one, two, three and five own readings; each of the three training runs alone; the method without the pulse signal, without personal weights, without the 12 keep experts, with one expert; a step counter in place of the pulse; other methods with the same signal and readings (mixed model, fine-tuned last layer, network trained on the own readings, boosting, update without true readings); harm at limits from 1 to 10 mmHg; coverage and width of the range; the four numbers on low pressure; age of the reading, day and night, posture, exercise; groups by sex, age, skin tone and known high blood pressure (from 20 people on); in Boston the arterial line as a second judge.
+**24. Robustness.** Reported beside the main results, whatever they show:
+
+- *Every group:* diastolic pressure; each of the three training runs alone; coverage and width of the range; no own reading, and several numbers of own readings.
+- *Questions 1 and 2:* the method without the pulse signal, without personal weights, without the 12 keep experts, and with one expert; harm at limits from 1 to 10 mmHg; the four numbers on low pressure; the age of the last own reading.
+- *Worn sensor:* a step counter in place of the pulse; other methods with the same signal and readings (mixed model, fine-tuned last layer, network trained on the own readings, boosting, update without true readings); day and night, posture, exercise; groups by sex, age, skin tone, known high blood pressure and medicine (from 20 people on).
+- *Two visits:* the error after one and after three own readings, and with a reading that is a day old.
+- *Boston:* a mixed model with the same signal and readings; 0, 10 and 25 volunteers; groups by usual pressure; the arterial line as a second judge.
 
 **25. Exploratory analyses.** Anything not listed here is marked “exploratory” in the paper.
 

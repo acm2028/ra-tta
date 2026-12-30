@@ -196,7 +196,7 @@ With the spread seen in development and the strictest step of the correction, th
 
 These results were used to choose the method. They are cross-validated by person but not independent of our choices.
 
-\textbf{With own readings.} On the forearm the network as trained in surgery did not help (0.03\mmHg{}, 95\% interval $-0.01$ to 0.07). After training on the forearm it explained 12\% of the variance of SBP and 16\% of DBP that the answers and the clock leave open. With about four own readings in 24 hours the model had a mean SBP error of 9.96\mmHg{} (Table~\ref{tab:dev}). The best simple rule had 11.03, the last reading kept 13.51. Every other learning method was slightly worse, by 0.15 to 0.39\mmHg{}, and harmed more people: 8.1 to 8.6\% against 5.0\%. After only one or three readings the learning methods were equal. Without the pulse the error was 0.47\mmHg{} higher (0.36 to 0.59). Arm position and steps in place of the pulse came close (0.15\mmHg{} higher, 0.04 to 0.26).
+\textbf{With own readings.} On the forearm the network as trained in surgery did not help (0.03\mmHg{}, 95\% interval $-0.01$ to 0.07). After training on the forearm it explained 12\% of the variance of SBP and 16\% of DBP that the answers and the clock leave open. With about four own readings in 24 hours the model had a mean SBP error of 9.96\mmHg{} (Table~\ref{tab:dev}). The best simple rule had 11.03, the last reading kept 13.51. Every other learning method was slightly worse, by 0.15 to 0.39\mmHg{}, and harmed more people: 8.1 to 8.6\% against 5.0\% (Figure~\ref{fig:methods}). After only one or three readings the learning methods were equal. Without the pulse the error was 0.47\mmHg{} higher (0.36 to 0.59). Arm position and steps in place of the pulse came close (0.15\mmHg{} higher, 0.04 to 0.26).
 
 \begin{table}[ht]
 \caption{Development people with the worn sensor: mean absolute error of SBP in mmHg, one value per person ($n=194$, four repeats of five-fold cross-validation by person). In brackets: difference to the model with 95\% interval. ``Harmed'': more than 2\mmHg{} worse than with the last reading kept.}
@@ -224,37 +224,29 @@ Network updated without true readings & 9.99 (+0.03, 0.00 to 0.06) & 11.11 (+0.0
 \end{tabularx}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/compare_methods.png}
+\caption{Other methods against the model (194 development people with the worn sensor, about four own readings in 24 hours, SBP). \textbf{a}, mean absolute error minus that of the model. \textbf{b}, share of people who are more than 2\mmHg{} worse than with their last reading kept, minus the same share for the model. Bars: 95\% intervals over people. The learning methods come close in the average, but serve more people worse.}
+\label{fig:methods}
+\end{figure}
+
 \textbf{In intensive care} the model had 10.73\mmHg{} against 12.09\mmHg{} for the mean of the last three readings ($-1.35$, $-1.67$ to $-1.05$; 349 used patients judged with the final code, after 50 others had taught the place).
 
 \textbf{Without an own reading} the model did not know a person's usual BP better than the simple guess: 9.29 against 9.46\mmHg{} for the average in daily life ($-0.17$, $-0.37$ to 0.03). At rest, taught by 50 volunteers as in question 3, it was 10.15 against 10.22\mmHg{} ($-0.06$, $-0.18$ to 0.05; DBP $-0.36$, $-0.66$ to $-0.06$). Fifty volunteers taught the simple guess as well as about 100 other people did (10.22 against 10.19\mmHg{}).
 
 \textbf{Which part does the work?} Not the personal weights: with fixed weights the error was the same (9.94). Not the number of experts for the average error: one expert had 9.92. The mixture mattered for the people who get worse. With one expert 6.3\% instead of 5.0\% were harmed on the forearm, and 15\% instead of 8 to 9\% in intensive care. What adapts is the level of the person: each own reading moves it, and an old one loses weight with time.
 
-\textbf{When things change.} In none of 16 situations was the model more than 0.5\mmHg{} worse than the best simple rule (Table~\ref{tab:change}). It gained most where BP moved most: at night, in the early morning, and 12 to 18 hours after the only own reading.
+\textbf{When things change.} In none of 16 situations was the model more than 0.5\mmHg{} worse than the best simple rule (Figure~\ref{fig:change}); the highest difference was +0.24 while standing. It gained most where BP moved most: at night (11.1 against 12.8\mmHg{}), in the early morning (11.0 against 12.7), and 12 to 18 hours after the only own reading (11.6 against 13.7).
 
-\begin{table}[ht]
-\caption{Development people, SBP in mmHg: situations in which BP or the signal changes. Lying, standing and exercise belong to the first study visit and are judged after one own reading while sitting.}
-\label{tab:change}
-\small
-\begin{tabularx}{\linewidth}{@{}L r r r l r@{}}
-\toprule
-Situation & BP moved by & Model & Best rule & Difference (95\% interval) & In 90\% range \\
-\midrule
-One reading, under 4 hours old & +2.9 & 10.2 & 11.2 & $-0.99$ ($-1.53$ to $-0.44$) & 92\% \\
-One reading, 12 to 18 hours old & $-14.6$ & 11.6 & 13.7 & $-2.05$ ($-2.81$ to $-1.28$) & 90\% \\
-Night, 0 to 6 h & $-18.5$ & 11.1 & 12.8 & $-1.66$ ($-2.25$ to $-1.09$) & 92\% \\
-Early morning, 6 to 8 h & $-14.2$ & 11.0 & 12.7 & $-1.72$ ($-2.42$ to $-1.04$) & 92\% \\
-Lying & $-2.7$ & 6.8 & 7.4 & $-0.56$ ($-1.05$ to $-0.06$) & 96\% \\
-Standing, arm down & +1.9 & 7.5 & 7.3 & +0.24 ($-0.19$ to +0.68) & 96\% \\
-Right after slow cycling & +15.2 & 14.6 & 15.6 & $-1.01$ ($-1.52$ to $-0.51$) & 73\% \\
-Right after fast cycling & +31.0 & 28.4 & 30.9 & $-2.52$ ($-3.11$ to $-1.92$) & 30\% \\
-After 3 minutes of rest & +8.3 & 9.8 & 11.4 & $-1.56$ ($-2.11$ to $-1.01$) & 88\% \\
-After 6 minutes of rest & +4.8 & 7.2 & 8.2 & $-1.09$ ($-1.64$ to $-0.52$) & 96\% \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/when_things_change.png}
+\caption{When BP or the signal changes (development people, SBP). \textbf{a}, mean absolute error of the model minus that of the best simple rule in the same situation, one value per person, with 95\% interval; grey numbers: how far BP had moved since the last own reading, in mmHg. \textbf{b}, share of cuff readings inside the model's 90\% range. Posture and exercise belong to the first study visit and are judged after one own reading while sitting. 157 to 194 people in each row.}
+\label{fig:change}
+\end{figure}
 
-\textbf{The range} held 91.1 to 92.5\% of the readings in nine groups by number and age of the own readings, but not right after exercise (Table~\ref{tab:change}). A rule that hides the number when the pulse is fast did not repair this: the pulse had fallen again when the cuff measured. On the schedule a number was shown at 72\% of the moments. Of the numbers shown, 0.4\% were followed by a reading below 90\mmHg{}. Seen from the other side, 13\% of the low readings and 17\% of the falls from 100 or more to below 90\mmHg{} came while a number was shown, and 89\% of the requests because of possible low BP were needless.
+\textbf{The range} held 91.1 to 92.5\% of the readings in nine groups by number and age of the own readings, but not right after exercise, when 73\% and 30\% of them were inside (Figure~\ref{fig:change}b). A rule that hides the number when the pulse is fast did not repair this: when the cuff measured after fast cycling, the pulse was only 16 beats a minute above its rate at the own reading (median), and rises of this size are common in daily life. On the schedule a number was shown at 72\% of the moments. Of the numbers shown, 0.4\% were followed by a reading below 90\mmHg{}. Seen from the other side, 13\% of the low readings and 17\% of the falls from 100 or more to below 90\mmHg{} came while a number was shown, and 89\% of the requests because of possible low BP were needless.
 
 \subsection{Question 1: intensive care, with own readings}
 \locked{number of people, errors, the three rules, harm}

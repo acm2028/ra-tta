@@ -1,4 +1,4 @@
-commit c6740fc; 64_judge_boston.py f00caa512d8e; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2report.py a5af4c3deccf; EXP2_PLACE=Seoul
+commit 5f609e2; 64_judge_boston.py bbac7143aacf; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2report.py a5af4c3deccf; EXP2_PLACE=Seoul
 SUPPORTING GROUP (plan, sections 5, 6 and 11), no rule: surgery in Seoul, arm cuff about every 2.5 to 5 minutes. The first valid reading teaches, then always the next one at least 15 minutes
 after the last teaching reading; every valid reading from the second on judges. The first 50 people of the drawn order who count teach the place and are never judged. The three rules of main
 question 1 are printed for information only.
@@ -17,7 +17,7 @@ SUPPORTING GROUP, 308 people, 3355 judged readings, 4.8 own readings per person
   all three rules at 95%: YES
   all three rules at 97.5%: YES
   all three rules at 98.333%: YES
-[   97 s] tables
+[   87 s] tables
 
 308 people judged on the schedule, 3355 readings
 
@@ -142,20 +142,25 @@ Groups of people, schedule (SBP): shown, without claims
 | 130 and higher | 74 | 18.47 | 24.46 (+5.99 (+3.94 to +8.06)) | 24.91 (+6.44 (+4.34 to +8.58)) |
 
 Other versions on the schedule: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)
-| version | SBP | DBP |
-|---|---|---|
-| the method | 18.08 | 9.57 |
-| training run 1 of the network alone | 18.17 (+0.09 (+0.06 to +0.13)) | 9.60 (+0.03 (+0.02 to +0.04)) |
-| training run 2 of the network alone | 18.05 (-0.03 (-0.08 to +0.01)) | 9.59 (+0.02 (+0.00 to +0.03)) |
-| training run 3 of the network alone | 18.05 (-0.02 (-0.07 to +0.02)) | 9.54 (-0.03 (-0.05 to -0.01)) |
-| without the pulse signal | 19.98 (+1.90 (+1.61 to +2.20)) | 10.34 (+0.77 (+0.65 to +0.90)) |
-| 10 volunteers instead of 50 | 18.06 (-0.02 (-0.22 to +0.19)) | 10.05 (+0.48 (+0.34 to +0.63)) |
-| 25 volunteers instead of 50 | 18.70 (+0.62 (+0.51 to +0.73)) | 9.64 (+0.07 (+0.04 to +0.10)) |
-| nobody of the new place teaches (numbers of the surgery patients) | 18.48 (+0.40 (+0.25 to +0.56)) | 9.25 (-0.32 (-0.45 to -0.18)) |
+| version | SBP | DBP | people more than 2 mmHg worse than with the last reading kept (SBP) |
+|---|---|---|---|
+| the method | 18.08 | 9.57 | 6.8% |
+| training run 1 of the network alone | 18.17 (+0.09 (+0.06 to +0.13)) | 9.60 (+0.03 (+0.02 to +0.04)) | 6.2% |
+| training run 2 of the network alone | 18.05 (-0.03 (-0.08 to +0.01)) | 9.59 (+0.02 (+0.00 to +0.03)) | 7.1% |
+| training run 3 of the network alone | 18.05 (-0.02 (-0.07 to +0.02)) | 9.54 (-0.03 (-0.05 to -0.01)) | 5.8% |
+| without the pulse signal | 19.98 (+1.90 (+1.61 to +2.20)) | 10.34 (+0.77 (+0.65 to +0.90)) | 10.4% |
+| without personal weights | 18.23 (+0.15 (+0.01 to +0.29)) | 9.61 (+0.04 (+0.01 to +0.08)) | 6.2% |
+| without the 12 keep experts | 17.88 (-0.19 (-0.28 to -0.10)) | 9.50 (-0.07 (-0.11 to -0.02)) | 7.8% |
+| one expert, one trust for everybody | 17.58 (-0.50 (-0.72 to -0.29)) | 9.29 (-0.28 (-0.38 to -0.17)) | 10.7% |
+| 10 volunteers instead of 50 | 18.06 (-0.02 (-0.22 to +0.19)) | 10.05 (+0.48 (+0.34 to +0.63)) | 6.8% |
+| 25 volunteers instead of 50 | 18.70 (+0.62 (+0.51 to +0.73)) | 9.64 (+0.07 (+0.04 to +0.10)) | 6.2% |
+| nobody of the new place teaches (numbers of the surgery patients) | 18.48 (+0.40 (+0.25 to +0.56)) | 9.25 (-0.32 (-0.45 to -0.18)) | 5.8% |
+| own average pulled to the start level | 20.41 (+2.33 (+1.93 to +2.74)) | 10.44 (+0.87 (+0.65 to +1.09)) | 18.5% |
+| linear mixed model with the signal | 17.81 (-0.27 (-0.67 to +0.14)) | 9.39 (-0.18 (-0.36 to -0.00)) | 14.9% |
 
 The arterial line as a second judge, the same stored estimates: 0 people with a line at three or more judged readings
-[  308 s] DONE
+[  296 s] DONE
   cells[i][c] = re.sub('\\\\\|', '|', cell)
   text = re.sub(r'_', '\_', text) # Escape underscores in display text
 [NbConvertApp] Converting notebook __script__.ipynb to html
-[NbConvertApp] Writing 402532 bytes to __results__.html
+[NbConvertApp] Writing 354679 bytes to __results__.html

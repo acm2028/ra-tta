@@ -752,6 +752,20 @@ counted, nothing more.
 - **Precision, corrected with single runs.** Question 3: the gain differs between people by 0.7 to 1.4 mmHg (four repeats: 0.87, 0.72, 1.23, 1.43), so with 616 people the half width of the strictest interval is 0.07 to 0.14 mmHg, and a true gain of 0.09 to 0.19 is found in four of five cases. The
   2.0 mmHg of the rehearsal of 62 came from networks that knew the tested people. Question 2: 1.9 mmHg (1.87 to 2.00) against the best simple rule and 3.4 to 3.5 against the last reading kept; what the registration says about it stays (0.25 instead of 0.24 and 0.34 instead of 0.33 after rounding).
 
+## 2026-12-30, 23:30: every promise of the registration checked against the scripts
+
+I went through the list of supporting results in the registration (answer 24) and looked for each of them in the rehearsal logs. Three gaps, all in results that decide nothing; the method, the frozen numbers and the main questions are untouched:
+
+- **The hospital judge did not print the parts of the model.** `64_judge_boston.py` now also prints the method without personal weights, without the 12 keep experts and with one expert, two learning rivals with the same signal and readings (own average pulled to the start level, linear mixed model;
+  their settings are chosen on the 50 volunteers), and for every version the share of people who get more than 2 mmHg worse than with the last reading kept. On artificial patients every line of the main answer is the same as before.
+- **`65_locked_24_hours_networks.py` had only been tried on artificial people.** It is now rehearsed on Kaggle with the graphics card, and 45 and 48 after it. In its list of teachers the drawn volunteers of the frozen method now stand first (with `EXP2_SMALL=1,1,49`: 49 of the 50 have a stream), so that "the
+  method" of the comparison tables is the frozen one and not a method taught by 50 other development people.
+- **The text of answer 24 was too general.** It now says which result is given for which group.
+- `64_judge_boston.py` with `EXP2_PLACE=Seoul` (`ra-tta-exp2-seoul-judge-rehearsal` v2, 5 min, commit 5f609e2, `results/seoul_judge_rehearsal.txt`): the main answer is that of version 1 to the last digit. The new lines, on training patients of the network and therefore without meaning for the paper: one expert has a lower
+  error (17.58 against 18.08 mmHg) but 10.7% instead of 6.8% of the people get worse; the mixed model 17.81 mmHg and 14.9%.
+- `67_locked_steps.py`, rehearsal (`ra-tta-exp2-steps-rehearsal` v1, 12 min, commit 37a93dd, `results/steps_rehearsal.txt`): **passes,** exactly the numbers of `38b_arm_and_steps.py`.
+- `70_paper_figures.py` draws the two result figures of the paper from the printed totals in `results/`; the locked runs of 45 and 48 print the same tables, so the same code will draw them.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

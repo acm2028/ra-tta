@@ -31,7 +31,7 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | **The plan** (questions, method, people, statistics, stop rules) | [PLAN.md](PLAN.md) |
 | **Changes of the plan** since the approval, with reasons | [CHANGES.md](CHANGES.md) |
 | **The text of the public registration,** with fingerprints | [REGISTRATION.md](REGISTRATION.md) |
-| Draft of the paper; places for the locked results are marked | [paper/](paper/) |
+| Draft of the paper; places for the locked results are marked. Its two result figures: `scripts/70_paper_figures.py` | [paper/](paper/) |
 | Diary with dates, decisions and results | [log.md](log.md) |
 | The method as code: schedule, start level, experts, range, simple rules, statistics | [scripts/lib/exp2method.py](scripts/lib/exp2method.py) |
 | Scripts | `scripts/`, numbered in the order in which they were written |
@@ -115,7 +115,8 @@ The final run, rehearsed on people whom we may use (none of these has opened a l
 | `ra-tta-exp2-who-teaches` | `53_who_teaches_question_3.py`: who teaches the start level of question 3 | none | 7 min |
 | `ra-tta-exp2-raw-rehearsal` | `60_rehearse_the_raw_data.py`: from the raw files to the same numbers | Aurora-BP | 7 min |
 | `ra-tta-exp2-question-2-rehearsal` | `61_locked_24_hours.py`: main question 2 | Aurora-BP, 348 people | 6 min |
-| | `65_locked_24_hours_networks.py` (graphics card), then `45` and `48` with `EXP2_GIVEN=1`: comparison methods, for information | the same | |
+| `ra-tta-exp2-rivals-rehearsal` (graphics card) | `65_locked_24_hours_networks.py`: networks for the comparison methods, for information | the same | @@ |
+| `ra-tta-exp2-comparison-rehearsal`, `ra-tta-exp2-change-rehearsal` | `45_comparison_again.py` and `48_when_things_change.py` with `EXP2_GIVEN=1 EXP2_SMALL=1,1,49`: they judge the comparison methods and the changes on the tested people | the same | @@ |
 | `ra-tta-exp2-steps-rehearsal` | `67_locked_steps.py`: arm position and steps for that comparison | the same | 12 min |
 | `ra-tta-exp2-question-3-rehearsal` | `62_locked_two_visits.py`: main question 3 | Aurora-BP, two visits | 3 min |
 | `ra-tta-exp2-boston-rehearsal`, `ra-tta-exp2-boston-judge-rehearsal` | `63_boston_data.py`, `64_judge_boston.py`: main question 1 | Boston | 16 and 6 min |
