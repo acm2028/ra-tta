@@ -506,6 +506,17 @@ counted, nothing more.
   guess: the network's value as it is, the pulse rate, both, a layer learned between people on the 384 frozen features, and that layer with the network's value. The way with the lowest SBP error of the person's average in (A) is taken if the 95%
   interval of its gain over the simple guess lies below 0, and if it is not worse than the simple guess in (B). Otherwise the start level stays without the pulse.
 
+## 2026-12-30, evening: without an own reading the pulse says too little about the level; the motion sensor is not in the daily-life files
+
+- `39_no_own_reading.py` (Kaggle `ra-tta-exp2-no-own-reading` v1, 1 min), commit 06efc42, `results/worn_no_own_reading.txt`. 194 people. **By the rule: NOT taken.** Error of the person's average, SBP, minus the simple guess: at rest (both study visits)
+  network's value as it is -0.17 mmHg (-0.49 to +0.15), with the pulse rate -0.15, level layer -0.11; in daily life -0.08, -0.18 (-0.44 to +0.09) and -0.17. In people who were left out the pulse explains only 5 to 8% of what the questions leave open of the
+  usual systolic level. For the diastolic average in daily life there is a small gain: -0.38 (-0.71 to -0.07).
+- So the start level stays without the pulse, and a person without an own reading gets a range and the request for a reading. What could help is more people to learn from: here 157 people are 157 examples. CAS-BP would add 1,272.
+- `38_motion_and_windows.py` (`ra-tta-exp2-worn-more` v1, 2 min), commit 1198290, `results/worn_more.txt`: 16,320 readable pulse windows of the 200. **The motion sensor could be used only in the study visits:** in the daily-life files its average is taken out, so
+  the direction of gravity is lost (seen in the public sample). The open point of section 6 of the plan stays open: the recordings of the visits and of daily life start at 0 s of their own clock.
+- The authors give arm angle, movement and the steps of the last 5 and 30 minutes in one table for everybody, also for the 672 people who must stay closed. `38b_arm_and_steps.py` therefore does not download it: it asks the server for pieces, reads only as far as
+  the 200 reach, and stops before the lines of the others. `tests/test_arm_and_steps.py` counts the bytes that are asked for: at most one line (800 bytes) of the other group, and it is dropped unread.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
