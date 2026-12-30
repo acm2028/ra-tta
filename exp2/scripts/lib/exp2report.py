@@ -42,34 +42,38 @@ few = lambda n: "fewer than 10" if 0 < n < 10 else str(n)
 
 def report(A, names, best, seed=20261230, groups=None):
     """A: moments(). names: the cases in the order of moments(). best: the best simple rule. groups: name -> people (True or False for each)."""
-    rng, case = np.random.default_rng(seed), {n: i for i, n in enumerate(names)}
+    case = {n: i for i, n in enumerate(names)}
     WAYS = [w for w in globals()["WAYS"] if w != M.RULES[3] or np.isfinite(A.clock).any()]                          # without a clock (hospital) the fourth simple rule is the same as the third
     E = A[["person", "case", "bp", "age", "clock", "n"]].copy()
     for w in WAYS:
         E[w] = (A[w] - A.truth).abs()
     per = lambda q, w: q.groupby("person")[w].mean()
     people = np.sort(A[(A.case == 0) & (A.bp == 0)].person.unique())
-    boot = M.redraws(rng, len(people))
+    draws = {}
 
-    def cells(q, ways, ref=METHOD, who=people, b=None):
-        """Mean error of every way, and the difference from `ref` with its interval."""
-        b, r = boot if b is None else b, per(q, ref).reindex(who).values
+    def boot(n):
+        """10,000 redraws of n people, the same for every row with n people."""
+        return draws.setdefault(n, M.redraws(np.random.default_rng(seed), n))
+
+    def cells(q, ways, ref=METHOD):
+        """Mean error of every way over the people who are judged in q, and the difference from `ref` with its interval."""
+        r = per(q, ref)
         out = []
         for w in ways:
-            v = per(q, w).reindex(who).values
-            out.append("-" if np.isnan(v).all() else f"{np.nanmean(v):.2f}" + ("" if w == ref else f" ({M.say(v - r, b)})"))
+            v = per(q, w).reindex(r.index).values
+            out.append("-" if np.isnan(v).any() else f"{v.mean():.2f}" + ("" if w == ref else f" ({M.say(v - r.values, boot(len(r)))})"))
         return out
 
     print(f"\n{len(people)} people judged on the schedule, {len(A[(A.case == 0) & (A.bp == 0)])} readings")
     for j, bp in ((0, "SBP"), (1, "DBP")):
         print(f"\n{bp}: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)")
-        table(["own readings", *WAYS], [[c, *cells(E[(E.case == i) & (E.bp == j)], WAYS)] for c, i in case.items() if ((E.case == i) & (E.bp == j)).any()])
+        table(["own readings", "people", *WAYS], [[c, E[(E.case == i) & (E.bp == j)].person.nunique(), *cells(E[(E.case == i) & (E.bp == j)], WAYS)] for c, i in case.items() if ((E.case == i) & (E.bp == j)).any()])
     if "no own reading" in case:
         q = A[A.case == case["no own reading"]]
         print("\nWithout an own reading: error of the person's average in mmHg")
         for j, bp in ((0, "SBP"), (1, "DBP")):
-            m, g = (((q[q.bp == j][w] - q[q.bp == j].truth).groupby(q[q.bp == j].person).mean()).abs().reindex(people).values for w in (METHOD, GUESS))
-            print(f"  {bp}: method {np.nanmean(m):.2f}, simple guess {np.nanmean(g):.2f}: {M.say(m - g, boot)}")
+            m, g = (((q[q.bp == j][w] - q[q.bp == j].truth).groupby(q[q.bp == j].person).mean()).abs().values for w in (METHOD, GUESS))
+            print(f"  {bp}, {len(m)} people: method {m.mean():.2f}, simple guess {g.mean():.2f}: {M.say(m - g, boot(len(m)))}")
 
     # the 90% range and what the device would show
     inside, S = (A[METHOD] - A.truth).abs(), A[A.bp == 0]
@@ -117,7 +121,7 @@ def report(A, names, best, seed=20261230, groups=None):
                 q = E[(E.case == case[c]) & (E.bp == 0) & (E.age > a) & (E.age <= b)]
                 who = np.sort(q.person.unique())
                 if len(who) >= 20:
-                    lines.append([c, n, len(who), *cells(q, [METHOD, KEPT, best], who=who, b=M.redraws(np.random.default_rng(seed), len(who)))])
+                    lines.append([c, n, len(who), *cells(q, [METHOD, KEPT, best])])
     table(["own readings", "age", "people", METHOD, KEPT, best], lines)
     if np.isfinite(A.clock).any():
         lines = []
@@ -125,7 +129,7 @@ def report(A, names, best, seed=20261230, groups=None):
             q = E[f & (E.case == 0) & (E.bp == 0)]
             who = np.sort(q.person.unique())
             if len(who) >= 20:
-                lines.append([n, len(who), *cells(q, [METHOD, KEPT, best], who=who, b=M.redraws(np.random.default_rng(seed), len(who)))])
+                lines.append([n, len(who), *cells(q, [METHOD, KEPT, best])])
         print("\nDay and night, schedule (SBP)")
         table(["", "people", METHOD, KEPT, best], lines)
 
@@ -146,7 +150,7 @@ def report(A, names, best, seed=20261230, groups=None):
         for g, f in groups.items():
             who = people[f[people.astype(int)]]
             if len(who) >= 20:
-                lines.append([g, len(who), *cells(q[q.person.isin(who)], [METHOD, KEPT, best], who=who, b=M.redraws(np.random.default_rng(seed), len(who)))])
+                lines.append([g, len(who), *cells(q[q.person.isin(who)], [METHOD, KEPT, best])])
             else:
                 lines.append([g, few(len(who)), "too few people", "", ""])
         print("\nGroups of people, schedule (SBP): shown, without claims")

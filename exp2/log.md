@@ -648,6 +648,14 @@ counted, nothing more.
   the new conditions.
 - The 2,490 people of the plan were counted with ECG, PPG and cuff together, so without the ECG there may be a few more.
 
+## 2026-12-30, 22:10: the final run for Boston tried on used patients
+
+- `64_judge_boston.py` (`ra-tta-exp2-boston-judge-rehearsal` v1, 6 min, commit 914ba5e, `results/final_run_boston_rehearsal.txt`) on the 399 patients of step J, who are used and prove nothing: 50 teach, 349 are judged. It runs from start to end. SBP 10.73 mmHg against 12.09 for
+  the mean of the last three (-1.35, -1.67 to -1.05) and 12.16 for the last reading kept (-1.43, -1.73 to -1.14); harm 4.9%, by chance 9.1%. All three rules would be met, also at the strictest level. The pulse is worth 0.26 mmHg there (0.17 to 0.34), 50 volunteers instead of
+  25 give 0.11 (0.05 to 0.17), and with nobody of the new place teaching the error is 0.74 higher (0.44 to 1.04).
+- With the width limit of 25 mmHg, chosen on the worn sensor, a number is shown in only 25% of the moments in intensive care (48% with the rule for low pressure alone).
+- **An error in the tables was found and repaired:** 28 of the 349 people have fewer than six readings and are not judged when only the first readings teach; their gaps made the intervals of these rows empty. The answer of the main question was not affected.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
