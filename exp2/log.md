@@ -607,6 +607,29 @@ counted, nothing more.
   three final networks. Both fingerprints go into the public registration. It is run only after the tests of change and the rehearsal have been read.
 - Both scripts were tried on artificial people first: rules 1 and 2 of the rehearsal pass there (largest difference 0.000002 mmHg), and the freeze gives the same fingerprint every time.
 
+## 2026-12-30, 21:45: comparison and range with the new signal
+
+- `45_comparison_again.py` (`ra-tta-exp2-comparison` v1, 31 min) and `46_range_again.py` (`ra-tta-exp2-range-again` v1, 17 min), commit 45db8fd, `results/worn_comparison_again.txt`, `results/worn_range_again.txt`. 194 people, four repeats of five folds.
+- **Rule 1: the method STAYS.** On the schedule (about four own readings in 24 hours) it has 9.96 mmHg SBP. Every other kind of method has more, now that all of them have the same new signal: whole network taught by the own readings 10.11 (+0.15, 0.01 to 0.29), last layer
+  fine-tuned 10.12 (+0.16, 0.03 to 0.30), linear mixed model 10.14 (+0.18, 0.04 to 0.32), boosting 10.36 (+0.39, 0.23 to 0.56), own average pulled to the simple guess 10.67 (+0.71), own average and time of day 11.03 (+1.07, 0.81 to 1.33), own average 12.46, last three
+  12.53, last reading kept 13.51 (+3.55, 3.06 to 4.02).
+- **The gap to the three learning methods is small (0.15 to 0.18 mmHg), and with one or three readings at the start they are as good as the method** (-0.06 to +0.01). What separates them is harm: 5.0% of the people get more than 2 mmHg worse than with the last reading kept,
+  against 8.2 to 8.6% with these three (+3.2 to +3.6 points, intervals above 0) and 8.1% with boosting. The paper has to say both.
+- **Rule 2: the update without true readings is NOT taken** (+0.03, 0.00 to 0.06; more steps make it worse). The network stays fixed between cuff readings.
+- **Rule 3: without an own reading the answer stays NO.** The person's average in daily life: 9.29 against 9.46 of the simple guess (-0.17, -0.37 to +0.03); at rest 9.94 against 10.03 (-0.09, -0.20 to +0.02). The first repeat alone had given -0.24 (-0.41 to -0.08); the four
+  repeats together do not bear that out. For DBP the method is better in daily life (-0.37, -0.66 to -0.07). Counted over single readings the method is better for SBP too (12.83 against 13.33: -0.50, -0.65 to -0.34), because the pulse follows the changes; it does not know the level.
+- **Rule 4: range and display hold.** 91.1 to 92.5% of the readings are inside the range in all nine groups. The limit stays at 25 mmHg to each side: a number is shown in 72% of the moments on the schedule (52.6% after one single reading). 0.4% of the shown numbers are followed by a
+  reading below 90; 13% of the low readings and 17% of the real falls came while a number was shown; 89% of the requests because of low pressure were needless.
+- **What the signal is worth now:** 0.47 mmHg on the schedule (0.36 to 0.59), 0.55 for DBP. **A step counter no longer does the same:** with arm position, movement and steps instead of the pulse the error is 0.15 higher (0.04 to 0.26). With the closed last layer it had been a draw.
+- One expert instead of 120 is as accurate as before (-0.04, -0.13 to +0.05) and harms more people (6.3 against 5.0%, +1.3 points, 0.1 to 2.7).
+- Spread of the gain between people, for the power table: 1.88 mmHg against the best simple rule, 3.43 against the last reading kept, 1.45 without an own reading in daily life, 0.81 at rest.
+
+## 2026-12-30, 21:50: the road from the raw files, and the public sample
+
+- For the locked runs the reading of the raw files is now one library (`lib/exp2raw.py`) for development and locked people. `tests/test_raw.py`: on 300 artificial recordings with noise, drift and gaps it gives the same pulse windows as the code of experiment 1, bit by bit.
+- **The public sample of the dataset (6 people of the two visits and 6 of the 24-hour group, on GitHub) was used to try the reading of the files:** counts only, 93 of 93 recordings of the two visits are readable. While I looked at the format, two cuff readings of one of these
+  people were printed. So that "never opened" stays true for everybody who is judged, the six are taken out of the two-visit group before the draw, if they are in the full table (change 9).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
