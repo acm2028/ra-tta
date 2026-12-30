@@ -96,7 +96,7 @@ def job(a):
     return np.concatenate(rows)
 
 
-DEV = os.environ.get("EXP2_DEV") or glob.glob("/kaggle/input/**/exp2_worn/dev.npz", recursive=True)[0]
+DEV = os.environ.get("EXP2_DEV") or glob.glob(f"/kaggle/input/**/{'exp2_locked_networks' if GIVEN else 'exp2_worn'}/dev.npz", recursive=True)[0]
 P, D = M.worn(DEV), dict(np.load(DEV))
 BASE = np.r_[0, np.cumsum([len(d["t"]) for d in P])]
 V = []                                                                # every reading of both study visits, in the order of 47_networks_for_change_and_final.py
@@ -105,7 +105,7 @@ for d in P:
     k = k[np.argsort(D["t"][k], kind="stable")]
     V.append({"t": D["t"][k], "clock": D["clock"][k], "y": D["y"][k].astype(float), "name": D["name"][k], "phase": D["phase"][k]})
 VBASE = np.r_[0, np.cumsum([len(d["t"]) for d in V])]
-FILES = {tuple(map(int, re.search(r"r(\d+)_f(\d+)\.npz$", v).groups())): v for v in glob.glob((os.environ.get("EXP2_NETWORKS") or "/kaggle/input/**/exp2_change_final") + "/r*_f*.npz", recursive=True)}
+FILES = {tuple(map(int, re.search(r"r(\d+)_f(\d+)\.npz$", v).groups())): v for v in glob.glob((os.environ.get("EXP2_NETWORKS") or f"/kaggle/input/**/{'exp2_locked_networks' if GIVEN else 'exp2_change_final'}") + "/r*_f*.npz", recursive=True)}
 
 
 def table(head, lines):

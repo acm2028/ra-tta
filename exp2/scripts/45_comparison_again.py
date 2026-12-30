@@ -238,10 +238,10 @@ def job(a):
     return (rep, f), out, note, N["choice"]
 
 
-DEV = os.environ.get("EXP2_DEV") or glob.glob("/kaggle/input/**/exp2_worn/dev.npz", recursive=True)[0]
+DEV = os.environ.get("EXP2_DEV") or glob.glob(f"/kaggle/input/**/{'exp2_locked_networks' if GIVEN else 'exp2_worn'}/dev.npz", recursive=True)[0]
 P = M.worn(DEV)
 BASE = np.r_[0, np.cumsum([len(d["t"]) for d in P])]
-FILES = {tuple(map(int, re.search(r"r(\d+)_f(\d+)\.npz$", v).groups())): v for v in glob.glob((os.environ.get("EXP2_NETWORKS") or "/kaggle/input/**/exp2_networks2") + "/r*_f*.npz", recursive=True)}
+FILES = {tuple(map(int, re.search(r"r(\d+)_f(\d+)\.npz$", v).groups())): v for v in glob.glob((os.environ.get("EXP2_NETWORKS") or f"/kaggle/input/**/{'exp2_locked_networks' if GIVEN else 'exp2_networks2'}") + "/r*_f*.npz", recursive=True)}
 D = np.load(DEV)
 R = []                                                                # the sitting and lying readings of both study visits, as in at_rest() of exp2net.py
 for d in P:
