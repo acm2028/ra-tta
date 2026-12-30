@@ -469,6 +469,16 @@ counted, nothing more.
   change, no keep experts, one expert. A simpler version is good enough in a group if its error is at most 0.1 mmHg higher (upper end of the interval at most 0.2) in each of four schedules, and at most 2 points more people get more than
   2 mmHg worse than with the last reading kept. **If a version is good enough in both groups and on the worn sensor, the simplest such version becomes the method.** If not, the 120 experts stay.
 
+## 2026-12-30: the 120 experts stay: they do not lower the average error, they protect people
+
+- `36_experts_in_icu.py` (Kaggle `ra-tta-exp2-experts-in-icu` v1, 15 min), commit a674a2a, `results/experts_in_icu.txt`. 376 and 399 used patients, four schedules. **By the rule none of the three simpler versions is good enough, so the method stays.**
+- **One expert:** the same average error (differences -0.16 to +0.07 mmHg, no interval away from 0), but **14.6 and 14.8% of the people get more than 2 mmHg worse than with the last reading kept, against 8.2 and 9.2% with the 120 experts.** Allowed were
+  2 points more; it is 6.
+- **Without personal weights:** up to 0.19 mmHg worse with one reading at the start, 1 point more people get worse.
+- **Without the 12 keep experts:** the average error is the same or a little lower (-0.19 to +0.01), but 2.6 and 2.1 points more people get worse, just above the limit.
+- **What this means for the paper:** the sentence "personal weights make the method more accurate" is not true and must not be written. True is: the average is the same, and fewer people are harmed. The stop rule of week 3 (no other method is better) is met: every other
+  kind of method has a higher error on the worn sensor, and the one that is equal harms more people in intensive care.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
