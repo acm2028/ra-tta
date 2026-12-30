@@ -43,6 +43,7 @@ few = lambda n: "fewer than 10" if 0 < n < 10 else str(n)
 def report(A, names, best, seed=20261230, groups=None):
     """A: moments(). names: the cases in the order of moments(). best: the best simple rule. groups: name -> people (True or False for each)."""
     rng, case = np.random.default_rng(seed), {n: i for i, n in enumerate(names)}
+    WAYS = [w for w in globals()["WAYS"] if w != M.RULES[3] or np.isfinite(A.clock).any()]                          # without a clock (hospital) the fourth simple rule is the same as the third
     E = A[["person", "case", "bp", "age", "clock", "n"]].copy()
     for w in WAYS:
         E[w] = (A[w] - A.truth).abs()
@@ -99,7 +100,7 @@ def report(A, names, best, seed=20261230, groups=None):
     q = q[q.person.isin(people)]
     print("\nPeople who get worse than with the last reading kept, by more than a limit (SBP, schedule): share, and what chance alone gives")
     lines = []
-    for w in (METHOD, *M.RULES[1:]):
+    for w in [v for v in WAYS if v not in (KEPT, GUESS)]:
         row = [w]
         for lim in (1, 2, 3, 5, 10):
             raw, chance = M.harm((q[w] - q[KEPT]).values[:, None], q.person.values.astype(int), np.random.default_rng(seed), limit=float(lim))
