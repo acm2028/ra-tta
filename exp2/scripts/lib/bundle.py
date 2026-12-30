@@ -2,10 +2,12 @@
 
 A notebook cannot read this private repository, so the shared code travels inside the script. The first lines of every log name the commit and the fingerprints, so each result can
 be traced to its code. Prints the path and the sha256 of the written file."""
+import base64
 import hashlib
 import re
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 script, out = Path(sys.argv[1]), Path(sys.argv[2])
@@ -29,6 +31,13 @@ for v in libs:
     piece = f"r'''{code}'''"
     assert "'''" not in code and eval(piece) == code, v.name          # what the notebook writes is this file, letter by letter
     write += f"_P('/tmp/exp2_method/{v.name}').write_text({piece})\n"
+if len(write) + len(script.read_text()) > 60000:                      # Kaggle takes at most 64 KB through its interface: the same files, compressed
+    packed = {v.name: base64.b64encode(zlib.compress(v.read_bytes(), 9)).decode() for v in libs}
+    assert all(zlib.decompress(base64.b64decode(k)) == v.read_bytes() for v, k in zip(libs, packed.values()))
+    write = "# the shared code of the commit named above (exp2/scripts/lib), compressed only because of the size limit for a text; it is written out as plain files\nimport base64 as _b, zlib as _z\n"
+    for name, k in packed.items():
+        lines = "\n".join(k[i:i + 200] for i in range(0, len(k), 200))
+        write += f'_P("/tmp/exp2_method/{name}").write_bytes(_z.decompress(_b.b64decode("""{lines}""")))\n'
 text = f"""# built by exp2/scripts/lib/bundle.py; {stamp}
 from pathlib import Path as _P
 _P("/tmp/exp2_method").mkdir(exist_ok=True)
