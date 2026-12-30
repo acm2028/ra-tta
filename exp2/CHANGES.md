@@ -18,6 +18,8 @@
 | 2 | 30 Dec 2026 | **The start level also knows whether a reading was taken at the study visit.** The rule "own average and time of day" gets the same term | The first own reading comes from the visit, all others from daily life. A constant difference between the two would be taken for the person's own level | Nothing of the 200 |
 | 3 | 30 Dec 2026 | **The same formula (answers and time of day) is also taken away from the signal** before the experts see it | Otherwise the signal gets credit for what the questions and the clock already say, or is disturbed by it | Nothing of the 200 |
 | 4 | 30 Dec 2026 | **A fourth version of the signal:** new last layer with the pulse rate as one more feature | It costs nothing and uses the same closed formula. The plan had three: network as it is, new last layer, pulse rate alone | Nothing of the 200 |
+| 5 | 30 Dec 2026 | **The motion sensor is tried as an extra signal:** how the forearm lies and how much it moves, in the 15 seconds of each reading | The pulse alone is worth only 0.34 mmHg. Posture and movement change blood pressure, and every watch has a motion sensor. The plan named only PPG, pulse rate and time of day | The results of 30 December on the 200 (first test, parts, rivals) |
+| 6 | 30 Dec 2026 | **Without an own reading, the usual level of a person may also come from the pulse:** the average of the network's value and of the pulse rate so far becomes one more answer of the start level | Without an own reading the method was no better than the simple guess. The new last layer knows the changes inside a person, the network as it is a little about the level (-0.20 mmHg, -0.45 to +0.05) | The same results |
 
 ## Decisions that the plan had left open, made by their rules
 

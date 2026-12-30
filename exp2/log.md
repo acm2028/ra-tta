@@ -495,6 +495,13 @@ counted, nothing more.
 4. The changes of section 10: day and night, posture, exercise, age of the reading.
 5. 20 draws of the volunteers are done (four repeats of five folds); the final settings are learned on all 200, then freeze, rehearsal and registration.
 
+## 2026-12-30, evening: go on with three things (Chandra: yes)
+
+(1) the case without an own reading, (2) the motion sensor, (3) the last two comparison methods. Changes 5 and 6 in [CHANGES.md](CHANGES.md).
+
+- `38_motion_and_windows.py` only prepares data of the 200: the direction of gravity and the movement of the forearm in the seconds of each reading, and the 10-second pulse windows (to train a whole network). The motion sensor sits in the wrist unit on the
+  same arm as the pulse sensor. The log also shows when the recordings lie relative to the time of the cuff reading in the table, a point that is open in section 6 of the plan. Tested on artificial files; the file of a locked person in the test cannot be read.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
