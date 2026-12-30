@@ -584,6 +584,19 @@ counted, nothing more.
   followed by a reading below 90).
 - Reported without a rule: the method with the closed last layer, without any signal, and with a step counter instead of the pulse; the simpler versions of the experts; the people who get worse with each method.
 
+## 2026-12-30, 21:20: no waiting for weeks (Chandra's wish); tests of change and final networks, rules before the runs
+
+- Chandra: every step starts as soon as the one before is finished, without a question in between; Kaggle runs are checked by schedule. Two points stay as they are, because the locked people can be opened only once: the public registration, which Chandra makes in the own
+  name, and the second yes of Chandra and the guide.
+- `44_networks_all_repeats.py` is finished (`ra-tta-exp2-networks2-a` and `-b`, 49 and 50 min), commit ace6bf6, `results/worn_networks2_a.txt`, `_b.txt`. In people who were left out the whole network explains 10 to 14% of the systolic and 14 to 18% of the diastolic changes in
+  all 20 folds. `45_comparison_again.py` and `46_range_again.py` are running.
+- `47_networks_for_change_and_final.py` (graphics card): (1) the values of the whole network at every reading of the study visits, repeats 1 and 2, for tested people from networks that have not seen them; (2) the final networks, which learn from all development people.
+- **Rules for the tests of change** (section 10 of the plan, development people, `48_when_things_change.py`), four changes: **(A) age of the reading:** one own reading at the start, judged after under 4, 4 to 8, 8 to 12, 12 to 18 and over 18 hours. **(B) Day and night:** the schedule,
+  judged by day (8 to 22 h), at night (0 to 6 h) and in the early morning (6 to 8 h). **(C) Posture and arm:** one own reading while sitting with the arm in the lap, judged at the later readings of the first visit: sitting with the arm with the sensor held up, lying, standing with the
+  arm down and up. **(D) Exercise:** the same own reading, judged at "Walking", "Running" and the two readings of the cool down.
+- **Passed** (as in the plan) if in no row the SBP error of the method is more than 0.5 mmHg above that of the best simple rule. A row that does not pass is looked at before anything is frozen. **Does it adapt?** The same model with fixed weights runs beside it; only a smaller error, interval
+  below 0, counts. Reported in every row: the method without the pulse, the last reading kept, the share of readings inside the repaired 90% range, and how far pressure really moved.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

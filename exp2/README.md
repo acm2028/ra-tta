@@ -95,9 +95,10 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-worth-of-signals` | `43_worth_of_the_signals.py`: what each signal is worth, alone and together | code, first-worn-test, arm-steps | 1 min |
 | `ra-tta-exp2-networks` (graphics card) | `41_networks_for_the_last_rivals.py`: whole network, personal training, update without true readings | code, worn-dev, worn-more, `ra-tta-phase-9` | 57 min |
 | `ra-tta-exp2-last-rivals` | `42_last_rivals_test.py`: judges them | code, worn-dev, networks | 10 min |
-| `ra-tta-exp2-networks2-a`, `-b` (graphics card) | `44_networks_all_repeats.py` with `EXP2_REPEATS=0,1` and `2,3`: whole network for all four repeats, and the same networks for the comparison methods | code, worn-dev, worn-more, `ra-tta-phase-9` | running |
-| `ra-tta-exp2-comparison` | `45_comparison_again.py`: judges the comparison with the new signal | code, worn-dev, worn-steps, networks2-a, networks2-b | next |
-| `ra-tta-exp2-range-again` | `46_range_again.py`: range and display with the new signal | code, worn-dev, networks2-a, networks2-b | next |
+| `ra-tta-exp2-networks2-a`, `-b` (graphics card) | `44_networks_all_repeats.py` with `EXP2_REPEATS=0,1` and `2,3`: whole network for all four repeats, and the same networks for the comparison methods | code, worn-dev, worn-more, `ra-tta-phase-9` | 50 min each |
+| `ra-tta-exp2-comparison` | `45_comparison_again.py`: judges the comparison with the new signal | code, worn-dev, worn-steps, networks2-a, networks2-b | running |
+| `ra-tta-exp2-range-again` | `46_range_again.py`: range and display with the new signal | code, worn-dev, networks2-a, networks2-b | running |
+| `ra-tta-exp2-change-final` (graphics card) | `47_networks_for_change_and_final.py`: network values in the study visits; final networks from all 200 | code, worn-dev, worn-more, `ra-tta-phase-9` | running |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.

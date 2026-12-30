@@ -93,10 +93,10 @@ def nets(device, models=None):
 
 
 def at_rest(path, P, names=("Sitting arm down", "Sitting arm lap", "Sitting arm up", "Supine 1", "Supine 2")):
-    """The sitting and lying readings of both study visits, for the same people in the same order as P."""
+    """The sitting and lying readings of both study visits (names=None: every reading of the visits), for the same people in the same order as P."""
     D, out = np.load(path), []
     for d in P:
-        k = np.flatnonzero((D["person"] == d["id"]) & np.isin(D["name"], names) & (D["phase"] != "ambulatory"))
+        k = np.flatnonzero((D["person"] == d["id"]) & (True if names is None else np.isin(D["name"], names)) & (D["phase"] != "ambulatory"))
         k = k[np.argsort(D["t"][k], kind="stable")]
         out.append({"id": d["id"], "row": k, "t": D["t"][k], "clock": D["clock"][k], "home": np.zeros(len(k), bool), "y": D["y"][k].astype(float), "answers": d["answers"], "F": D["feature"][k].astype(float),
                     "rate": D["rate"][k].astype(float)[:, None]})
@@ -311,12 +311,31 @@ def whole(D, rep, f, tr, te, y, device, say=print):
         for k in range(PARTS):
             r, v = inner[seed][k].tell(inside(k)[1])
             V[r, seed] = v
-        r, v = final[seed].tell(te)
-        V[r, seed] = v
+        if len(te):                                                  # nobody is tested when the final networks learn from all development people
+            r, v = final[seed].tell(te)
+            V[r, seed] = v
     m = V.mean(1)
     told = 1 - miss_of([left[i] for i in seen], [m[D.readings[i]][D.ok[D.readings[i]]] for i in seen], [q[i] for i in seen]) / zero
     say(f"repeat {rep}, fold {f}, A: chosen {lr:g}, {'usual training mode' if usual else 'fixed statistics'}, {epochs} epochs; share explained in training people who were left out, three networks together: SBP {told[0]:.3f}, DBP {told[1]:.3f}")
     return V, inner, final, dict(zip(tr, part)), (lr, usual, epochs, *told), (seen, left, q, zero, miss_of)
+
+
+def pack(g):
+    """Everything that a trained network needs to speak for new people: weights, what questions and clock say of its features, and the unit of its values."""
+    return {"state": {k: v.cpu() for k, v in g.state().items()}, "guess": {k: np.asarray(getattr(g.guess, k)) for k in ("beta", "at", "sd", "gamma", "mean")}, "size": np.asarray(g.size)}
+
+
+def unpack(p, D, seed, device):
+    """The network of pack(), looking at the readings of D."""
+    g = object.__new__(Group)
+    g.tensor = lambda v: torch.tensor(np.asarray(v), dtype=torch.float32, device=device)
+    g.D, g.dev, g.size, g.unit, g.off, g.lists, g.guess = D, device, p["size"], g.tensor(p["size"]), {}, {}, object.__new__(M.Start)
+    for k, v in p["guess"].items():
+        setattr(g.guess, k, v)
+    g.rate, g.e, g.w = g.tensor(np.nan_to_num(D.rate) / 10), copy.deepcopy(D.nets[seed]), nn.Parameter(p["state"]["w"].to(device))
+    g.back({k: v.to(device) for k, v in p["state"].items()})
+    g.e.eval()
+    return g
 
 
 # ------------------------------------------------------------------ B: personal training on the own readings
