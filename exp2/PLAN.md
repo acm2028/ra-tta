@@ -2,12 +2,12 @@
 
 30 December 2026 · Chandra Manikanta
 
-> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 58), kept here so that the history of the plan stands in git.
+> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 68), kept here so that the history of the plan stands in git.
 > Changes since the approval: [CHANGES.md](CHANGES.md). Diary: [log.md](log.md).
 
 **One model follows blood pressure on a worn sensor for people with no, one or many cuff readings of their own, and says when it should not show a number.**
 
-**State on 30 December 2026.** The plan is approved, and the work on the 200 development people starts today. No owner of another dataset has answered yet, so it starts with the data we have. If a set arrives, it joins later (section 5).
+**State on 30 December 2026.** The plan is approved and the development has begun. The split is drawn: 200 people for development, 348 locked. The first tests on the 200 are done. The pulse signal helps on the forearm, and the method has a lower error than the best simple rule and every other kind of method. Without an own cuff reading it is no better than a simple guess (section 8). These are development people, so nothing is proven yet. No owner of another dataset has answered so far; a set that arrives joins later (section 5).
 
 | Who | What | Answer |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ A number without an own reading appears only if main question 3 is answered with
 | Part | What it does | Where its settings come from |
 | --- | --- | --- |
 | Signal check | Leaves out 10-second pieces whose pulses do not look alike | experiment 1 |
-| Frozen network | Gives one rough value for each good piece, from PPG alone | experiment 1: trained on surgery patients in Seoul, three training runs averaged. Section 8 decides about a new last layer for the forearm |
+| Frozen network | Gives one rough value for each good piece, from PPG alone | experiment 1: trained on surgery patients in Seoul, three training runs averaged. On the forearm it gets a new last layer, with the pulse rate as one more feature (section 8) |
 | Start level | The best guess before any own reading: the average of the place, moved by the answers and the time of day. A question that is not answered is left out | a small formula learned on development people |
 | Numbers of the place | How much people differ, how fast pressure moves, how noisy the cuff is, how far the network can be believed | 14 numbers from 50 volunteers |
 | 108 moving experts | Each assumes another kind of person: six levels of restlessness, three speeds, three levels of trust in the signal, two levels of cuff noise | the 14 numbers, moved up or down in fixed steps |
@@ -97,6 +97,8 @@ A number without an own reading appears only if main question 3 is answered with
 **Only the past is used.** An estimate knows the signals and readings up to its own moment and nothing later.
 
 **What is new, and what is not.** New, as far as our searches show, is one model for people with no, one and many own readings, whose settings are taught by volunteers and then weighted by the person’s own readings: how fast a reading ages, how far the signal is trusted, how wide the range must be. The building blocks are known: Gaussian processes, mixtures of experts, and ranges learned from left-out people.
+
+**What the 120 experts are for.** They do not lower the average error: one expert alone, with one trust for everybody, is just as accurate. But with them fewer people get worse than with the last reading kept: 8 to 9% instead of 15% in intensive care, and 5.4% instead of 6.4% in daily life. That is why they stay, and the paper will say it in this way.
 
 ## 5. People and data
 
@@ -170,9 +172,9 @@ A reading is valid if the upper value lies between 60 and 220 mmHg, the lower on
 | Moment | The device shows |
 | --- | --- |
 | No own cuff reading yet | the range, and the request for a first reading. A number only if question 3 is answered with yes |
-| Own reading, lower end of the range at 90 mmHg or higher, at most 30 mmHg to each side | the number, its range, and the age of the last reading |
+| Own reading, lower end of the range at 90 mmHg or higher, at most 25 mmHg to each side | the number, its range, and the age of the last reading |
 | Lower end below 90 mmHg | the range and “low pressure is possible, please measure”. In other words: the model sees more than a 5% chance of a pressure below 90 |
-| More than 30 mmHg to each side | the range and “too uncertain, please measure” |
+| More than 25 mmHg to each side | the range and “too uncertain, please measure” |
 
 The last two rows answer the question with which experiment 2 began: when should the device ask for a new cuff reading?
 
@@ -188,7 +190,7 @@ The last two rows answer the question with which experiment 2 began: when should
 | One reading an hour | 88.8% | 92.3% | 26 mmHg |
 | Last reading more than four hours old | 89.3% | 93.0% | 33 mmHg |
 
-**The rule for low pressure removes most wrong numbers, and it costs a lot.** With one reading an hour, 2.7% of the numbers shown were followed by a cuff reading below 90 mmHg, against 10.5% without the rule. Our limit was 5%. The price: no number in 54% of the moments, because pressure is often low in intensive care. For patients whose usual pressure is 120 to 130 mmHg it was 18%, and above 130 it was 5 to 6%. With both rules together the number is missing in 63% of the moments, and in 96% after one single reading at the start. In intensive care one reading is not enough for a number.
+**The rule for low pressure removes most wrong numbers, and it costs a lot.** With one reading an hour, 2.7% of the numbers shown were followed by a cuff reading below 90 mmHg, against 10.5% without the rule. Our limit was 5%. The price: no number in 54% of the moments, because pressure is often low in intensive care. For patients whose usual pressure is 120 to 130 mmHg it was 18%, and above 130 it was 5 to 6%. With both rules together, counted with a width limit of 30 mmHg, the number is missing in 63% of the moments, and in 96% after one single reading at the start. In intensive care one reading is not enough for a number.
 
 **It is not an alarm, and no clinical safety is claimed.** The 2.7% describe only the numbers that are shown. The same 399 patients, looked at from the other side:
 
@@ -202,7 +204,9 @@ In patients whose usual pressure is below 100 mmHg the rule hid 95% of the momen
 
 **The width tells how good a number is.** Where the range reached at most 30 mmHg to each side, the mean error was 10.8 mmHg, elsewhere 14.6.
 
-**What is still open.** The limit of 90 mmHg stays, because it is the usual border of low pressure. The 30 mmHg are a first value. The 200 development people decide between 25, 30 and 35: the smallest one that still leaves a number in at least half of the moments is taken. If none does, it is 35, and the summary of the paper says how often the device is silent. Neither limit can change the answers to the three main questions: there every estimate counts, also a hidden one.
+**The two limits.** The limit of 90 mmHg stays, because it is the usual border of low pressure. The limit on the width is 25 mmHg to each side. The rule was: the smallest of 25, 30 and 35 that still leaves a number in at least half of the moments of the 200 development people. With 25 it is 80%. Neither limit can change the answers to the three main questions: there every estimate counts, also a hidden one.
+
+**On the worn sensor the range holds as well** (194 development people, 30 December 2026). After the repair it holds 91.1 to 92.4% of the readings in all nine groups. With one reading every four hours a number is shown in 69% of the moments, after one single reading in 45%. The four numbers: 0.5% of the numbers shown were followed by a reading below 90 mmHg, 14% of the low readings came while a number was shown, so did 17% of the real falls, and 89% of the requests because of low pressure were needless.
 
 ## 8. The signal has to prove itself on the forearm
 
@@ -219,6 +223,18 @@ This is therefore the first test after the approval, on the 200 development peop
 The new last layer is learned with a closed formula from the cuff readings of the development people. In hospital it lowered the error by 0.28 and 0.26 mmHg in two groups, just below our limit of 0.3, so it was not adopted there. On a new sensor it is the natural repair, and everything below it stays frozen.
 
 **If no version helps,** the paper says that time and cuff readings do the work, and “Wearable” leaves the title.
+
+### Result on the 200 people, 30 December 2026
+
+**The signal has proved itself: it follows, and it helps a little.** The rules stood in the diary before the run. 194 people had enough readings to be judged.
+
+| Question | Answer |
+| --- | --- |
+| Does it follow? | **Yes.** Average correlation inside a person 0.26 (0.22 to 0.29), and 0.30 when the time of day is taken away |
+| Does it help? | **Yes.** The error falls by 0.34 mmHg (0.24 to 0.44) |
+| Which version? | **New last layer, with the pulse rate as one more feature.** The network as it was trained in surgery does not help on the forearm: 0.03 mmHg (−0.01 to 0.07). The pulse rate alone gives 0.18 |
+
+With about four own readings in 24 hours the error of the method is 10.1 mmHg. The best simple rule, own average and time of day, has 11.0, and the last reading kept 13.5. **Without an own reading** the method is no better than the simple guess: 9.38 against 9.46 mmHg for the person’s average, a gain of 0.08 (−0.09 to 0.24). So the device shows a range and asks for one reading, as planned for this case. All numbers with intervals are in the tab Evidence so far.
 
 ## 9. What the method must beat
 
@@ -285,6 +301,8 @@ Question 3 can therefore only find a clear gain. A smaller one would not justify
 
 The rule of at least 0.5 mmHg against the last reading kept is harder than this table. If the true gain is exactly 0.5, it is met only every second time. If the true gain is 0.75, the 348 people meet it in 95% of cases, and Boston practically always. In intensive care the gain was 1.0 to 1.4 mmHg.
 
+**On the worn development people the gain varies less from person to person than this table assumes:** its spread is 1.8 mmHg against the best simple rule, 3.5 against the last reading kept, and 1.2 without an own reading. With these numbers the half width would be 0.23 mmHg for question 2 and 0.11 for question 3. The table is calculated again before the registration.
+
 **How harm is counted.** A person is harmed if the error is more than 2 mmHg larger than with the last reading kept, because that is what the person would have without the device. Reading noise alone makes some people look harmed. Two numbers therefore stand beside the raw share: the share that chance would give, and the share left after the noise is taken out. The limit is a choice: a usual pressure 2 mmHg higher goes with about 7% more deaths from stroke and heart disease at ages 40 to 69, our calculation from [one million adults](https://doi.org/10.1016/S0140-6736%2802%2911911-8) (abstract only). The paper shows every limit from 1 to 10 mmHg.
 
 ## 12. Steps, time and stop rules
@@ -307,6 +325,14 @@ Each rule is fixed before the run that it judges. A stop is written into the dia
 | Week 4, rehearsal | the whole run repeats the development numbers exactly, and the look-ahead test passes | find the error first |
 | Week 5, counts | at least 1,500 people to judge in Boston, 300 and 500 in the two groups of Aurora-BP, never counting those who teach | the paper states the lower power. No group is topped up with used people |
 | Week 5, locked run | none: one run, always reported |  |
+
+**Answered on 30 December 2026, on development people:**
+
+- **Week 2, signal:** go.
+- **Week 2, with own readings:** go.
+- **Week 2, no own reading:** no. The device shows a range and asks for one reading. Question 3 is still tested once.
+- **Week 3, other methods:** go, after a second look. One expert alone was as accurate as the 120, so the same question was asked in intensive care. There 15% instead of 8 to 9% of the people got worse with one expert, so the 120 stay. Two rivals are still missing: the whole network taught by the same cuff readings, and the update without true readings.
+- **Week 4, range:** inside the limits already. It is checked again before the freeze.
 
 **In week 3 each part of the model is also taken out once:** signal, questions, time of day, personal weights, and volunteers (0, 10, 25, 50 and 100). The locked test repeats this list for information only.
 
@@ -335,9 +361,9 @@ Two things stay fixed from today: who is locked, and that every version we try s
 ## 13. What can go wrong
 
 1. **The agreement for Aurora-BP has limits.** Your guide has confirmed that it covers this experiment. But the data may not be passed on or joined with other sets, and the paper may show only totals.
-2. **The signal may add little.** In intensive care it was worth only 0.3 mmHg. Section 8 tests this first.
-3. **Without an own reading there may be nothing to show.** In two groups of intensive care patients the model was no better than one fixed value: 16.8 against 17.0 mmHg, and 18.1 against 18.1. Reports on the algorithm Alysis-001 say otherwise, in [78 treated patients](https://doi.org/10.1038/s41440-026-02728-z) and in a [preprint of December 2026](https://doi.org/10.64898/2026.12.15.26370506) (abstract only). Their data are not open. Question 3 tests the same claim on open data.
-4. **The device may stay silent too often.** In intensive care the rules of section 7 hide the number in 63% of the moments, even with one reading an hour. The 200 development people will show how it is in daily life.
+2. **The signal may add little.** In intensive care and on the worn development people it was worth only 0.3 mmHg.
+3. **Without an own reading there may be nothing to show.** In two groups of intensive care patients the model was no better than one fixed value: 16.8 against 17.0 mmHg, and 18.1 against 18.1. On the worn development people it was no better than the simple guess either. Reports on the algorithm Alysis-001 say otherwise, in [78 treated patients](https://doi.org/10.1038/s41440-026-02728-z) and in a [preprint of December 2026](https://doi.org/10.64898/2026.12.15.26370506) (abstract only). Their data are not open. Question 3 tests the same claim on open data.
+4. **The device may stay silent too often.** In intensive care the rules of section 7 hide the number in 63% of the moments, even with one reading an hour. On the development people in daily life it was 31%, with one reading every four hours and a limit of 25 mmHg.
 5. **A sudden fall can be missed.** In intensive care the device still showed a number at a third of the real falls, even with both rules of section 7. The rules are for the display only. They are never called an alarm.
 6. **Both worn main tests use one study device.** CAS-BP would be the second. Without it the paper says “one device”.
 7. **Aurora-BP holds only short pieces of pulse,** 15 seconds for each cuff reading in daily life (section 5). Nothing can be said about the time in between.

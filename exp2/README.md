@@ -4,6 +4,22 @@ It began as "when should the device ask for a new cuff reading?". A first look o
 and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: the plan (version 3) was
 approved on 30 December 2026, and the development on 200 people who wore the sensor for 24 hours has begun. Everybody else stays locked until the rules are registered and a second yes is given.**
 
+## First results on the worn sensor (30 December 2026, development people, nothing proven yet)
+
+194 people, 24 hours, about four own cuff readings each; error of the systolic value in mmHg, one value per person ([results](results/), [log.md](log.md)).
+
+| Method | Error | People more than 2 mmHg worse than with the last reading kept |
+|---|---|---|
+| last reading kept | 13.5 | |
+| own average and time of day (best simple rule) | 11.0 | 7.1% |
+| boosting | 10.4 | 7.5% |
+| linear mixed model with the signal | 10.3 | 9.0% |
+| last layer fine-tuned on own readings | 10.3 | 8.5% |
+| **our method** | **10.1** | **5.4%** |
+
+The pulse signal is worth 0.34 mmHg (0.24 to 0.44). Without any own cuff reading the method is no better than a guess from age, sex, body size, known high blood pressure, medicine and
+the time of day. The 90% range holds 91 to 92% of the readings in every group.
+
 Everything of experiment 2 lives in this folder and on the branch `experiment-2`. Nothing of experiment 1 is changed: not its scripts, not
 `configs/fasttrack.yaml`, not `docs/final_test_rules.md`, and none of its Kaggle notebooks is run again.
 

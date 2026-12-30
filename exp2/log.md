@@ -479,6 +479,22 @@ counted, nothing more.
 - **What this means for the paper:** the sentence "personal weights make the method more accurate" is not true and must not be written. True is: the average is the same, and fewer people are harmed. The stop rule of week 3 (no other method is better) is met: every other
   kind of method has a higher error on the worn sensor, and the one that is equal harms more people in intensive care.
 
+## 2026-12-30: who gets worse in daily life
+
+- `37_who_gets_worse.py` (Kaggle `ra-tta-exp2-who-gets-worse` v1, 1 min, saved errors of step 34, decides nothing), commit d576cc7, `results/worn_who_gets_worse.txt`. People whose SBP error is more than 2 mmHg above that of the last reading kept: the method
+  **5.4%**, one expert 6.4% (+1.0 points, 0.0 to 2.3), boosting 7.5%, last layer fine-tuned 8.5% (+3.1, 0.8 to 5.8), linear mixed model 9.0% (+3.6, 1.2 to 6.4), own average pulled to the simple guess 9.4%, nobody teaches (surgery numbers) 10.7%.
+- Spread of the gain between people, for the power table: 1.78 mmHg against the best simple rule, 3.45 against the last reading kept, 1.19 without own reading (error of the average). With these the half widths of the locked tests would be 0.23 mmHg for
+  question 2 (348 people) and 0.11 for question 3 (622, if resting readings behave like those of daily life). To be calculated again before the registration.
+- The plan document (version 3) now holds these results: section 8, section 12, tabs What changed and Evidence so far. `PLAN.md` is its copy (revision 68).
+
+## Next steps (state 30 December 2026, evening)
+
+1. **Without own reading:** the network as it is seems to know a little about the level of a person (-0.20 mmHg for the person's average, -0.45 to +0.05), the new layer about the changes. Try both together: level from the first, changes from the second. Rule before the run.
+2. **More signal:** the motion sensor of the same device (lying or upright, moving or not) is in the files and not used yet. A watch has one too. A change of the plan, so it needs a line in CHANGES.md with its reason.
+3. **Rivals still missing:** the whole network taught by the same cuff readings (needs a GPU; 30 free hours a week), and the update without true readings.
+4. The changes of section 10: day and night, posture, exercise, age of the reading.
+5. 20 draws of the volunteers are done (four repeats of five folds); the final settings are learned on all 200, then freeze, rehearsal and registration.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

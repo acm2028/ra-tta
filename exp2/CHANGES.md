@@ -18,3 +18,11 @@
 | 2 | 30 Dec 2026 | **The start level also knows whether a reading was taken at the study visit.** The rule "own average and time of day" gets the same term | The first own reading comes from the visit, all others from daily life. A constant difference between the two would be taken for the person's own level | Nothing of the 200 |
 | 3 | 30 Dec 2026 | **The same formula (answers and time of day) is also taken away from the signal** before the experts see it | Otherwise the signal gets credit for what the questions and the clock already say, or is disturbed by it | Nothing of the 200 |
 | 4 | 30 Dec 2026 | **A fourth version of the signal:** new last layer with the pulse rate as one more feature | It costs nothing and uses the same closed formula. The plan had three: network as it is, new last layer, pulse rate alone | Nothing of the 200 |
+
+## Decisions that the plan had left open, made by their rules
+
+| Date | Decision | Result | Rule and numbers |
+|---|---|---|---|
+| 30 Dec 2026 | Version of the signal on the forearm | **new last layer with the pulse rate** | lowest error on the schedule (10.10 mmHg; without the pulse rate the same, pulse rate alone 10.25, network as it is 10.40, no signal 10.44); [results/first_worn_test.txt](results/first_worn_test.txt) |
+| 30 Dec 2026 | Limit on the width of the range | **25 mmHg to each side** | the smallest of 25, 30 and 35 that leaves a number in at least half of the moments (80%); [results/worn_range.txt](results/worn_range.txt) |
+| 30 Dec 2026 | Are the 120 experts needed? | **yes, they stay** | on the worn sensor one expert is as accurate (10.08 against 10.09 mmHg). In intensive care too, but there 14.6 and 14.8% instead of 8.2 and 9.2% of the people get worse than with the last reading kept; allowed were 2 points more; [results/experts_in_icu.txt](results/experts_in_icu.txt) |

@@ -1,0 +1,18 @@
+commit d576cc7; 37_who_gets_worse.py c376b70e073b; exp2method.py ec21e74378eb
+194 people. More than 2 / more than 5 mmHg worse than with the last reading kept; than with own average and time of day; and the share minus that of the method (95% interval)
+| method | mean error | worse than last kept by > 2 | by > 5 | minus the method (> 2) | worse than own average and time of day by > 2 |
+|---|---|---|---|---|---|
+| the method | 10.09 | 5.4% | 1.5% | +0.0 points (+0.0 to +0.0) | 4.0% |
+| one expert, one trust for everybody | 10.08 | 6.4% | 2.2% | +1.0 points (+0.0 to +2.3) | 5.9% |
+| without personal weights | 10.08 | 5.3% | 1.7% | -0.1 points (-0.6 to +0.3) | 3.6% |
+| without the 12 keep experts | 10.06 | 5.8% | 2.1% | +0.4 points (-0.1 to +1.0) | 5.4% |
+| without the signal | 10.44 | 5.5% | 1.4% | +0.1 points (-1.0 to +1.2) | 3.7% |
+| without the time of day | 10.60 | 3.7% | 0.9% | -1.7 points (-4.3 to +0.6) | 15.7% |
+| 0 volunteers (surgery numbers) | 10.41 | 10.7% | 3.5% | +5.3 points (+2.3 to +8.6) | 7.9% |
+| own average and time of day | 11.03 | 7.1% | 1.8% | +1.7 points (-1.2 to +4.8) | 0.0% |
+| own average pulled to the simple guess | 10.67 | 9.4% | 3.5% | +4.0 points (+1.5 to +6.7) | 5.3% |
+| the same with the signal (linear mixed model) | 10.30 | 9.0% | 3.0% | +3.6 points (+1.2 to +6.4) | 6.3% |
+| last layer fine-tuned on own readings | 10.28 | 8.5% | 3.0% | +3.1 points (+0.8 to +5.8) | 6.6% |
+| boosting that knows the age of the reading | 10.41 | 7.5% | 3.1% | +2.1 points (-0.1 to +4.5) | 6.8% |
+| simple guess | 13.33 | 29.9% | 18.3% | +24.5 points (+18.7 to +30.7) | 37.4% |
+spread of the difference between people (SD, mmHg), for the power table of the plan: method minus best simple rule 1.78, minus last reading kept 3.45, no own reading, error of the average, minus simple guess 1.19
