@@ -27,6 +27,7 @@ PLANS = {"no own reading": 0, "1 at the start": 1, "2 at the start": 2, "3 at th
 ORDER = ["Sitting arm up", "Supine 1", "Supine 2", "Standing arm down", "Standing arm up", "Walking", "Running", "Cool down 1", "Cool down 2"]
 REPEATS, FOLDS, VOLUNTEERS = [int(v) for v in os.environ.get("EXP2_SMALL", "2,5,50").split(",")]
 T0, OUT = time.time(), Path(os.environ.get("EXP2_OUT", "/kaggle/working/exp2_change"))
+GIVEN = "EXP2_GIVEN" in os.environ                                     # one fold from 65_locked_24_hours_networks.py: for information only
 COLS = ["rep", "person", "bp", "kind", "k", "clock", "age", "name", "n", "est", "fixed", "nopulse", "wide", "truth", *[f"rule{q}" for q in range(4)]]
 
 
@@ -46,7 +47,7 @@ def job(a):
     N = dict(np.load(FILES[a]))
     tr, te = N["train"], N["test"]
     fold = np.random.default_rng([20261230, rep]).permutation(np.arange(len(P)) % FOLDS)
-    assert (np.random.default_rng([20261230, rep, f]).permutation(np.flatnonzero(fold != f)) == tr).all()
+    assert GIVEN or (np.random.default_rng([20261230, rep, f]).permutation(np.flatnonzero(fold != f)) == tr).all()
     T = [P[i] for i in tr]
     start, cut = M.Start(T, [d["y"] for d in T]), lambda i: N["A"][BASE[i]:BASE[i + 1]]
     own = M.Start(T, [cut(i) for i in tr])                            # the signal freed from answers and time of day
@@ -114,7 +115,7 @@ def table(head, lines):
 
 
 if __name__ == "__main__":
-    print(RULES + "\n", flush=True)
+    print(("LOCKED PEOPLE, FOR INFORMATION ONLY. The rules below were those of the development; here they decide nothing.\n" if GIVEN else "") + RULES + "\n", flush=True)
     A = []
     jobs = [(r, f) for r in range(REPEATS) for f in range(FOLDS)]
     assert set(jobs) <= set(FILES), "networks are missing"

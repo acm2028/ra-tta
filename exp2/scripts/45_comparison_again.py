@@ -34,6 +34,7 @@ UPDATED = "the method with a network updated without true readings"
 PULLED, MIXED, TUNED, TAUGHT, BOOST = RIVALS = ["own average pulled to the simple guess", "linear mixed model with the signal", "last layer fine-tuned on own readings", "whole network taught by the own readings", "boosting that knows the age of the reading"]
 REPEATS, FOLDS, VOLUNTEERS = [int(v) for v in os.environ.get("EXP2_SMALL", "4,5,50").split(",")]
 T0, OUT = time.time(), Path(os.environ.get("EXP2_OUT", "/kaggle/working/exp2_comparison"))
+GIVEN = "EXP2_GIVEN" in os.environ                                     # one fold from 65_locked_24_hours_networks.py: for information only
 NAMES_B = [f"{lr:g}, {m} steps" for lr in (1e-5, 3e-5, 1e-4) for m in (5, 20)]
 NAMES_C = [f"{n} steps" for n in (1, 3, 10)]
 
@@ -124,7 +125,7 @@ def job(a):
     tr, te = N["train"], N["test"]
     fold = np.random.default_rng([20261230, rep]).permutation(np.arange(len(P)) % FOLDS)
     r = np.random.default_rng([20261230, rep, f])
-    assert (r.permutation(np.flatnonzero(fold != f)) == tr).all() and (te == [i for i in np.flatnonzero(fold == f) if P[i]["home"].sum() >= 8]).all()
+    assert (r.permutation(np.flatnonzero(fold != f)) == tr).all() and (te == [i for i in np.flatnonzero(fold == f) if P[i]["home"].sum() >= 8]).all() if not GIVEN else set(tr).isdisjoint(te)
     T, E, everybody, first = [P[i] for i in tr], [P[i] for i in te], np.r_[tr, te], tr[:VOLUNTEERS]
     start, th0 = M.Start(T, [d["y"] for d in T]), [X.torch.tensor(v, dtype=X.D64) for v in M.SURGERY]
     cut, s = lambda v, i: v[BASE[i]:BASE[i + 1]], {i: start(P[i]) for i in everybody}
@@ -262,7 +263,7 @@ def table(head, lines):
 
 
 if __name__ == "__main__":
-    print(RULES + "\n", flush=True)
+    print(("LOCKED PEOPLE, FOR INFORMATION ONLY. The rules below were those of the development; here they decide nothing.\n" if GIVEN else "") + RULES + "\n", flush=True)
     jobs = [(rep, f) for rep in range(REPEATS) for f in range(FOLDS)]
     assert set(jobs) <= set(FILES), "networks are missing"
     A, notes, choices = [], [], []
