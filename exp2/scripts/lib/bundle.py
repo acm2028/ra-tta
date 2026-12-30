@@ -61,8 +61,8 @@ write = "".join(plain(v, "/tmp/exp2_method") for v in libs)
 if len(write) + len(script.read_text()) > 60000:
     print("  needs the notebooks chandra2028/ra-tta-exp2-shared-1 and -2 as sources")
     write = f"""import glob as _g, hashlib as _h
-for _n, _s in {({v.name: sha(v) for v in libs})!r}.items():
-    _f = [f for f in _g.glob(f"/kaggle/input/**/exp2_shared/{{_n}}", recursive=True) if _h.sha256(_P(f).read_bytes()).hexdigest() == _s]
+for _n, _s in {({v.name: sha(v)[:16] for v in libs})!r}.items():
+    _f = [f for f in _g.glob(f"/kaggle/input/**/exp2_shared/{{_n}}", recursive=True) if _h.sha256(_P(f).read_bytes()).hexdigest()[:16] == _s]
     if not _f:
         raise SystemExit(f"{{_n}}: the attached shared code is not that of this commit")
     _P(f"/tmp/exp2_method/{{_n}}").write_text(_P(_f[0]).read_text())

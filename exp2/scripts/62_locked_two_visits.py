@@ -31,12 +31,12 @@ than with the simple guess (answers and time of day), with an interval below 0. 
 THE DRAW: the coded numbers of all people in the table are sorted, the six people of the public sample are taken out, and numpy's default_rng(20261230) puts the others into random order. The
 first 50 with at least three valid resting readings teach the place: start level, 14 numbers, start weights, range. All others with at least three are judged. Resting readings are all but those
 after the exercise bike. The level of the interval (98.333, 97.5 or 95%) follows from Holm's correction over the three main questions."""
-SAMPLE = """3e0306a530e642cc8ef1a351796739fd0400b80aa878a48ce08e4b72d19a9d67
-9d0a2cf3d808e16806694b17acdf895d8f0e8bee51790267eb9b2404e8351042
-a372c0d81bed63ff85472e05c81cf3722023e468318f7fdd033a528dbb69e4a4
-a485d95aeca65b5298e453ad81da4fb7dc785da48fee04b92cbd9df1e5c9a854
-b6cf9fef94d317c83815009835d4963e423cbaa67d9559dfc25b14e9f1d6a298
-b88f15825ea2ec3704e6247847a974f67f188561b5cacc0abe2de380ed31dd67"""
+SAMPLE = """3e0306a530e642cc
+9d0a2cf3d808e168
+a372c0d81bed63ff
+a485d95aeca65b52
+b6cf9fef94d317c8
+b88f15825ea2ec37"""
 WHO, T0, OUT = os.environ.get("EXP2_WHO", "development"), time.time(), Path(os.environ.get("EXP2_OUT", "/kaggle/working/exp2_two_visits"))
 TEACH = int(os.environ.get("EXP2_TEACH", 50))
 CORES, RECORD = int(os.environ.get("EXP2_CORES", os.cpu_count())), "https://zenodo.org/records/19099166/files/"
@@ -104,11 +104,11 @@ if __name__ == "__main__":
             text = (tmp / "participants.tsv").read_bytes()
         lines = text.decode().splitlines()
         text = "\n".join([lines[0]] + [f"{call[v[0]]}\t{v[1]}" for v in (s.split("\t", 1) for s in lines[1:]) if v[0] in call]).encode()
-        SAMPLE += "\n" + R.person_marks(tsv)[call[dev[0]]]              # one development person plays a person of the public sample
+        SAMPLE += "\n" + R.person_marks(tsv)[call[dev[0]]][:16]             # one development person plays a person of the public sample
 
     # the draw
     everybody, marks = R.names_of(tsv), R.person_marks(tsv)
-    known = {p for p in everybody if marks.get(p) in SAMPLE.split()}
+    known = {p for p in everybody if marks.get(p, "")[:16] in SAMPLE.split()}
     order = [p for p in np.random.default_rng(20261230).permutation(sorted(set(everybody) - known)).tolist()]
     tab = R.table(tsv, order)
     enough = tab[R.REST(tab.measurement)].groupby("pid").size()

@@ -726,6 +726,7 @@ counted, nothing more.
   - three final networks: `fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f`
 - What the numbers say: people differ by 9.1 mmHg (SBP) after the answers; inside a person pressure moves by 5.4 mmHg within minutes and by 10.5 within hours; the cuff has a noise of 5.8 mmHg; the pulse signal shows about 18% of the changes and 7% of the level.
 - `52_lists.py` prints the fingerprints of the drawn lists of never-used people in Boston and Seoul, from names and coded numbers only. The scripts of the locked runs now stop if they find another list.
+- **After the freeze, scripts only (no change of the method):** the packed scripts and the list of the six sample people in `62_locked_two_visits.py` carry fingerprints of 16 instead of 64 digits, because the connector to Kaggle refuses files with long number strings.
 
 ## Notes on data care
 
