@@ -61,8 +61,12 @@ After the approval (from script 30 on):
 
 | Notebook | Script | Input | Time |
 |---|---|---|---|
-| `ra-tta-exp2-worn-dev` | `30_split_and_dev_data.py` | code, `ra-tta-aurora-data`, `ra-tta-phase-2-pat`, `ra-tta-phase-9`, the table with the answers from Zenodo | |
-| `ra-tta-exp2-surgery-numbers` | `31_surgery_numbers.py` | code, minutes | |
+| `ra-tta-exp2-worn-dev` | `30_split_and_dev_data.py`: the split, data of the 200 | code, `ra-tta-aurora-data`, `ra-tta-phase-2-pat`, `ra-tta-phase-9`, the table with the answers from Zenodo | 2 min |
+| `ra-tta-exp2-surgery-numbers` | `31_surgery_numbers.py`: starting numbers | code, minutes | 2 min |
+| `ra-tta-exp2-first-worn-test` | `32_first_worn_test.py`: does the signal help, is the method better than simple rules? | code, worn-dev | 22 min |
+| `ra-tta-exp2-worn-range` | `33_worn_range.py`: 90% range and display | code, worn-dev | 20 min |
+| `ra-tta-exp2-parts-and-rivals` | `34_parts_and_rivals.py`: each part taken out, other methods | code, worn-dev | |
+| `ra-tta-exp2-controls` | `35_controls.py`: checks for mistakes | code, worn-dev, first-worn-test | 9 min |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.

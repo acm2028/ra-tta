@@ -1,0 +1,7 @@
+commit a9c1e5d; 35_controls.py 5904e57fb627; exp2method.py ec21e74378eb
+1. plain code, 194 people: last kept 13.511, last three 12.530, own average 12.464 mmHg; largest difference to the first test in any person 0.00001
+ . no signal: 10.44 mmHg
+ . pulse of now: 10.11 mmHg; minus no signal -0.33 (-0.43 to -0.23)
+2. random order inside the person: 10.61 mmHg; minus no signal +0.17 (+0.11 to +0.24)
+3. pulse of the reading before: 10.40 mmHg; minus no signal -0.04 (-0.12 to +0.04)
+DONE 520 s

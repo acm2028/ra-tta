@@ -440,6 +440,19 @@ counted, nothing more.
 - `35_controls.py` decides nothing, it looks for mistakes: (1) schedule and simple rules again with other, very plain code; expected: the same numbers. (2) Pulse signals of the test people in random order inside each person; expected: no gain over
   the method without signal. (3) The pulse of the reading before instead of the pulse of now; expected: a smaller gain.
 
+## 2026-12-30: the range holds on the worn sensor, and the checks find no mistake
+
+- `33_worn_range.py` (Kaggle `ra-tta-exp2-worn-range` v1, 20 min), commit 8e03a55, `results/worn_range.txt`; 194 people, signal "new last layer and pulse rate".
+- **Rule A PASSES:** after the repair the 90% range holds 91.1 to 92.4% of the systolic readings in all nine groups (before 88.7 to 90.3%), the diastolic 90.2 to 92.5%. Its mean half width is 23 mmHg on the schedule, 25 after one reading at the
+  start and 29 without an own reading. In daily life the raw range was already almost right; in intensive care it was not.
+- **Rule B: the limit on the width is 25 mmHg.** Alone it leaves a number in 80% of the moments on the schedule (30 mmHg: 97%, 20 mmHg: 16%). Together with "lower end 90 or higher" a number is shown in 69% of the moments, after one single
+  reading at the start in 45%.
+- **Rule C PASSES:** 0.5% of the shown numbers are followed by a reading below 90 (2.4% without the rule). The other three numbers, with both display rules: 14% of the readings below 90 and 17% of the real falls came while a number was shown, and
+  89% of the requests because of low pressure were needless.
+- The width tells how good a number is: error 8.5 / 9.8 / 11.3 / 13.0 mmHg for a half width of 15 to 20 / to 25 / to 30 / to 35.
+- `35_controls.py` (`ra-tta-exp2-controls` v1, 9 min), commit a9c1e5d, `results/worn_controls.txt`. **All three as expected:** plain code gives the same errors of the simple rules (largest difference 0.00001 mmHg); with the pulse signals in random
+  order the gain is gone (+0.17 mmHg, worse than no signal); with the pulse of the reading before it is almost gone (-0.04, -0.12 to +0.04). So the gain of 0.3 mmHg comes from the pulse of the moment itself.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
