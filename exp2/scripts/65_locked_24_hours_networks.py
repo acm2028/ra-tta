@@ -2,8 +2,10 @@
 
 All development people teach, the locked people of 61 are the tested ones. For the locked people the registered final networks speak; the crossed networks of the development people, which only
 choose the settings of the rivals, are trained again with the same recipe and random numbers as in 47_networks_for_change_and_final.py. The output has the form of one fold, so that
-45_comparison_again.py and 48_when_things_change.py judge it (EXP2_GIVEN=1, EXP2_SMALL=1,1,50). Graphics card."""
+45_comparison_again.py and 48_when_things_change.py judge it. The drawn volunteers of the frozen method stand first in its list of teachers, so with EXP2_GIVEN=1 and EXP2_SMALL=1,1,49 (49 of the 50
+have a stream) "the method" of these tables is the frozen one, and its error must be that of 61. Graphics card."""
 import glob
+import json
 import os
 import sys
 import time
@@ -42,7 +44,10 @@ if __name__ == "__main__":
     D, R, S = look(P), look(N.at_rest(OUT / "dev.npz", P)), look(N.at_rest(OUT / "dev.npz", P, None))
     tr = np.array([i for i, d in enumerate(P) if d["id"] < first])
     te = np.array([i for i, d in enumerate(P) if d["id"] >= first and d["home"].sum() >= 8])
-    say(f"{device}: {len(tr)} development people teach, {len(te)} people are tested")
+    at = {str(a["pid"][P[i]["id"]]): i for i in tr}
+    drawn = [at[p] for p in json.loads(Path(one("EXP2_SPLIT", "/kaggle/input/**/exp2_worn/split.json")).read_text())["teach"] if p in at]
+    order = np.r_[drawn, np.setdiff1d(tr, drawn)].astype(int)         # only for the judges; the training keeps the order of 47
+    say(f"{device}: {len(tr)} development people teach, {len(drawn)} of them are the drawn volunteers; {len(te)} people are tested")
     start = M.Start([P[i] for i in tr], [P[i]["y"] for i in tr])
     y = {i: P[i]["y"] - start(P[i]) for i in np.r_[tr, te]}
     V, inner, trained, home, choice, _ = N.whole(D, 100, 0, tr, te, y, device, say)
@@ -68,5 +73,5 @@ if __name__ == "__main__":
     now, before, n, tasks = N.personal(D, everybody, home, inner, final, y, V, device)
     say(f"{tasks} personal trainings for each network and learning rate done")
     C, count = N.followed(D, tr, te, home, inner, final, device)
-    np.savez_compressed(OUT / "r0_f0.npz", train=tr, test=te, net=np.array([net[i] for i in everybody]), A=V.mean(1), rest=rest, visits=visits, Z=F, W=W, now=now, before=before, n=n, C=C, choice=np.array(choice, float))
+    np.savez_compressed(OUT / "r0_f0.npz", train=order, test=te, net=np.array([net[i] for i in np.r_[order, te]]), A=V.mean(1), rest=rest, visits=visits, Z=F, W=W, now=now, before=before, n=n, C=C, choice=np.array(choice, float))
     say("DONE")
