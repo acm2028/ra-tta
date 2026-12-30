@@ -710,6 +710,14 @@ counted, nothing more.
 - **For the record:** while I looked up when the two cool-down readings of Aurora-BP are taken (after three and six minutes of rest, documentation of the dataset), the search also printed these readings of five people of the public sample, 24-hour group. Cool-down readings are never judged in main
   question 2, and no choice was made with them.
 
+## 2026-12-30, 22:50: the rehearsal of the final run passes, and the method is frozen
+
+- **`50_rehearsal.py`** (`ra-tta-exp2-rehearsal` v2, 28 min, commit d9e9be9, `results/rehearsal_2.txt`). **Rules 1 and 2: PASSED.** The frozen form, written to a file and read again, gives all 24,832 errors of the comparison without a difference and all 51,184 half widths of the range within
+  0.000002 mmHg. In 1,551 people nothing changes before a moment when everything after it is changed, and nothing changes when a withheld reading is changed (exactly 0). The reports of the three questions on development people and used patients prove nothing; they are those of the first
+  rehearsal (question 1: -0.99 and -1.31 mmHg against the best simple rule; question 2: -1.07; question 3: -0.03, -0.15 to +0.10).
+- With this, all go-or-stop points of section 12 before the freeze are answered: signal, own readings, other methods, range, rehearsal, and the road from the raw files. **Next: `51_freeze.py`** writes the final settings of the worn sensor from the 200 and prints their fingerprints; then the scripts
+  of questions 2 and 3 are rehearsed with exactly these files on development people. From now on a change of the method needs an error as its reason, and a dated entry.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

@@ -98,7 +98,7 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-comparison` | `45_comparison_again.py`: judges the comparison with the new signal | code, worn-dev, worn-steps, networks2-a, networks2-b | 32 min |
 | `ra-tta-exp2-range-again` | `46_range_again.py`: range and display with the new signal | code, worn-dev, networks2-a, networks2-b | 18 min |
 | `ra-tta-exp2-change-final` (graphics card) | `47_networks_for_change_and_final.py`: network values in the study visits; final networks from all 200 | code, worn-dev, worn-more, `ra-tta-phase-9` | 22 min |
-| `ra-tta-exp2-when-things-change` | `48_when_things_change.py`: night, lying, standing, exercise, age of the only reading | code, worn-dev, networks2-a, networks2-b, change-final | 12 min |
+| `ra-tta-exp2-when-things-change` | `48_when_things_change.py`: night, lying, standing, exercise, age of the only reading | code, worn-dev, change-final | 12 min |
 | `ra-tta-exp2-fast-pulse` | `49_fast_pulse_rule.py`: can a fast pulse hide wrong numbers after exercise? | code, worn-dev, when-things-change | 1 min |
 | `ra-tta-exp2-shared-1`, `-2` | `lib/bundle.py --shared`: the shared code as plain text, for scripts that would be too long | none | 1 min |
 
