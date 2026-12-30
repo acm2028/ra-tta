@@ -74,8 +74,7 @@ def worn(a):
     G, third = Z.Frozen(Z.settle("two visits", [R[i] for i in who], [rest(i) for i in who], np.arange(len(who)))), []
     for i in te:
         if len(R[i]["t"]) >= 3:
-            est, half, _, _ = G.run(R[i], rest(i), np.zeros(len(R[i]["t"]), bool))
-            third.append((i, *np.abs((est - R[i]["y"]).mean(0)), *np.abs((G.guess(R[i]) - R[i]["y"]).mean(0)), *(np.abs(est - R[i]["y"]) <= half).mean(0)))
+            third.append(Z.no_reading(G, R[i], rest(i)))
     path.unlink()
     return a, errors, ranges, main, ahead, third
 
@@ -156,9 +155,6 @@ if __name__ == "__main__":
     print(f"\n3. Report of main question 2, REHEARSAL on development people: {len(main)} judged")
     Z.answers(main, Z.BEST["Aurora-BP"], np.random.default_rng(20261230))
     print(more(main))
-    t = np.array(third)
-    boot = M.redraws(np.random.default_rng(20261230), len(t))
-    print(f"\n3. Report of main question 3, REHEARSAL at rest in both visits: {len(t)} judged; error of the person's average, method against simple guess: SBP {t[:, 1].mean():.2f} against {t[:, 3].mean():.2f}: "
-          + "; ".join("{:g}% interval {:+.2f} ({:+.2f} to {:+.2f})".format(q, *M.interval(t[:, 1] - t[:, 3], boot, q)) for q in (95., 97.5, 98.333)) + f"; DBP {t[:, 2].mean():.2f} against {t[:, 4].mean():.2f} ({M.say(t[:, 2] - t[:, 4], boot)}); inside the range {t[:, 5].mean():.1%} and {t[:, 6].mean():.1%}")
-    print(f"  spread of the gain between people (SD): {np.std(t[:, 1] - t[:, 3], ddof=1):.2f} mmHg")
+    print(f"\n3. Report of main question 3, REHEARSAL at rest in both visits: {len(third)} judged")
+    Z.answer_3(third, np.random.default_rng(20261230))
     print(f"DONE {time.time() - T0:.0f} s")

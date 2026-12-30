@@ -3,6 +3,8 @@
 settle() learns what a place or device needs from the people who teach it and returns plain numbers. write() and read() keep them in one file with a fingerprint. Frozen.run() uses only these
 numbers and what is known of one person at each moment. answers() turns the errors into the yes or no of the plan. The rehearsal and every locked run use these functions and nothing else."""
 import hashlib
+import os
+import re
 
 import numpy as np
 
@@ -139,3 +141,54 @@ def answers(rows, best, rng, levels=(95., 97.5, 98.333)):
     for q in levels:
         print(f"  all three rules at {q:g}%: {'YES' if all(out[k]['yes'][q] for k in list(out)[:2]) and out['harm'][2] else 'NO'}")
     return out
+
+
+# ------------------------------------------------------------------ main question 3: no own reading, people at rest
+def no_reading(F, d, v):
+    """One person without any own reading: size of the error of the person's average for the method (SBP, DBP) and for the simple guess (SBP, DBP), and the share of readings inside the range."""
+    est, half, _, _ = F.run(d, v, np.zeros(len(d["t"]), bool))
+    return (*np.abs((est - d["y"]).mean(0)), *np.abs((F.guess(d) - d["y"]).mean(0)), *(np.abs(est - d["y"]) <= half).mean(0))
+
+
+def answer_3(rows, rng, levels=(95., 97.5, 98.333)):
+    """rows: no_reading() of every judged person. Prints and returns the rule of main question 3: lower error of the person's average than the simple guess, interval below 0."""
+    a = np.array(rows)
+    boot, gap = M.redraws(rng, len(a)), a[:, 0] - a[:, 2]
+    out = {q: M.interval(gap, boot, q) for q in levels}
+    print(f"  error of the person's average, method against simple guess: SBP {a[:, 0].mean():.2f} against {a[:, 2].mean():.2f} mmHg: " + "; ".join("{:g}% interval {:+.2f} ({:+.2f} to {:+.2f})".format(q, *v) for q, v in out.items())
+          + f"; asked for: interval below 0\n  DBP {a[:, 1].mean():.2f} against {a[:, 3].mean():.2f} ({M.say(a[:, 1] - a[:, 3], boot)}); inside the 90% range: SBP {a[:, 4].mean():.1%}, DBP {a[:, 5].mean():.1%}; spread of the gain between people (SD) {gap.std(ddof=1):.2f} mmHg")
+    for q in levels:
+        print(f"  the rule at {q:g}%: {'YES' if out[q][2] < 0 else 'NO'}")
+    return out
+
+
+def day_old(d, v):
+    """Two visits, one reading a day old: the average of the first three readings of visit 1 stands for one own reading, then come the readings of visit 2, which judge. None if there are not three or
+    no second visit."""
+    a, b = np.flatnonzero(d["visit"] == 0)[:3], np.flatnonzero(d["visit"] == 1)
+    if len(a) < 3 or not len(b):
+        return None
+    mean = lambda x: x[a][np.isfinite(x[a]).all(1)].mean(0) if np.isfinite(x[a]).all(1).any() else np.full(x.shape[1], np.nan)
+    join = lambda x: np.r_[x[a].mean(), x[b]]
+    n = 1 + len(b)
+    return {"t": join(d["t"]), "clock": join(d["clock"]), "home": np.zeros(n, bool), "y": np.r_[mean(d["y"])[None], d["y"][b]], "answers": d["answers"]}, np.r_[mean(v)[None], v[b]], np.arange(n) == 0
+
+
+# ------------------------------------------------------------------ the three answers together, and the lock
+def holm(passes, levels=(98.333, 97.5, 95.)):
+    """passes: question -> {level: yes or no}. Holm's correction for three questions: each yes opens the next, easier level."""
+    yes = []
+    for q in levels:
+        ready = [k for k in passes if k not in yes and passes[k][q]]
+        if not ready:
+            break
+        yes.append(ready[0])
+    return {k: k in yes for k in passes}
+
+
+def unlocked(place):
+    """Locked people are opened only by a run that carries the address of the public registration and the date of the second yes of the student and the guide (written into it by bundle.py)."""
+    reg, yes = os.environ.get("EXP2_REGISTERED", ""), os.environ.get("EXP2_SECOND_YES", "")
+    if not (reg.startswith("https://") and re.match(r"20\d\d-\d\d-\d\d\b.+", yes)):
+        raise SystemExit(f"{place}: LOCKED. This run has no public registration and no second yes. Nothing was opened.")
+    print(f"{place}: opened once. Registration: {reg}. Second yes: {yes}.", flush=True)
