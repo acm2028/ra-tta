@@ -32,7 +32,7 @@ def people(n, r, follow=.6):
 
 
 def save(P, path, r):
-    """Features, network value and pulse rate all follow pressure in their own way; three first-visit readings around the first one."""
+    """Features, network value and pulse rate all follow pressure in their own way; four more readings of the first visit stand before the first own one."""
     R = {k: [] for k in ("person", "t", "clock", "phase", "name", "y", "wave", "windows", "net", "feature", "rate")}
     for i, d in enumerate(P):
         n, ok = len(d["t"]), np.isfinite(d["F"][:, 0])
@@ -42,9 +42,13 @@ def save(P, path, r):
         if i % 9 == 0:
             name[0] = "Sitting arm up"
         phase = np.where(d["home"], "ambulatory", "initial")
-        extra = np.array([0, *range(n)])                              # one more reading of the visit, which must not be used
-        for k, v in (("person", np.full(n + 1, i)), ("t", (d["t"] + 5)[extra] * np.r_[0, np.ones(n)]), ("clock", d["clock"][extra]), ("phase", phase[extra]), ("name", np.r_[["Supine 1"], name]), ("y", d["y"][extra]), ("wave", ok[extra]),
-                     ("windows", 2 * ok[extra]), ("net", net[extra]), ("feature", d["F"][extra]), ("rate", (70 + 3 * d["F"][:, 1] + r.normal(0, 2, n))[extra])):
+        more = ["Supine 1", "Supine 2", "Sitting arm down", "Standing arm down"]          # more readings of the visit, which the stream of the day must not use
+        e = len(more)
+        extra = np.array([0] * e + [*range(n)])
+        stir = np.r_[np.ones(e), np.zeros(n)]
+        for k, v in (("person", np.full(n + e, i)), ("t", np.r_[np.arange(e), d["t"] + 5]), ("clock", d["clock"][extra]), ("phase", phase[extra]), ("name", np.r_[more, name]),
+                     ("y", d["y"][extra] + stir[:, None] * r.normal(0, 6, (n + e, 2))), ("wave", ok[extra]), ("windows", 2 * ok[extra]), ("net", net[extra]),
+                     ("feature", d["F"][extra] + stir[:, None] * r.normal(0, 1, (n + e, d["F"].shape[1]))), ("rate", (70 + 3 * d["F"][:, 1] + r.normal(0, 2, n))[extra])):
             R[k].append(v)
     np.savez_compressed(path, **{k: np.concatenate(v) for k, v in R.items()}, answers=np.array([np.r_[d["answers"], np.zeros(4)] for d in P]), pid=np.array([f"o{i:03d}" for i in range(len(P))]))
 

@@ -367,3 +367,54 @@ def signal(version, T, E, start, rng):
         a, b = [layer.crossed(at[i], v) if i in at else nan(T[i]) for i, v in enumerate(free)], [layer(get(d) - g(d)) for d in E]
     own = Start(T, a)
     return [v - own(d) for d, v in zip(T, a)], [v - own(d) for d, v in zip(E, b)]
+
+
+# ------------------------------------------------------------------ 9. the usual level of a person from the pulse (change 6): no cuff reading of this person is needed
+def so_far(v):
+    """Average of a signal over all moments up to and including now, and how many moments that were. v: (moments, columns), NaN rows where the pulse could not be read."""
+    ok = np.isfinite(v).all(1)
+    n = np.cumsum(ok)
+    return np.cumsum(np.where(ok[:, None], v, 0.), 0) / np.maximum(n, 1)[:, None], n
+
+
+class Level:
+    """What the average of some signals says about the usual level of a stranger, beyond the questions and the clock (`start`).
+
+    Learned between people (ridge, one row per person, strength chosen by leaving out one person at a time), so 160 people are 160 examples. With few moments the average is less
+    reliable; each signal is therefore pulled to the average of the group as far as its spread inside people asks for."""
+
+    def __init__(self, people, y, signals, start, strengths=10. ** np.arange(-1, 5.5, .5)):
+        rest = np.array([(v - start(d)).mean(0) for d, v in zip(people, y)])
+        ok = [np.isfinite(v).all(1) for v in signals]
+        use = [i for i, k in enumerate(ok) if k.sum() > 1]
+        X_, n = np.array([signals[i][ok[i]].mean(0) for i in use]), np.array([ok[i].sum() for i in use])
+        within = sum(((signals[i][ok[i]] - x) ** 2).sum(0) for i, x in zip(use, X_)) / (n.sum() - len(n))
+        self.mean = X_.mean(0)
+        self.noise = within / np.maximum(X_.var(0, ddof=1) - within * np.mean(1 / n), .02 * within)                 # spread inside a person / spread between people
+        self.full = 1 / (1 + self.noise * np.mean(1 / n))
+        Q = np.c_[np.ones(len(use)), start.asked(np.array([people[i]["answers"] for i in use]))]
+        take = np.eye(len(use)) - Q @ np.linalg.pinv(Q)              # the questions are taken away from both sides
+        self.back = np.linalg.pinv(Q) @ X_
+        Z, r = take @ X_, take @ rest[use]
+        self.sd = Z.std(0) + 1e-9
+        Z = Z / self.sd
+        K, best = Z @ Z.T / Z.shape[1], None
+        for s in strengths:
+            H = K @ np.linalg.inv(K + s * np.eye(len(K)))
+            e = ((r - H @ r) / (1 - np.diag(H))[:, None]) ** 2
+            for j in range(r.shape[1]):
+                if best is None:
+                    best = [None] * r.shape[1]
+                if best[j] is None or e[:, j].mean() < best[j][0]:
+                    best[j] = (e[:, j].mean(), s)
+        self.strength, self.told = [b[1] for b in best], [1 - b[0] / r[:, j].var() for j, b in enumerate(best)]
+        self.w = np.stack([Z.T @ np.linalg.solve(K + s * np.eye(len(K)), r[:, j]) / Z.shape[1] / self.sd for j, s in enumerate(self.strength)], 1)
+        self.w[:, np.array(self.told) <= 0] = 0.                     # nothing to learn in people who were left out: the signal is not used
+        self.asked = start.asked
+
+    def __call__(self, d, signal):
+        """One value per moment, to be added to the start level: only the pulse up to that moment is used."""
+        m, n = so_far(signal)
+        trust = 1 / (1 + self.noise[None] / np.maximum(n, 1)[:, None]) / self.full
+        usual = np.r_[1., self.asked(d["answers"])[0]] @ self.back
+        return np.where(n[:, None] > 0, ((m - usual) * np.minimum(trust, 1.)) @ self.w, 0.)

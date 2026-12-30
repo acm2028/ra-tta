@@ -502,6 +502,10 @@ counted, nothing more.
 - `38_motion_and_windows.py` only prepares data of the 200: the direction of gravity and the movement of the forearm in the seconds of each reading, and the 10-second pulse windows (to train a whole network). The motion sensor sits in the wrist unit on the
   same arm as the pulse sensor. The log also shows when the recordings lie relative to the time of the cuff reading in the table, a point that is open in section 6 of the plan. Tested on artificial files; the file of a locked person in the test cannot be read.
 
+- **Rules for the case without an own reading, before the run** (`39_no_own_reading.py`, change 6): two situations, (A) the sitting and lying readings of both study visits, as in main question 3, and (B) daily life. Five ways to add the pulse to the simple
+  guess: the network's value as it is, the pulse rate, both, a layer learned between people on the 384 frozen features, and that layer with the network's value. The way with the lowest SBP error of the person's average in (A) is taken if the 95%
+  interval of its gain over the simple guess lies below 0, and if it is not worse than the simple guess in (B). Otherwise the start level stays without the pulse.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

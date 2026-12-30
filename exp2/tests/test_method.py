@@ -148,4 +148,11 @@ mu, pi = X.hospital(dict(enumerate(tab)), list(range(20)), np.zeros(2), pi0)
 assert np.abs(M.shares(tab, mu, pi0) - pi).max() < 1e-12             # the same shares as the code of steps D to O
 F = M.learn_range(who, np.tile([0, 1, 2, 3, 5], 200), np.tile(np.arange(20) * 30., 50), np.abs(rng.normal(0, 1, 1000)) / 1.645 * 1.3)
 print("   range 1.3 times too narrow, factor found:", np.round(F(np.array([0, 1, 2, 3, 5]), np.array([0, 60, 60, 60, 60.])), 2))
+level = M.Level(train, [d["y"] for d in train], [d["F"] for d in train], start)
+for d in test[:12]:
+    v = level(d, d["F"])
+    for i in rng.integers(1, len(v), 4):                             # the pulse up to now, nothing later, and no cuff reading of this person
+        e = {k: (x if k == "answers" else x[:i + 1]) for k, x in d.items()}
+        assert np.abs(level({**e, "y": np.full((i + 1, 2), np.nan)}, e["F"]) - v[:i + 1]).max() < 1e-9
+print("   level from the pulse: only the pulse up to now, no cuff reading of the person")
 print("ALL PASSED")
