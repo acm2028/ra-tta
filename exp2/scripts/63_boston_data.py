@@ -205,6 +205,8 @@ if __name__ == "__main__":
     never = sorted(set(waves) - set(used))
     order = [never[i] for i in np.random.default_rng(20261230).permutation(len(never))]
     print(f"people with waveforms {len(waves)}, never used {len(never)}; sha256 of the drawn order {mark(order)}", flush=True)
+    if os.environ.get("EXP2_ORDER_SHA", "") != mark(order):
+        raise SystemExit("this order is not that of the registration (EXP2_ORDER_SHA); nothing was opened")
     mine = np.array_split(np.arange(len(order)), PARTS)[PART - 1]
     P, who, why = collect([order[i] for i in mine])
     if "time over" in why:

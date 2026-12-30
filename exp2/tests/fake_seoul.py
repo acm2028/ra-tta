@@ -49,6 +49,12 @@ class H(http.server.BaseHTTPRequestHandler):
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 env = {**os.environ, "EXP2_LIB": str(HERE / "scripts" / "lib"), "EXP2_ROOT": str(TMP.parent), "EXP2_MODELS": str(OUT), "EXP2_API": f"http://127.0.0.1:{srv.server_address[1]}", "EXP2_OUT": str(OUT / "out66"), "no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"}
-for more in ({}, {"EXP2_WHO": "locked", "EXP2_REGISTERED": "https://osf.io/test", "EXP2_SECOND_YES": "2027-01-05 test"}, {"EXP2_WHO": "locked"}):
-    q = subprocess.run([sys.executable, str(HERE / "scripts" / "66_seoul_data.py")], env={**env, **more}, capture_output=True, text=True)
+yes = {"EXP2_WHO": "locked", "EXP2_REGISTERED": "https://osf.io/test", "EXP2_SECOND_YES": "2027-01-05 test"}
+run = lambda script, more: subprocess.run([sys.executable, str(HERE / "scripts" / script)], env={**env, **more}, capture_output=True, text=True)
+(OUT / "seoul" / "RECORDS-waveforms").write_text("p00/p000001/a\np00/p000002/b\np00/p000002/c\np00/p000003/d\n")
+q = run("52_lists.py", {"EXP2_BASE": (OUT / "seoul").resolve().as_uri() + "/"})
+print(q.stdout, q.stderr[-1500:], "\n---")
+sha = q.stdout.split()[-1]
+for more in ({}, {**yes, "EXP2_ORDER_SHA": sha}, yes, {"EXP2_WHO": "locked"}):
+    q = run("66_seoul_data.py", more)
     print("\n".join(q.stdout.splitlines()[4:]), q.stderr[-1500:], "\n---")

@@ -108,6 +108,8 @@ if __name__ == "__main__":
         cases = cases[:int(os.environ.get("EXP2_N", 60))]
     names = trks[trks.tname.isin([PPG, *CUFF])].drop_duplicates(["caseid", "tname"])
     tid = {(int(c), n): v for c, n, v in zip(names.caseid, names.tname, names.tid)}                                  # a plain dictionary: a pandas index that several threads ask for the first time is not safe
+    if WHO == "locked" and os.environ.get("EXP2_ORDER_SHA", "") != mark(cases):
+        raise SystemExit(f"the drawn order {mark(cases)} is not that of the registration (EXP2_ORDER_SHA); nothing was opened")
     models = [X.load(s, os.environ.get("EXP2_MODELS", ROOT)) for s in range(3)]
     X.torch.set_num_threads(max(1, os.cpu_count() or 2))
     print(f"{WHO}: {len(pool)} people, {len(cases)} asked for; sha256 of the drawn order {mark(cases)}", flush=True)
