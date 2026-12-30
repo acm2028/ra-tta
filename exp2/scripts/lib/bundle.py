@@ -55,7 +55,8 @@ while todo:                                                           # exp2lib.
         v = lib / f"{name}.py"
         if name != "exp2lib" and v not in libs:
             libs.append(v); todo.append(v)
-stamp = f"{clean([script.resolve(), *libs])}; {script.name} {sha(script)[:12]}; " + "; ".join([f"{v.name} {sha(v)[:12]}" for v in libs] + [f"{k}={v}" for k, v in given.items()])
+base = lib / "exp2lib.py"
+stamp = f"{clean([script.resolve(), *libs, base])}; {script.name} {sha(script)[:12]}; " + "; ".join([f"{v.name} {sha(v)[:12]}" for v in (*libs, base)] + [f"{k}={v}" for k, v in given.items()])
 head = f"# built by exp2/scripts/lib/bundle.py; {stamp}\nfrom pathlib import Path as _P\n_P('/tmp/exp2_method').mkdir(exist_ok=True)\n"
 write = "".join(plain(v, "/tmp/exp2_method") for v in libs)
 if len(write) + len(script.read_text()) > 60000:
@@ -66,6 +67,11 @@ for _n, _s in {({v.name: sha(v)[:16] for v in libs})!r}.items():
     if not _f:
         raise SystemExit(f"{{_n}}: the attached shared code is not that of this commit")
     _P(f"/tmp/exp2_method/{{_n}}").write_text(_P(_f[0]).read_text())
+"""
+write += f"""import glob as _g, hashlib as _h
+_f = _g.glob("/kaggle/input/**/exp2_code/exp2lib.py", recursive=True)
+if not _f or _h.sha256(_P(_f[0]).read_bytes()).hexdigest()[:16] != {sha(base)[:16]!r}:
+    raise SystemExit("exp2lib.py: the attached code is not that of this commit")
 """
 set_ = f"import os as _os; _os.environ.update({given!r})\n" if given else ""
 save(script.stem + "".join("_" + re.sub(r"[^\w.-]", "", v)[:40] for v in given.values()) + ".py", f"{head}{write}{set_}print({stamp!r}, flush=True)\n\n{script.read_text()}")
