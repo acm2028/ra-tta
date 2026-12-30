@@ -597,6 +597,16 @@ counted, nothing more.
 - **Passed** (as in the plan) if in no row the SBP error of the method is more than 0.5 mmHg above that of the best simple rule. A row that does not pass is looked at before anything is frozen. **Does it adapt?** The same model with fixed weights runs beside it; only a smaller error, interval
   below 0, counts. Reported in every row: the method without the pulse, the last reading kept, the share of readings inside the repaired 90% range, and how far pressure really moved.
 
+## 2026-12-30, 21:30: rules for the rehearsal and for the freeze, before the runs
+
+- `50_rehearsal.py`: the frozen form of the method (`lib/exp2final.py`: plain numbers in one file with a fingerprint, no training code) is made in every fold from the training people, written to a file, read again and used on the tested development people. Nobody locked is
+  read. **It passes if** (1) every error of `45_comparison_again.py` and every range of `46_range_again.py` comes out again, person by person (largest difference below 0.001 mmHg), and (2) nothing that is said before a moment changes when everything after it is changed, and
+  nothing at all changes when a reading is changed that the schedule withholds (exactly 0). If it fails, the error is found before anything is frozen.
+- It also prints the report of the three main questions in the form of the locked run (rules at 95%, 97.5% and 98.333%). On these people it proves nothing: they taught the method. The spread between people that it prints goes into the power table.
+- `51_freeze.py`: the numbers for the worn sensor are learned once more, now from all 200 development people (the first 50 of the draw teach the 14 numbers, the start weights and the range), calculated twice, written to one file and given a fingerprint (SHA-256), as are the
+  three final networks. Both fingerprints go into the public registration. It is run only after the tests of change and the rehearsal have been read.
+- Both scripts were tried on artificial people first: rules 1 and 2 of the rehearsal pass there (largest difference 0.000002 mmHg), and the freeze gives the same fingerprint every time.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
