@@ -97,7 +97,7 @@ The same & 348 & the same & locked, question 2; about 338 can be judged \\ \addl
 Aurora-BP, two visits about a day apart, same sensor & about 670 & two trained observers with a stethoscope, people at rest & locked, question 3; 50 teach, about 616 are judged \\ \addlinespace[3pt]
 Intensive care, Boston~\cite{johnson2016mimic,moody2020} & 775 & arm cuff of the monitor & development \\ \addlinespace[3pt]
 The same hospital & about 2,500 & the same & locked, question 1; 50 teach, about 2,000 are judged \\ \addlinespace[3pt]
-Surgery, Seoul~\cite{lee2022vitaldb} & 266 & the same & numbers from which every new place starts \\ \addlinespace[3pt]
+Surgery, Seoul~\cite{lee2022vitaldb} & 266 & arterial line, with noise added in place of a cuff & numbers from which every new place starts \\ \addlinespace[3pt]
 The same hospital & about 2,350 & arm cuff, about every 2.5 minutes & locked, supporting question on fast changes; 50 teach \\
 \bottomrule
 \end{tabularx}
@@ -131,7 +131,7 @@ Seoul & as in Boston, with 15 minutes & every valid one from the second on & as 
 
 \subsection{The pulse signal and the network}
 
-PPG is cut into windows of 10 seconds, filtered (0.5 to 8\,Hz), sampled at 125\,Hz and scaled. A window is read if the median correlation of its pulses with their average pulse is at least 0.80~\cite{orphanidou2015}. The network is a one-dimensional residual network~\cite{he2016} with five blocks and 128 features, trained in the earlier experiment on 1,143 surgery patients of VitalDB~\cite{lee2022vitaldb,wang2023pulsedb}. Three training runs are averaged. Its two outputs, SBP and DBP, are averaged over the windows of a moment.
+PPG is cut into windows of 10 seconds, filtered (0.5 to 8\,Hz), sampled at 125\,Hz and scaled. A window is read if the median correlation of its pulses with their average pulse is at least 0.80~\cite{orphanidou2015}. The network is a one-dimensional residual network~\cite{he2016} with five blocks and 128 features, trained in the earlier experiment on 1,143 surgery patients of VitalDB with an arterial line~\cite{lee2022vitaldb,wang2023pulsedb}. It was trained on the electrocardiogram and the PPG, with the electrocardiogram left out at random in 15\% of the windows; here it gets the PPG alone. Three training runs are averaged. The two outputs, SBP and DBP, are averaged over the windows of a moment.
 
 In hospital the network stays as it is. On the forearm it did not help in this form (Section~\ref{sec:devresults}), so all its weights are trained on with the cuff readings of the development people, with the pulse rate as one more input of the last layer. Let $r_{ij}$ be the difference between reading $j$ of person $i$ and that person's start level (below). The usual level of a person is unknown to the network. We therefore treat it as a random effect~\cite{laird1982} and train on $r_{ij}-c_i\bar r_{i}$, where $\bar r_i$ is the person's mean and $c_i=1-\sqrt{\sigma_w^2/(\sigma_w^2+n_i\sigma_b^2)}$ follows from the spread inside ($\sigma_w$) and between ($\sigma_b$) people. The network so learns mostly from changes inside people. The learning rate and the number of passes were chosen on people left out of the training.
 
@@ -162,7 +162,7 @@ the covariances are
 \end{align}
 Here $\sigma_A$ says how much people differ, $d(\tau)$ how BP moves inside a person on a fast and a slow time scale, $g_A$ and $g_D$ how much of the level and of the changes the network sees, and the last three terms are the network's own errors: a constant one for this person, a slowly changing one, and noise. Together with the averages of $b$ and $m$ these are 14 numbers for SBP and 14 for DBP. An estimate uses the network's values up to and including its own moment and the own readings before it.
 
-\textbf{Learning a new place.} The 14 numbers start at those of 266 surgery patients and are moved by the readings of the 50 volunteers: we maximize the probability of each of their readings given the earlier ones and the network, with a penalty for leaving the start.
+\textbf{Learning a new place.} The 14 numbers start at values learned from 266 surgery patients; there the arterial line, with random noise of 8\mmHg{} added, stood in for a cuff. They are then moved by the readings of the 50 volunteers: we maximize the probability of each of their readings given the earlier ones and the network, with a penalty for leaving the start.
 
 \textbf{The experts.} One set of numbers does not fit everybody. We therefore use a mixture~\cite{jacobs1991,hoeting1999} of 108 variants of the model: six levels of restlessness (variance of $d$ times $\tfrac1{16}$ to 2), three speeds (time scales times $\tfrac13$, 1 or 3), three levels of trust in the network ($g_A,g_D$ times 0, $\tfrac12$ or 1) and two levels of cuff noise. Twelve further experts keep the last own reading, with a variance that grows with its age as Eq.~\eqref{eq:drift} says. The starting weights $\pi_k$ come from the volunteers; the twelve together start with at least 10\%. After $J$ own readings the weight of expert $k$ is
 \begin{equation}
