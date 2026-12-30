@@ -630,6 +630,16 @@ counted, nothing more.
 - **The public sample of the dataset (6 people of the two visits and 6 of the 24-hour group, on GitHub) was used to try the reading of the files:** counts only, 93 of 93 recordings of the two visits are readable. While I looked at the format, two cuff readings of one of these
   people were printed. So that "never opened" stays true for everybody who is judged, the six are taken out of the two-visit group before the draw, if they are in the full table (change 9).
 
+## 2026-12-30, 21:55: the final runs are written, and tried on artificial people
+
+- `lib/exp2raw.py`, `lib/exp2final.py`, `lib/exp2report.py`: reading of the files, frozen method with the answers of the three main questions, and the tables beside them. `61_locked_24_hours.py` (main question 2) and `62_locked_two_visits.py` (main question 3) use nothing
+  else. **Both are locked:** without the address of the public registration, the date of the second yes and the registered fingerprints they stop before a file of a locked person is read. Without these they run as a rehearsal on the development people.
+- In both, the schedule and every estimate are stored with a fingerprint before the first error is calculated.
+- `tests/fake_raw.py` makes a small artificial Aurora-BP in the real file formats (recordings at 500 Hz in a .zip, tables, answers) and sends it through the real scripts 24 (experiment 1), 30, 38 and 47. On it the whole road works for both groups, also in the locked mode.
+- **It found an error that would have broken the locked run:** several processes read the same opened .zip file, and their positions got mixed up. Now every process opens the archive itself.
+- **Rules for `60_rehearse_the_raw_data.py`** (before the run): (1) table, saved windows and answers give every array of `dev.npz` and `more.npz` again; (2) the recordings with 500 samples a second give the windows of experiment 1 bit by bit for all 200 people; (3) the study
+  visits of the 200, written in the format of the closed two-visit group, give the same values of the final networks as on the usual road (within 0.001 mmHg), and the frozen method runs on them from start to end. If one fails, the error is found first.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

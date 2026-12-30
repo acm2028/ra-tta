@@ -3,7 +3,9 @@
 The 24-hour group comes from the pulse windows that experiment 1 saved, the two-visit group from the recordings themselves (500 Hz). Both end in the format of dev.npz and more.npz
 (30_split_and_dev_data.py, 38_motion_and_windows.py), so everything behind this file is the same code for all groups. The signal check is that of experiment 1 (ratta/signal, configs/fasttrack.yaml),
 written here for the PPG alone; 60_rehearse_the_raw_data.py shows that it gives the saved windows again. Nothing is printed here."""
+import hashlib
 import io
+import os
 import zipfile
 from pathlib import Path
 
@@ -91,17 +93,22 @@ def windows(ecg, ppg, sign=1):
     return np.array(x, np.float16).reshape(-1, 1250), np.array(level, np.int32)
 
 
-_open = {}
+_open, ALIAS = {}, {}                                                 # ALIAS, for the rehearsal: a pretended archive -> (real archive, {its file: file of the real archive})
 
 
 def recording(archive, name):
     """ECG and PPG of one file of the archive (a .zip or a folder); None if it is not there or has another time step."""
-    if archive not in _open:
+    name = str(name).replace("\\", "/").rsplit("/", 1)[-1]
+    if archive in ALIAS:
+        archive, names = ALIAS[archive]
+        name = names.get(name)
+    key = os.getpid(), str(archive)                                   # every process opens the archive itself: with a shared file position the parts of a .zip get mixed up
+    if key not in _open:
         z = zipfile.ZipFile(archive) if str(archive).endswith(".zip") else None
         files = z.namelist() if z else map(str, Path(archive).rglob("*.tsv"))
-        _open[archive] = z, {f.rsplit("/", 1)[-1]: f for f in files if f.endswith(".tsv")}
-    z, at = _open[archive]
-    f = at.get(str(name).replace("\\", "/").rsplit("/", 1)[-1])
+        _open[key] = z, {f.rsplit("/", 1)[-1]: f for f in files if f.endswith(".tsv")}
+    z, at = _open[key]
+    f = at.get(name)
     if f is None:
         return None
     T = pd.read_csv(io.BytesIO(z.read(f)) if z else f, sep="\t", usecols=["t", "ekg", "optical"], dtype=np.float64)
@@ -142,6 +149,36 @@ def names_of(tsv):
         return sorted({line.split("\t", k + 1)[k] for line in f})
 
 
+def person_marks(tsv):
+    """One fingerprint for each person of a table, from the names and values of the readings and not from the number of the person. With it the people of the public sample are found again."""
+    lines = {}
+    with open(tsv) as f:
+        head = f.readline().rstrip("\n").split("\t")
+        k = [head.index(c) for c in ("pid", "phase", "measurement", "sbp", "dbp")]
+        for line in f:
+            v = line.rstrip("\n").split("\t")
+            p, phase, name, s, d = (v[i] for i in k)
+            if s and d:
+                lines.setdefault(p, []).append(f"{phase}|{name.replace('_', ' ')}|{float(s):.1f}|{float(d):.1f}")
+    return {p: hashlib.sha256("\n".join(sorted(v)).encode()).hexdigest() for p, v in lines.items()}
+
+
+def disguise(T, people, tsv, archive):
+    """For the rehearsal: the study visits of development people, written in the format of the closed two-visit group (other numbers of people, other names of readings). Returns the new number
+    of each person and the name of the pretended archive."""
+    call, count, rows, at = {p: f"a{9000 - i}" for i, p in enumerate(people)}, {}, [], {}
+    for v in T[T.phase.isin(["initial", "return"]) & T.pid.isin(set(people))].itertuples():
+        name = {"Sitting arm down": "Seated calibration", "Sitting arm lap": "Calibration start", "Sitting arm up": "Static challenge start", "Supine 1": "Static seated challenge", "Supine 2": "Temporal challenge start"}.get(v.measurement, "Exercise challenge start")
+        k = count[v.pid, v.phase, name] = count.get((v.pid, v.phase, name), 0) + 1
+        file = f"{call[v.pid]}.{v.phase}.{name.replace(' ', '_')}_{k}.tsv"
+        rows.append([call[v.pid], v.phase, f"{name} {k}", v.time.strftime("%Y-%m-%d %H:%M:%S"), v.sbp, v.dbp, 18.5, 1., 1., f"measurements_auscultatory/{call[v.pid]}/{file}", int(v.wave), v.sbp - 2, v.dbp - 2, v.sbp + 2, v.dbp + 2, 4., 4.])
+        at[file] = str(v.waveform_file_path).replace("\\", "/").rsplit("/", 1)[-1]
+    head = "pid phase measurement date_time sbp dbp duration pressure_quality optical_quality waveform_file_path waveforms_generated primary_systolic primary_diastolic secondary_systolic secondary_diastolic consensus_systolic_error consensus_diastolic_error"
+    Path(tsv).write_text("\n".join(["\t".join(head.split()), *("\t".join(map(str, r)) for r in rows)]) + "\n")
+    ALIAS["two visits"] = archive, at
+    return call, "two visits"
+
+
 # ------------------------------------------------------------------ what the frozen networks say
 def pulse_rate(x):
     """Beats per minute from the steepest points of the pulses in one window; NaN with fewer than five."""
@@ -175,7 +212,7 @@ def assemble(pids, T, pulses, models):
                 rate[r] = np.nanmean(hr[k]) if np.isfinite(hr[k]).any() else np.nan
         t = G.time
         for k, v in (("person", np.full(n, i)), ("t", (t - t.iloc[0]).dt.total_seconds().values / 60 if n else np.zeros(0)), ("clock", (t.dt.hour + t.dt.minute / 60 + t.dt.second / 3600).values),
-                     ("phase", G.phase.values.astype("U10")), ("name", G.measurement.values.astype("U24")), ("y", G[["sbp", "dbp"]].values), ("wave", G.wave.values), ("windows", many), ("net", net),
+                     ("phase", np.array(G.phase.tolist(), "U10")), ("name", np.array(G.measurement.tolist(), "U24")), ("y", G[["sbp", "dbp"]].values), ("wave", G.wave.values.astype(bool)), ("windows", many), ("net", net),
                      ("feature", feat), ("rate", rate)):
             R[k].append(v)
         W["x"].append(np.asarray(x, np.float16)); W["reading"].append(np.asarray(rec, np.int32) + base); W["level"].append(np.asarray(level, np.int32))
@@ -187,7 +224,7 @@ def saved_windows(pid, T, file):
     """The 24-hour group: the windows that experiment 1 saved for one person, with the readings of the table that they belong to."""
     G, d = T[T.pid == pid], np.load(file)
     w, good = np.flatnonzero(G.wave.values), d["level_ppg"] >= 1
-    if not (len(d["y"]) == len(w) and np.allclose(d["y"], G[["sbp", "dbp"]].values[w], atol=.01) and (d["phase"].astype(str) == G.phase.values[w]).all()):
+    if not (len(d["y"]) == len(w) and np.allclose(d["y"], G[["sbp", "dbp"]].values[w], atol=.01) and (d["phase"].astype(str) == np.array(G.phase.tolist(), str)[w]).all()):
         raise SystemExit("the table and the saved windows of a person do not fit together")
     return d["x"][good][:, 1], w[d["rec"][good]], d["level_ppg"][good]
 
