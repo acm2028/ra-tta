@@ -3,7 +3,8 @@
 All development people teach, the locked people of 61 are the tested ones. For the locked people the registered final networks speak; the crossed networks of the development people, which only
 choose the settings of the rivals, are trained again with the same recipe and random numbers as in 47_networks_for_change_and_final.py. The output has the form of one fold, so that
 45_comparison_again.py and 48_when_things_change.py judge it. The drawn volunteers of the frozen method stand first in its list of teachers, so with EXP2_GIVEN=1 and EXP2_SMALL=1,1,49 (49 of the 50
-have a stream) "the method" of these tables is the frozen one, and its error must be that of 61. Graphics card."""
+have a stream) "the method" of these tables is the frozen one. Its error is that of 61 up to a few hundredths of a mmHg, because the crossed networks
+of the development people are trained again and a graphics card does not repeat itself exactly. Graphics card."""
 import glob
 import json
 import os

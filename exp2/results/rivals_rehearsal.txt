@@ -1,0 +1,14 @@
+commit 1c53e45; 65_locked_24_hours_networks.py ccf0b7668117; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2net.py 7c16d4c89bb5; EXP2_WHO=development
+[  215 s] cuda:0: 197 development people teach, 49 of them are the drawn volunteers; 194 people are tested
+[  301 s] repeat 100, fold 0, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8695 (closed formula 0.9077, after 12 epochs 0.9544)
+[  380 s] repeat 100, fold 0, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8586 (closed formula 0.9077, after 12 epochs 1.0569)
+[  458 s] repeat 100, fold 0, A: chosen 0.0003, fixed statistics, 4 epochs; share explained in training people who were left out, three networks together: SBP 0.126, DBP 0.166
+[  459 s] network 1: registered against trained again just now, largest difference 3.15 mmHg
+[  460 s] network 2: registered against trained again just now, largest difference 6.37 mmHg
+[  461 s] network 3: registered against trained again just now, largest difference 5.00 mmHg
+[  984 s] 1594 personal trainings for each network and learning rate done
+[ 1211 s] DONE
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 314800 bytes to __results__.html

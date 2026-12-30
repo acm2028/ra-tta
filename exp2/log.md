@@ -772,6 +772,15 @@ I went through the list of supporting results in the registration (answer 24) an
 - `67_locked_steps.py`, rehearsal (`ra-tta-exp2-steps-rehearsal` v1, 12 min, commit 37a93dd, `results/steps_rehearsal.txt`): **passes,** exactly the numbers of `38b_arm_and_steps.py`.
 - `70_paper_figures.py` draws the two result figures of the paper from the printed totals in `results/`; the locked runs of 45 and 48 print the same tables, so the same code will draw them.
 
+## 2026-12-31, 00:40: the last rehearsal, comparison methods on the people of question 2
+
+- `65_locked_24_hours_networks.py` (`ra-tta-exp2-rivals-rehearsal` v2, 20 min on the graphics card after waiting since 23:12, commit 1c53e45, `results/rivals_rehearsal.txt`), then `45_comparison_again.py` and `48_when_things_change.py` with `EXP2_GIVEN=1 EXP2_SMALL=1,1,49` (`ra-tta-exp2-comparison-rehearsal` v1, 10 min, and
+  `ra-tta-exp2-change-rehearsal` v1, 5 min, commit 428e2e5, `results/comparison_rehearsal.txt`, `results/change_rehearsal.txt`). **The road works from start to end.** The method has the errors of the rehearsal of 61: 9.56 mmHg SBP and 6.99 DBP on the schedule, 11.01 for the best simple rule, 13.51 for the last
+  reading kept, 5.2% worse. With few or no own readings the two differ by 0.01 to 0.03 mmHg, because the crossed networks of the development people are trained again and a graphics card does not repeat itself exactly (same learning rate and number of epochs; the largest difference of one single value is 6 mmHg).
+  The registered final networks speak for the locked people, so question 2 is not touched by this.
+- **The numbers mean nothing:** the tested people are the same who taught every method. Boosting profits most from this (9.44 mmHg, with one reading 0.58 below the method), and the printed "RULE 1: must be thought over" is a result of it. In the locked run nobody who is tested has taught anything.
+- With this, every script that the registration names has been rehearsed on Kaggle.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
