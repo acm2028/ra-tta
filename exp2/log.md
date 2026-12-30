@@ -691,6 +691,15 @@ counted, nothing more.
 - **Rule for a test of one more line on the display, before the run** (`49_fast_pulse_rule.py`; display only, no main question is touched): the rise of the pulse is the rate now minus the average rate at the own readings so far. From a rise of D beats a minute on the device shows no
   number, but "rest first, then measure". D is the smallest of 10, 15, 20, 25 and 30 that hides at most 5% of the numbers of daily life on the schedule. The rule is taken if this D hides at least 80% of the numbers right after running.
 
+## 2026-12-30, 22:50: the pulse rate is no help against wrong numbers after exercise
+
+- **`49_fast_pulse_rule.py`** (`ra-tta-exp2-fast-pulse` v1, commit 0e0bfd1, `results/worn_fast_pulse.txt`). **Rule: NOT taken.** The smallest rise that hides at most 5% of the numbers of daily life is 30 beats a minute (3.6%), and it hides only 15% of the numbers right after
+  running. The reason: when the reading after the run was taken, the pulse had already fallen again (median rise 16 beats), while in daily life a rise of 20 beats is common (8% of the shown numbers). So the pulse rate cannot tell the two apart.
+- What stays: right after exercise the 90% range holds only 73% (walking) and 30% (running) of the readings, and three minutes later 88%, six minutes later 96%. This goes into the limits of the paper and into the instructions of use: measure after five minutes of rest, as with every cuff.
+  The motion sensor of the wrist could be the better sign; the 200 have it for daily life only in part, so this is work for later and no rule is invented now.
+- **`66_seoul_data.py`, rehearsal on used patients (v1) stopped with an error** before the first person: four threads asked a new pandas index for the first time at the same moment and got a table instead of one name. Repaired (a plain dictionary), tried again with the artificial server
+  and a second track of the same name; runs again as v2. Nothing of the never-used people was opened.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

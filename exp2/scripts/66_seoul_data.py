@@ -106,7 +106,8 @@ if __name__ == "__main__":
     cases = [int(pool.caseid.values[i]) for i in np.random.default_rng(20261230).permutation(len(pool))]
     if WHO != "locked":
         cases = cases[:int(os.environ.get("EXP2_N", 60))]
-    tid = trks[trks.tname.isin([PPG, *CUFF])].drop_duplicates(["caseid", "tname"]).set_index(["caseid", "tname"]).tid
+    names = trks[trks.tname.isin([PPG, *CUFF])].drop_duplicates(["caseid", "tname"])
+    tid = {(int(c), n): v for c, n, v in zip(names.caseid, names.tname, names.tid)}                                  # a plain dictionary: a pandas index that several threads ask for the first time is not safe
     models = [X.load(s, os.environ.get("EXP2_MODELS", ROOT)) for s in range(3)]
     X.torch.set_num_threads(max(1, os.cpu_count() or 2))
     print(f"{WHO}: {len(pool)} people, {len(cases)} asked for; sha256 of the drawn order {mark(cases)}", flush=True)

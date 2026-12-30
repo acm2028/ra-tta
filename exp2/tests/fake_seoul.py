@@ -33,7 +33,8 @@ for c in range(1, N + 1):
         trk.append((c, nm, f"n{c}{k}"))
     trk.append((c, "SNUADC/PLETH", f"p{c}"))
 pd.DataFrame({"caseid": range(1, N + 1), "subjectid": range(1, N + 1), "casestart": 0, "caseend": 3650}).to_csv(TMP / "cache/vitaldb_cases.csv", index=False)
-pd.DataFrame(trk, columns=["caseid", "tname", "tid"]).to_csv(TMP / "cache/vitaldb_trks.csv", index=False)
+trk += [(c, "Solar8000/HR", "none") for c in range(1, N + 1) for _ in range(300)] + [(2, "SNUADC/PLETH", "second track of the same name")]    # as in the true list
+pd.DataFrame(trk, columns=["caseid", "tname", "tid"]).sort_values("caseid", kind="stable").to_csv(TMP / "cache/vitaldb_trks.csv", index=False)
 json.dump({"patients": {f"vitaldb:{c}": "train" for c in range(1, N // 2 + 1)}}, open(TMP / "splits/split_c6a9016f.json", "w"))
 
 
