@@ -1,6 +1,7 @@
 """Experiment 2: the method of the plan (version 3) in one file, for every script from number 30 on. Built on exp2lib.py, which stays as it is.
 
 1 schedule (plan, section 6) | 2 start level | 3 new last layer (section 8) | 4 experts (section 4) | 5 range (section 7) | 6 simple rules (section 9) | 7 statistics (section 11)
+8 the development people who wore the sensor
 
 A person is a dict of arrays in time order: t (minutes), clock (hour of the day), home (True in daily life, False at the study visit), y (readings, 2: SBP and DBP) and
 answers (one row, NaN where a question was not answered). Signals are arrays of the same length, NaN where the pulse could not be read."""
@@ -322,3 +323,43 @@ def harm(diff, who, rng, limit=2., rounds=200):
     some = n > 0
     worse = lambda x: np.mean(np.any(np.stack([np.bincount(who, x[:, c])[some] / n[some] for c in range(x.shape[1])]) > limit, 0))
     return worse(diff), np.mean([worse(diff * rng.choice([-1., 1.], (len(diff), 1))) for _ in range(rounds)])
+
+
+# ------------------------------------------------------------------ 8. the development people who wore the sensor (file of 30_split_and_dev_data.py), as in 32_first_worn_test.py
+SIGNALS = ["no signal", "network as it is", "new last layer", "pulse rate alone", "new last layer and pulse rate"]
+
+
+def worn(path):
+    """One dict per person with a stream: the first own reading of the study visit and every valid reading of daily life."""
+    D, P = np.load(path), []
+    for i in range(len(D["pid"])):
+        k = np.flatnonzero(D["person"] == i)
+        visit, life = k[D["phase"][k] == "initial"], k[D["phase"][k] == "ambulatory"]
+        first = next((visit[D["name"][visit] == c][:1] for c in FIRST if (D["name"][visit] == c).any()), visit[:0])
+        s = np.r_[first, life]
+        s = s[np.argsort(D["t"][s], kind="stable")]
+        if len(s) > 1:
+            P.append({"id": i, "t": D["t"][s] - D["t"][s[0]], "clock": D["clock"][s], "home": D["phase"][s] == "ambulatory", "y": D["y"][s].astype(float), "answers": D["answers"][i, :5],
+                      "net": D["net"][s].mean(1).astype(float), "F": D["feature"][s].astype(float), "rate": D["rate"][s].astype(float)[:, None]})
+    return P
+
+
+def signal(version, T, E, start, rng):
+    """The value of one version of the signal for the training people T (from a layer that never saw them) and for the others E, both freed from answers and time of day."""
+    nan = lambda d: np.full((len(d["t"]), 2), np.nan)
+    if version == SIGNALS[0]:
+        return [nan(d) for d in T], [nan(d) for d in E]
+    if version in (SIGNALS[1], SIGNALS[3]):
+        get = (lambda d: d["net"]) if version == SIGNALS[1] else (lambda d: np.repeat(d["rate"], 2, 1))
+        a, b = [get(d) for d in T], [get(d) for d in E]
+    else:
+        get = (lambda d: d["F"]) if version == SIGNALS[2] else (lambda d: np.c_[d["F"], d["rate"]])
+        g = Start(T, [get(d) for d in T])
+        free = [get(d) - g(d) for d in T]
+        ok = [np.isfinite(v).all(1) for v in free]
+        use = [i for i, k in enumerate(ok) if k.sum() > 1]
+        layer = LastLayer([(T[i]["y"] - start(T[i]))[ok[i]] for i in use], [free[i][ok[i]] for i in use], rng)
+        at = {i: k for k, i in enumerate(use)}
+        a, b = [layer.crossed(at[i], v) if i in at else nan(T[i]) for i, v in enumerate(free)], [layer(get(d) - g(d)) for d in E]
+    own = Start(T, a)
+    return [v - own(d) for d, v in zip(T, a)], [v - own(d) for d, v in zip(E, b)]

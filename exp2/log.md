@@ -410,6 +410,22 @@ counted, nothing more.
   rule, and at least 0.5 mmHg below the last reading kept; (5) without own reading: the error of the person's average below that of the simple guess. All with intervals.
 - Tested on artificial people: with a signal that follows pressure it is found (-1.5 mmHg), with a signal that does not, nothing is found (0.00).
 
+## 2026-12-30: first test on the worn sensor: the signal helps, the method beats the best simple rule; without an own reading it does not
+
+- `32_first_worn_test.py` (Kaggle `ra-tta-exp2-first-worn-test` v1, 22 min), commit fcc3811, `results/first_worn_test.txt`. 194 people, 6,398 judged readings, about 4 teaching readings per person in 24 hours. Development, used people.
+- **Rule 1, the signal follows: PASSES.** Average correlation inside a person with systolic pressure in daily life: network as it is +0.15, new last layer +0.25, pulse rate alone +0.41, all intervals above 0. After answers and time of day
+  are taken away: +0.09, +0.30, +0.24.
+- **Rule 2, it helps: PASSES.** On the schedule -0.34 mmHg (-0.44 to -0.24) against the same method without signal. The network as it was trained in surgery does not help (-0.03, -0.07 to +0.01); the pulse rate alone gives -0.18.
+- **Rule 3:** new last layer with pulse rate (10.10 mmHg); without the pulse rate it is the same (10.10).
+- **Rule 4, with own readings: PASSES.** SBP error 10.1 mmHg; best simple rule (own average and time of day) 11.0; last reading kept 13.5. Differences -0.94 (-1.19 to -0.69) and -3.41 (-3.89 to -2.93). More than 2 mmHg worse than with the last
+  reading kept: 6% of people, chance alone would show 14%. The method without any signal also passes: -0.60 (-0.84 to -0.36) against the best simple rule.
+- **Rule 5, without own reading: FAILS.** Error of the person's average 9.38 against 9.46 mmHg for the simple guess, -0.08 (-0.24 to +0.09). So without an own reading the device shows a range and asks for one reading, as planned for this
+  case. For single readings the signal lowers the error a little (13.0 against 13.3), and for diastolic pressure also that of the average (6.15 against 6.54, -0.40, -0.66 to -0.14).
+- One reading at the start and none later: 11.2 mmHg against 13.8 for the reading kept and 12.5 for the best simple rule. Three: 10.9 against 11.9. Five: 10.4 against 11.3.
+- At night, more than 8 hours after the last own reading: 11.3 mmHg against 19.5 for the reading kept and 12.5 for the best simple rule.
+- Who teaches hardly matters: over the four repeats the gain against the best simple rule is 0.91 to 0.97 mmHg.
+- The version was chosen on the same people, so these numbers are a little too good. Only the 348 decide.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
