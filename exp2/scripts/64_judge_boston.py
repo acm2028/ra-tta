@@ -1,7 +1,8 @@
 """Experiment 2, main question 1: in intensive care, with about one cuff reading an hour. Judges the file(s) of 63_boston_data.py.
 
 EXP2_WHO=used (the default) is the rehearsal on the 399 patients of step J, who are already used: they were part of the development, so the numbers prove nothing. EXP2_WHO=locked judges the
-never-used patients, once, and needs the address of the public registration and the second yes."""
+never-used patients, once, and needs the address of the public registration and the second yes. EXP2_PLACE=Seoul judges the surgery patients of 66_seoul_data.py in the same way, with one own
+reading every 15 minutes: a supporting group without a rule."""
 import glob
 import hashlib
 import os
@@ -25,8 +26,15 @@ RULES = """MAIN QUESTION 1 (plan, sections 2, 6 and 11). "Yes" needs all three, 
 3 people who get more than 2 mmHg worse than with the last reading kept: at most 5 points more than chance alone would give.
 The first 50 people of the drawn order who count teach the place (average, 14 numbers, start weights, range) and are never judged. The method starts from the numbers of the surgery patients.
 The level of the interval (98.333, 97.5 or 95%) follows from Holm's correction over the three main questions."""
-WHO, T0, OUT = os.environ.get("EXP2_WHO", "used"), time.time(), Path(os.environ.get("EXP2_OUT", "/kaggle/working/exp2_boston_judged"))
+PLACE = os.environ.get("EXP2_PLACE", "Boston")
+WHO, T0, OUT = os.environ.get("EXP2_WHO", "used"), time.time(), Path(os.environ.get("EXP2_OUT", f"/kaggle/working/exp2_{PLACE.lower()}_judged"))
 TEACH, BEST = int(os.environ.get("EXP2_TEACH", 50)), Z.BEST["Boston"]
+if PLACE == "Seoul":                                                  # pressure moves fast and the cuff is frequent: the volunteers teach the range with the schedule of this place
+    RULES = """SUPPORTING GROUP (plan, sections 5, 6 and 11), no rule: surgery in Seoul, arm cuff about every 2.5 to 5 minutes. The first valid reading teaches, then always the next one at least 15 minutes
+after the last teaching reading; every valid reading from the second on judges. The first 50 people of the drawn order who count teach the place and are never judged. The three rules of main
+question 1 are printed for information only."""
+    Z.cases = lambda place, d: [M.schedule("Seoul", d["t"] - d["t"][0], None, None, k)[0] for k in (*Z.FEW, None)]
+    T.AGES = [(0, 5, "under 5 min"), (5, 10, "5 to 10 min"), (10, 15, "10 to 15 min"), (15, 30, "15 to 30 min"), (30, 60, "30 to 60 min"), (60, 120, "1 to 2 h"), (120, 1e9, "over 2 h")]
 say = lambda *a: print(f"[{time.time() - T0:5.0f} s]", *a, flush=True)
 size = lambda est, d, judge: Z.person_errors(est, d["y"], judge)
 
@@ -45,11 +53,11 @@ def people(files):
 if __name__ == "__main__":
     print(RULES + "\n", flush=True)
     if WHO == "locked":
-        Z.unlocked("Boston, never-used people")
+        Z.unlocked(f"{PLACE}, never-used people")
     else:
-        print("REHEARSAL on the patients of step J. They are used, and the numbers prove nothing.\n", flush=True)
+        print("REHEARSAL on used patients. The numbers prove nothing.\n", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    files = sorted(glob.glob(os.environ.get("EXP2_PEOPLE") or ("/kaggle/input/**/exp2_boston/people_*.npz" if WHO == "locked" else "/kaggle/input/**/exp2_fresh_icu_ppg/people.npz"), recursive=True))
+    files = sorted(glob.glob(os.environ.get("EXP2_PEOPLE") or ("/kaggle/input/**/exp2_fresh_icu_ppg/people.npz" if WHO != "locked" and PLACE == "Boston" else f"/kaggle/input/**/exp2_{PLACE.lower()}/people_*.npz"), recursive=True))
     if WHO == "locked" and (not files or len(files) != int(files[0].rsplit("_", 1)[1].split(".")[0])):
         raise SystemExit("not every part of the data is there")
     P = people(files)
@@ -58,9 +66,9 @@ if __name__ == "__main__":
     U = [value(d) for d in Q]
     settle = lambda who, values: Z.settle("Boston", who, values, np.arange(len(who)), level=False)
     frozen = settle(P[:TEACH], V)
-    print(f"{len(files)} file(s), {len(P)} people who count: {TEACH} teach, {len(Q)} are judged\nfrozen numbers of this group, learned from the {TEACH}: {Z.write(OUT / 'frozen_boston.npz', frozen)}")
+    print(f"{len(files)} file(s), {len(P)} people who count: {TEACH} teach, {len(Q)} are judged\nfrozen numbers of this group, learned from the {TEACH}: {Z.write(OUT / f'frozen_{PLACE.lower()}.npz', frozen)}")
     F = Z.Frozen(frozen)
-    plan = [M.schedule("Boston", d["t"]) for d in Q]
+    plan = [M.schedule(PLACE, d["t"]) for d in Q]
     print(f"fingerprint of the teaching and judging readings, schedule: {M.fingerprint(plan)}")
     stored = [F.run(d, v, teach) for d, v, (teach, _) in zip(Q, U, plan)]
     np.savez_compressed(OUT / "estimates.npz", n=np.array([len(d["t"]) for d in Q]), estimate=np.concatenate([s[0] for s in stored]), half=np.concatenate([s[1] for s in stored]), shown=np.concatenate([s[3] for s in stored]))
@@ -68,13 +76,13 @@ if __name__ == "__main__":
     rows, S = [], [F.simple(d, teach) for d, (teach, _) in zip(Q, plan)]
     for d, (teach, judge), (est, *_), s in zip(Q, plan, stored, S):
         rows.append({"m": size(est, d, judge), "r": np.array([size(v, d, judge) for v in s]), "d": (np.abs(est - d["y"]) - np.abs(s[0] - d["y"]))[judge]})
-    print(f"\nMAIN QUESTION 1, {len(rows)} people, {sum(j.sum() for _, j in plan)} judged readings, {np.mean([t.sum() for t, _ in plan]):.1f} own readings per person")
+    print(f"\n{'MAIN QUESTION 1' if PLACE == 'Boston' else 'SUPPORTING GROUP'}, {len(rows)} people, {sum(j.sum() for _, j in plan)} judged readings, {np.mean([t.sum() for t, _ in plan]):.1f} own readings per person")
     Z.answers(rows, BEST, np.random.default_rng(20261230))
 
     # everything below supports the answer and has no rule
     boot, main = M.redraws(np.random.default_rng(20261230), len(Q)), np.array([r["m"] for r in rows])
     say("tables")
-    A = T.moments(F, Q, U, "Boston")
+    A = T.moments(F, Q, U, PLACE)
     A.to_csv(OUT / "moments.csv.gz", index=False)
     usual = np.array([d["y"][:, 0].mean() for d in Q])
     T.report(A, list(T.CASES), BEST, groups={"usual pressure below 100": usual < 100, "100 to 120": (usual >= 100) & (usual < 120), "120 to 130": (usual >= 120) & (usual < 130), "130 and higher": usual >= 130})

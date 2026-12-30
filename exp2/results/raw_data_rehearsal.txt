@@ -1,0 +1,21 @@
+commit 3bdfd24; 60_rehearse_the_raw_data.py d0c1a799b6f5; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2net.py 7c16d4c89bb5; exp2raw.py 81416af91af8
+RULES, written down before the run (plan, section 12, week 4: the whole run repeats the development numbers exactly). The road passes if
+1 24-HOUR GROUP: table, saved pulse windows and answers give every array of dev.npz and more.npz again (equal; what the networks say within 0.001);
+2 RECORDINGS: from the files with 500 samples a second come the same pulse windows that experiment 1 saved, bit by bit, for every reading of the 200;
+3 TWO-VISIT FORMAT: the study visits of the 200, written in the format of the closed group, give the same values of the final networks as on the usual road (within 0.001 mmHg), and the frozen
+method runs on them from start to end. Its errors are not printed: the networks have learned from these people.
+
+[   5 s] 200 development people; direction of the pulse signal in experiment 1: +1
+[ 104 s] largest differences from dev.npz and more.npz: person 0.0e+00, t 0.0e+00, clock 0.0e+00, phase 0.0e+00, name 0.0e+00, y 0.0e+00, wave 0.0e+00, windows 0.0e+00, net 1.5e-05, feature 1.9e-06, rate 0.0e+00, windows: x 0.0e+00, windows: reading 0.0e+00, windows: level 0.0e+00, answers 0.0e+00
+RULE 1 PASSES
+[ 218 s] 16320 windows from the recordings, 16320 saved in experiment 1; the same for all of 200 people
+RULE 2 PASSES
+[ 420 s] 191 people, 1336 readings at rest with a value; largest difference between the two roads 0.0e+00 mmHg
+[ 444 s] frozen method: 143 people without an own reading, 141 with one reading a day old; every estimate is a number: True
+RULE 3 PASSES
+THE ROAD PASSES
+[ 444 s] DONE
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 332037 bytes to __results__.html

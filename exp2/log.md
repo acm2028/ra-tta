@@ -678,6 +678,19 @@ counted, nothing more.
 - Started: `48_when_things_change.py` (`ra-tta-exp2-when-things-change`), `50_rehearsal.py` again (`ra-tta-exp2-rehearsal` v2), `60_rehearse_the_raw_data.py` (`ra-tta-exp2-raw-rehearsal`).
 - The shared code is now also written out by two small notebooks (`ra-tta-exp2-shared-1`, `-2`), because three scripts would be longer than Kaggle's interface takes. Each script checks the fingerprint of every shared file before it starts.
 
+## 2026-12-30, 22:40: the road from the raw files passes; tests of change passed, and a gap after exercise
+
+- **`60_rehearse_the_raw_data.py` passes all three rules** (`ra-tta-exp2-raw-rehearsal` v1, 7 min, commit 3bdfd24, `results/raw_data_rehearsal.txt`): table, windows and answers give `dev.npz` and `more.npz` again without a difference (network values within 0.00002); the recordings at 500 Hz
+  give all 16,320 pulse windows of experiment 1 bit by bit; the study visits written in the format of the closed two-visit group give exactly the same values of the final networks, and the frozen method runs on them from start to end.
+- **`48_when_things_change.py`** (`ra-tta-exp2-when-things-change` v1, 12 min, commit 527e199 with an addition that does not touch the development, `results/worn_when_things_change.txt`). **Rule: PASSED.** In none of the 16 rows is the method more than 0.5 mmHg above the best simple rule;
+  the highest is standing with the arm down (+0.24, -0.19 to +0.68). It is better where pressure moves most: 12 to 18 hours after the only own reading -2.05 mmHg (-2.81 to -1.28), at night -1.66 (-2.25 to -1.09), in the early morning -1.72 (-2.42 to -1.04), right after running -2.52
+  (-3.11 to -1.92).
+- **Does it adapt? In no row.** The same model with fixed weights has the same error everywhere (largest difference 0.11 mmHg, no interval above 0). So with about four own readings in 24 hours the personal weights bring nothing that can be measured. What helps is that each own
+  reading moves the level of the person and that the trust in it fades with time. The paper has to say this plainly, and the word "adaptive" may only mean that.
+- **The range does not hold right after exercise:** 73% of the readings after walking on the bike and 30% after running are inside the 90% range (pressure had risen by 15 and 31 mmHg, and the method follows only a part of it). In all other rows 90 to 96%.
+- **Rule for a test of one more line on the display, before the run** (`49_fast_pulse_rule.py`; display only, no main question is touched): the rise of the pulse is the rate now minus the average rate at the own readings so far. From a rise of D beats a minute on the device shows no
+  number, but "rest first, then measure". D is the smallest of 10, 15, 20, 25 and 30 that hides at most 5% of the numbers of daily life on the schedule. The rule is taken if this D hides at least 80% of the numbers right after running.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
