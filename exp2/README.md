@@ -65,8 +65,9 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-surgery-numbers` | `31_surgery_numbers.py`: starting numbers | code, minutes | 2 min |
 | `ra-tta-exp2-first-worn-test` | `32_first_worn_test.py`: does the signal help, is the method better than simple rules? | code, worn-dev | 22 min |
 | `ra-tta-exp2-worn-range` | `33_worn_range.py`: 90% range and display | code, worn-dev | 20 min |
-| `ra-tta-exp2-parts-and-rivals` | `34_parts_and_rivals.py`: each part taken out, other methods | code, worn-dev | |
+| `ra-tta-exp2-parts-and-rivals` | `34_parts_and_rivals.py`: each part taken out, other methods | code, worn-dev | 23 min |
 | `ra-tta-exp2-controls` | `35_controls.py`: checks for mistakes | code, worn-dev, first-worn-test | 9 min |
+| `ra-tta-exp2-experts-in-icu` | `36_experts_in_icu.py`: are the 120 experts needed? | code, `ra-tta-exp2-real-icu`, `ra-tta-exp2-fresh-icu` | |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.

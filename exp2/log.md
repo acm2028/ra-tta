@@ -453,6 +453,22 @@ counted, nothing more.
 - `35_controls.py` (`ra-tta-exp2-controls` v1, 9 min), commit a9c1e5d, `results/worn_controls.txt`. **All three as expected:** plain code gives the same errors of the simple rules (largest difference 0.00001 mmHg); with the pulse signals in random
   order the gain is gone (+0.17 mmHg, worse than no signal); with the pulse of the reading before it is almost gone (-0.04, -0.12 to +0.04). So the gain of 0.3 mmHg comes from the pulse of the moment itself.
 
+## 2026-12-30: parts and rivals on the worn sensor: the method beats every other method, but its 120 experts are not worth more than one
+
+- `34_parts_and_rivals.py` (Kaggle `ra-tta-exp2-parts-and-rivals` v1, 23 min), commit c62d9b2, `results/worn_parts_and_rivals.txt`. 194 people, SBP, on the schedule the method has 10.09 mmHg.
+- **Rivals.** All other kinds of method have a higher error, interval above 0: last layer fine-tuned on own readings +0.19 (0.05 to 0.33), linear mixed model with the signal +0.21 (0.07 to 0.35), boosting +0.32 (0.16 to 0.48), own average pulled to the
+  simple guess +0.58, own average and time of day +0.94, network with last offset +4.54. With 1 or 3 readings at the start and none later, the mixed model and the fine-tuned layer do as well as the method (differences up to 0.08, intervals over 0).
+- **Rule B FAILS all the same, because of our own simple version:** one expert, one trust for everybody (the 14 numbers as they are) has 10.08 mmHg, -0.02 (-0.10 to +0.07). It must be thought over before anything is locked.
+- **Parts that have shown their use** (error rises by 0.1 mmHg or more without them): the signal (+0.34), the time of day (+0.50), the questions (only without own reading, +0.56), the volunteers (+0.32 without any).
+- **Parts that have not:** personal weights (-0.01), the 12 experts that keep the last reading (-0.03), all experts but one (-0.02). **25 volunteers are as good as 50 or 100;** 10 are a little worse (+0.08, 0.04 to 0.13).
+- Why: in 24 hours a person gives about four own readings. That is too few to learn what kind of person this is, and the 14 numbers of the group already fit most people.
+
+## 2026-12-30: rules for the question "are the 120 experts needed?" in intensive care, before the run
+
+- `36_experts_in_icu.py`, on the 376 and 399 patients who are already used. There a person gives more own readings (about one an hour for 16 hours), so the experts have a better chance. Three simpler versions against the full one: weights that never
+  change, no keep experts, one expert. A simpler version is good enough in a group if its error is at most 0.1 mmHg higher (upper end of the interval at most 0.2) in each of four schedules, and at most 2 points more people get more than
+  2 mmHg worse than with the last reading kept. **If a version is good enough in both groups and on the worn sensor, the simplest such version becomes the method.** If not, the 120 experts stay.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
