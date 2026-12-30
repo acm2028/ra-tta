@@ -525,6 +525,31 @@ counted, nothing more.
   0.1 mmHg against the pulse as now, with the 95% interval below 0. If they are taken, every rival gets them too, and the comparison with the rivals is run again. Steps are not known at the study visit; there they count as 0, because people had been
   sitting for ten minutes.
 
+## 2026-12-30, evening: arm position, movement and steps are as good as the pulse, but miss the limit by a hair
+
+- `38b_arm_and_steps.py` (`ra-tta-exp2-worn-steps` v2, 21 min, most of it waiting for the server), commit 22551a1, `results/worn_steps.txt`. The 24-hour group stands first in the table, so the reading stopped inside it: 19.9 of 30 MB, **not one byte of the
+  lines of the 672 other people was asked for.** 177 of the 200 have arm and steps, in 94 to 95% of their daily-life readings; the pressures of both tables are the same. Our pulse rate is the same as that of the authors within 5 beats in 84% of the readings.
+  Without a step for half an hour SBP is 12.6 mmHg below the person's own average, with more than 600 steps 5.4 above.
+- `40_arm_and_steps_test.py` (`ra-tta-exp2-arm-steps` v1, 13 min), same commit, `results/worn_arm_and_steps.txt`, 194 people. SBP on the schedule: pulse as now 10.09 mmHg; arm, movement and steps **without any pulse 10.11** (+0.02, -0.09 to +0.12); both **9.99**
+  (-0.10, -0.18 to -0.02). **By the rule NOT taken:** the limit was a gain of 0.1, and the gain is a hair smaller. The limit was written down before, so it is not moved now.
+- With readings only at the start both together gain more: -0.16 (-0.25 to -0.07) with one reading, -0.17 (-0.28 to -0.07) with three; DBP on the schedule -0.16 (-0.22 to -0.09). Without an own reading nothing is gained (-0.08, -0.19 to +0.03).
+- **What this means for the paper:** a step counter says as much about the changes of blood pressure in daily life as a network that reads the pulse. It would be wrong to write only "the pulse signal helps". So the locked test gets one more comparison method:
+  the same method with arm, movement and steps instead of the pulse (change 7). `43_worth_of_the_signals.py` counts from the saved errors what each signal is worth alone and together.
+
+## 2026-12-30, evening: rules for the last two comparison methods, before the runs
+
+- `41_networks_for_the_last_rivals.py` (graphics card) trains the networks and saves only values, `42_last_rivals_test.py` judges them. First repeat of the five folds of the first test, same people, stream, schedule and volunteers.
+- **(A) The whole network** is trained on with the cuff readings of the training people, all weights and not only the last layer. It starts at the closed formula and has the same aim (mostly the changes inside a person). Six tries and the number of epochs are chosen in four
+  parts of the training people. **(B) Personal training:** at every new own reading all weights are trained again on the own readings of the person so far. **(C) Update without true readings,** as in experiment 1 (weights of the normalization layers, 16 clean
+  windows, again after 8 new ones), six tries of experiment 1.
+- **Rule 1: the method stays if both rivals have a higher SBP error on the schedule, interval above 0:** the whole network taught by the own readings (A, then B, plus the average rest of the own readings; best of 18 settings, chosen on the training people), and the
+  method with a network that updates itself without true readings (C; best of six settings, chosen on the volunteers).
+- **Rule 2: the whole network becomes the signal of the method** if it lowers the SBP error on the schedule by at least 0.1 mmHg against the closed last layer, interval below 0. Then every rival gets it too and the comparison is run again. Otherwise the closed formula
+  stays, because it needs no training on a graphics card.
+- **Rule 3:** the share of people who get more than 2 mmHg worse than with the last reading kept is reported for every method; for the update without true readings also against the frozen network, with and without own readings.
+- Checked on artificial people (`tests/test_networks.py`, 6 minutes): many networks at once give the same as torch's own layers; the update is the same as the code of experiment 1 in 60 cases; personal training is the same as a plain loop; the whole network starts
+  at the closed formula; nothing but the own readings of a tested person is used, and nothing from later.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
