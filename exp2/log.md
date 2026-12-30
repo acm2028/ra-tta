@@ -728,6 +728,18 @@ counted, nothing more.
 - `52_lists.py` prints the fingerprints of the drawn lists of never-used people in Boston and Seoul, from names and coded numbers only. The scripts of the locked runs now stop if they find another list.
 - **After the freeze, scripts only (no change of the method):** the packed scripts and the list of the six sample people in `62_locked_two_visits.py` carry fingerprints of 16 instead of 64 digits, because the connector to Kaggle refuses files with long number strings.
 
+## 2026-12-30, 23:05: question 3, a weakness found by the rehearsal, before the registration
+
+- **`62_locked_two_visits.py`, rehearsal** (`ra-tta-exp2-question-3-rehearsal` v1, 3 min, commit 0c364b4, `results/question_3_rehearsal.txt`): the whole road works on the study visits of the development people (194 in the table, 1 plays a person of the public sample and is taken out, 50 teach, 143 are
+  judged). The numbers mean nothing, because these people have taught the networks.
+- **But it shows a weakness.** The gain differs between people by 2.0 mmHg (SD), not by 0.87 as in the rehearsal of 50. Two reasons: (1) 0.87 was calculated from the average of four repeats, and one single run, as it will be, differs more; so the precision stated for question 3 was too good, and that of
+  question 2 has to be checked as well. (2) In both scripts the 50 people of the new group teach **everything**, also the formula of the simple guess. The plan (section 4) says that this formula is learned on development people. Learning five answers and the clock from 50 people makes both
+  opponents worse and noisier than they have to be.
+- **Rule for `53_who_teaches_question_3.py`, before the run:** in every fold 50 training people play the new group and the others the development people. A: the 50 teach everything. B: the formulas and the 14 numbers come from the development people, and the 50 only move the two averages (the
+  reference is another one there: two observers instead of an automatic cuff). B is taken if both the simple guess and the method have a lower error of the person's average systolic pressure than with A. The gain of the method over the simple guess is printed, but it is no reason for the choice.
+  Nobody of the two-visit group has been opened, and nothing is registered yet.
+- `67_locked_steps.py`: arm position, movement and steps of the tested people, for the comparison with the step counter (information only). Tried with an artificial server: the same numbers as `38b_arm_and_steps.py`, no line of the other group, locked without the registration.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
