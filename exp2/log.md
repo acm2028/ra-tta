@@ -553,6 +553,21 @@ counted, nothing more.
 - Checked on artificial people (`tests/test_networks.py`, 6 minutes): many networks at once give the same as torch's own layers; the update is the same as the code of experiment 1 in 60 cases; personal training is the same as a plain loop; the whole network starts
   at the closed formula; nothing but the own readings of a tested person is used, and nothing from later.
 
+## 2026-12-30, night: the last two rivals; the whole network is a better signal and is taken
+
+- `41_networks_for_the_last_rivals.py` (`ra-tta-exp2-networks` v1, two T4 cards, 56 min of computing after half an hour in the queue) and `42_last_rivals_test.py` (`ra-tta-exp2-last-rivals` v1, 9 min), commit 5c21798, `results/worn_networks.txt`,
+  `results/worn_last_rivals.txt`. 194 people, first repeat. Before that a speed test with artificial people (`ra-tta-exp2-speed-test` v1) hung and was stopped after an hour: its parent process had calculated before the two card processes were started. The
+  real script does not do that (checked on this side).
+- **Rule 2: the whole network as a signal is TAKEN.** Trained on with the cuff readings of the training people, it explains 10 to 13% of the systolic changes in people it has not seen, the closed last layer 8 to 9%. Inside the method: 9.96 against 10.12 mmHg on the
+  schedule (**-0.16, -0.24 to -0.08**), -0.20 (-0.32 to -0.07) with one and -0.25 (-0.37 to -0.12) with three readings at the start, **-0.31 (-0.43 to -0.19) without any own reading;** DBP -0.19 (-0.26 to -0.12). The error of a person's average without
+  an own reading falls from 9.43 to 9.19 (-0.24, -0.41 to -0.08); the simple guess has 9.51.
+- **Rule 1: the method as it was "must be thought over".** The whole network taught by the own readings has 10.30 (+0.19, -0.02 to +0.40): the interval touches 0. The network that is updated without true readings has 10.13 (+0.02, 0.00 to +0.04). Both rivals are judged again
+  against the method with the new signal.
+- **Personal training does not help:** the weakest of the six settings was chosen in every fold, and without any personal training the same network has 10.14. 8.8% of the people get worse than with the last reading kept (the method 4.6%).
+- **The update without true readings brings nothing in daily life:** the more steps, the worse (ten steps +0.14 to +0.15 mmHg on the schedule, +0.16 without an own reading). Nobody is harmed on the schedule, 2.1% without an own reading with ten steps. The large harm
+  of experiment 1 does not appear, because here the level comes from the cuff and from the questions and not from the network.
+- By rule 2 every rival now gets the new signal too, and the comparison is run again (next entry).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

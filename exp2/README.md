@@ -90,6 +90,8 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-no-own-reading` | `39_no_own_reading.py`: does the pulse know the usual level of a person? | code, worn-dev | 1 min |
 | `ra-tta-exp2-arm-steps` | `40_arm_and_steps_test.py`: do arm position, movement and steps help beside the pulse? | code, worn-dev, worn-steps | 13 min |
 | `ra-tta-exp2-worth-of-signals` | `43_worth_of_the_signals.py`: what each signal is worth, alone and together | code, first-worn-test, arm-steps | 1 min |
+| `ra-tta-exp2-networks` (graphics card) | `41_networks_for_the_last_rivals.py`: whole network, personal training, update without true readings | code, worn-dev, worn-more, `ra-tta-phase-9` | 57 min |
+| `ra-tta-exp2-last-rivals` | `42_last_rivals_test.py`: judges them | code, worn-dev, networks | 10 min |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.

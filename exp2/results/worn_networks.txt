@@ -1,0 +1,68 @@
+commit 5c21798; 41_networks_for_the_last_rivals.py 3b0a28b021ca; exp2method.py f67e9a4c9194
+WHAT IS TRAINED, written down before the run. First repeat of the five folds of the first test: same people, same stream. The cuff readings of the people who are tested teach nothing,
+except their own ones at the moments of the schedule (B).
+A WHOLE NETWORK. The three surgery networks are trained on with the cuff readings of the training people, all weights and not only the last layer. Start: the closed formula. Loss: that of
+the closed formula (mostly the changes inside a person). Six tries: learning rate 0.00003, 0.0001, 0.0003, each with fixed signal statistics and without dropout, or in the usual training
+mode; 0 to 40 epochs. Try and number of epochs are chosen in four parts of the training people. Every training person gets the value of a network that has not seen this person.
+B PERSONAL TRAINING, on top of A. At every new own reading all weights of A are trained again on the own readings so far (from two readable ones on), the average rest taken out. Six tries:
+learning rate 0.0001, 0.0003, 0.001, each after 5 and 20 steps.
+C UPDATE WITHOUT TRUE READINGS, as in experiment 1: the weights of the normalization layers follow the pulse of the person (16 clean windows, again after 8 new ones) until the features are
+spread like those of the training people. Six tries: learning rate 0.0003 and 0.001, each with 1, 3 and 10 steps. Last layer: that of the method.
+
+[   28 s] cuda:0 Tesla T4: 197 people, 6609 readings, 6042 readable, 11576 windows; largest difference from the saved features 5.3e-06 of their spread
+[   28 s] cuda:1 Tesla T4: 197 people, 6609 readings, 6042 readable, 11576 windows; largest difference from the saved features 5.3e-06 of their spread
+[  122 s] fold 0, A: learning rate 3e-05, fixed statistics: best after 9 epochs, error left 0.8775 (closed formula 0.9069, after 17 epochs 0.8850)
+[  128 s] fold 1, A: learning rate 3e-05, fixed statistics: best after 11 epochs, error left 0.8758 (closed formula 0.9151, after 19 epochs 0.8846)
+[  184 s] fold 0, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8721 (closed formula 0.9069, after 12 epochs 0.9063)
+[  187 s] fold 1, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8748 (closed formula 0.9151, after 12 epochs 0.9220)
+[  246 s] fold 1, A: learning rate 0.0003, fixed statistics: best after 4 epochs, error left 0.8851 (closed formula 0.9151, after 12 epochs 1.0205)
+[  256 s] fold 0, A: learning rate 0.0003, fixed statistics: best after 6 epochs, error left 0.8713 (closed formula 0.9069, after 14 epochs 1.0515)
+[  352 s] fold 1, A: learning rate 3e-05, usual training mode: best after 13 epochs, error left 0.8718 (closed formula 0.9151, after 21 epochs 0.8765)
+[  387 s] fold 0, A: learning rate 3e-05, usual training mode: best after 17 epochs, error left 0.8747 (closed formula 0.9069, after 25 epochs 0.8845)
+[  438 s] fold 1, A: learning rate 0.0001, usual training mode: best after 9 epochs, error left 0.8689 (closed formula 0.9151, after 17 epochs 0.8897)
+[  461 s] fold 0, A: learning rate 0.0001, usual training mode: best after 6 epochs, error left 0.8769 (closed formula 0.9069, after 14 epochs 0.8918)
+[  519 s] fold 1, A: learning rate 0.0003, usual training mode: best after 8 epochs, error left 0.8734 (closed formula 0.9151, after 16 epochs 0.9662)
+[  539 s] fold 0, A: learning rate 0.0003, usual training mode: best after 7 epochs, error left 0.8804 (closed formula 0.9069, after 15 epochs 0.9406)
+[  627 s] fold 0, A: chosen 0.0003, fixed statistics, 6 epochs; share explained in training people who were left out, three networks together: SBP 0.116, DBP 0.163
+[  627 s] fold 0: the same share for the closed last layer of the method: SBP 0.091, DBP 0.119
+[  648 s] fold 1, A: chosen 0.0001, usual training mode, 9 epochs; share explained in training people who were left out, three networks together: SBP 0.125, DBP 0.156
+[  648 s] fold 1: the same share for the closed last layer of the method: SBP 0.092, DBP 0.111
+[  936 s] fold 0, B: 798 personal trainings for each network and learning rate done
+[  949 s] fold 1, B: 799 personal trainings for each network and learning rate done
+[ 1202 s] fold 0, C: done; updates per person: median 6, none for 3%
+[ 1208 s] fold 1, C: done; updates per person: median 6, none for 3%
+[ 1289 s] fold 2, A: learning rate 3e-05, fixed statistics: best after 9 epochs, error left 0.8829 (closed formula 0.9196, after 17 epochs 0.8876)
+[ 1292 s] fold 3, A: learning rate 3e-05, fixed statistics: best after 9 epochs, error left 0.8722 (closed formula 0.9126, after 17 epochs 0.8815)
+[ 1350 s] fold 2, A: learning rate 0.0001, fixed statistics: best after 4 epochs, error left 0.8812 (closed formula 0.9196, after 12 epochs 0.9407)
+[ 1370 s] fold 3, A: learning rate 0.0001, fixed statistics: best after 8 epochs, error left 0.8713 (closed formula 0.9126, after 16 epochs 0.9797)
+[ 1405 s] fold 2, A: learning rate 0.0003, fixed statistics: best after 3 epochs, error left 0.8647 (closed formula 0.9196, after 11 epochs 0.9962)
+[ 1433 s] fold 3, A: learning rate 0.0003, fixed statistics: best after 5 epochs, error left 0.8620 (closed formula 0.9126, after 13 epochs 1.0051)
+[ 1513 s] fold 2, A: learning rate 3e-05, usual training mode: best after 13 epochs, error left 0.8745 (closed formula 0.9196, after 21 epochs 0.8793)
+[ 1548 s] fold 3, A: learning rate 3e-05, usual training mode: best after 15 epochs, error left 0.8777 (closed formula 0.9126, after 23 epochs 0.8823)
+[ 1586 s] fold 2, A: learning rate 0.0001, usual training mode: best after 6 epochs, error left 0.8725 (closed formula 0.9196, after 14 epochs 0.8851)
+[ 1613 s] fold 3, A: learning rate 0.0001, usual training mode: best after 5 epochs, error left 0.8691 (closed formula 0.9126, after 13 epochs 0.8950)
+[ 1649 s] fold 2, A: learning rate 0.0003, usual training mode: best after 4 epochs, error left 0.8843 (closed formula 0.9196, after 12 epochs 0.9321)
+[ 1679 s] fold 3, A: learning rate 0.0003, usual training mode: best after 5 epochs, error left 0.8757 (closed formula 0.9126, after 13 epochs 0.9165)
+[ 1695 s] fold 2, A: chosen 0.0003, fixed statistics, 3 epochs; share explained in training people who were left out, three networks together: SBP 0.116, DBP 0.153
+[ 1695 s] fold 2: the same share for the closed last layer of the method: SBP 0.083, DBP 0.117
+[ 1749 s] fold 3, A: chosen 0.0003, fixed statistics, 5 epochs; share explained in training people who were left out, three networks together: SBP 0.129, DBP 0.168
+[ 1749 s] fold 3: the same share for the closed last layer of the method: SBP 0.092, DBP 0.113
+[ 2004 s] fold 2, B: 799 personal trainings for each network and learning rate done
+[ 2050 s] fold 3, B: 796 personal trainings for each network and learning rate done
+[ 2269 s] fold 2, C: done; updates per person: median 6, none for 4%
+[ 2310 s] fold 3, C: done; updates per person: median 6, none for 3%
+[ 2346 s] fold 4, A: learning rate 3e-05, fixed statistics: best after 7 epochs, error left 0.9002 (closed formula 0.9248, after 15 epochs 0.9098)
+[ 2402 s] fold 4, A: learning rate 0.0001, fixed statistics: best after 3 epochs, error left 0.8905 (closed formula 0.9248, after 11 epochs 0.9493)
+[ 2458 s] fold 4, A: learning rate 0.0003, fixed statistics: best after 3 epochs, error left 0.8837 (closed formula 0.9248, after 11 epochs 1.0514)
+[ 2593 s] fold 4, A: learning rate 3e-05, usual training mode: best after 18 epochs, error left 0.8967 (closed formula 0.9248, after 26 epochs 0.9028)
+[ 2671 s] fold 4, A: learning rate 0.0001, usual training mode: best after 7 epochs, error left 0.8998 (closed formula 0.9248, after 15 epochs 0.9192)
+[ 2734 s] fold 4, A: learning rate 0.0003, usual training mode: best after 4 epochs, error left 0.9004 (closed formula 0.9248, after 12 epochs 0.9598)
+[ 2779 s] fold 4, A: chosen 0.0003, fixed statistics, 3 epochs; share explained in training people who were left out, three networks together: SBP 0.101, DBP 0.146
+[ 2779 s] fold 4: the same share for the closed last layer of the method: SBP 0.076, DBP 0.110
+[ 3092 s] fold 4, B: 799 personal trainings for each network and learning rate done
+[ 3360 s] fold 4, C: done; updates per person: median 6, none for 4%
+[ 3360 s] DONE
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 523104 bytes to __results__.html
