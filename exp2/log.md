@@ -718,6 +718,15 @@ counted, nothing more.
 - With this, all go-or-stop points of section 12 before the freeze are answered: signal, own readings, other methods, range, rehearsal, and the road from the raw files. **Next: `51_freeze.py`** writes the final settings of the worn sensor from the 200 and prints their fingerprints; then the scripts
   of questions 2 and 3 are rehearsed with exactly these files on development people. From now on a change of the method needs an error as its reason, and a dated entry.
 
+## 2026-12-30, 22:50: FROZEN
+
+- **`51_freeze.py`** (`ra-tta-exp2-frozen` v1, 3 min, commit d7846c5, `results/frozen.txt`). The final settings of the worn sensor: start level from 197 development people, 14 numbers, start weights and range from the 49 drawn volunteers who have a stream, networks from
+  `ra-tta-exp2-change-final`.
+  - frozen numbers: `7c6e18073f22bfbb4f05c0cca269558aaae3bf04c3f316f1bf760cfe30ba90bc`
+  - three final networks: `fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f`
+- What the numbers say: people differ by 9.1 mmHg (SBP) after the answers; inside a person pressure moves by 5.4 mmHg within minutes and by 10.5 within hours; the cuff has a noise of 5.8 mmHg; the pulse signal shows about 18% of the changes and 7% of the level.
+- `52_lists.py` prints the fingerprints of the drawn lists of never-used people in Boston and Seoul, from names and coded numbers only. The scripts of the locked runs now stop if they find another list.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
