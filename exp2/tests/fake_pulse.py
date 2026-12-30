@@ -36,8 +36,13 @@ def write(folder, n=40, follow=1., seed=5):
     nets = [X.load(s, str(folder)) for s in range(3)]
     P, R, W = fake_day.people(n, r), {k: [] for k in ("person", "t", "clock", "phase", "name", "y", "wave", "windows", "net", "feature", "rate")}, {"x": [], "reading": [], "level": []}
     t, row = np.arange(1250) / 125, 0
+    names, phases = [], []
     for i, d in enumerate(P):
-        k = len(d["t"])
+        k = len(d["t"]) + 5                                           # five more readings: three of the first visit before the first own one, two of the return visit
+        true = np.concatenate([d["true"][[0]] + r.normal(0, 3, (3, 2)), d["true"], d["true"][[0]] + r.normal(0, 3, (2, 2))])
+        names, phases = ["Sitting arm down", "Supine 1", "Supine 2", "Sitting arm lap", *[f"measurement {q}" for q in range(1, k - 5)], "Sitting arm lap", "Supine 1"], ["initial"] * 4 + ["ambulatory"] * (k - 6) + ["return"] * 2
+        t0 = np.r_[0, 3, 6, d["t"] + 9, d["t"][-1] + 30, d["t"][-1] + 33]
+        d = {**d, "t": t0, "clock": (d["clock"][0] + (t0 - 9) / 60) % 24, "y": np.concatenate([true[:3] + r.normal(0, [6, 4], (3, 2)), d["y"], true[-2:] + r.normal(0, [6, 4], (2, 2))]), "true": true}
         move = (d["true"] - d["true"].mean(0)) / 10                   # what the pulse can know: the changes of the true pressure
         own, rate = r.normal(0, .3, 3), 60 + r.normal(0, 6) + 2 * move[:, 0] + r.normal(0, 3, k)
         there = r.random(k) > .1
@@ -47,7 +52,7 @@ def write(folder, n=40, follow=1., seed=5):
                 p = 2 * np.pi * rate[j] / 60 * t + r.uniform(0, 6)
                 x = np.sin(p) + (.5 + own[0] + .25 * follow * move[j, 0]) * np.sin(2 * p + 1 + own[1]) + (.3 + .2 * follow * move[j, 1]) * np.sin(3 * p + own[2]) + r.normal(0, .15, 1250)
                 W["x"].append((x - x.mean()) / x.std()); W["reading"].append(row + j); W["level"].append(1 + int(r.random() > .1))
-        for a, v in (("person", np.full(k, i)), ("t", d["t"]), ("clock", d["clock"]), ("phase", np.where(d["home"], "ambulatory", "initial")), ("name", np.array(["Sitting arm lap"] + [f"measurement {q}" for q in range(1, k)])),
+        for a, v in (("person", np.full(k, i)), ("t", d["t"]), ("clock", d["clock"]), ("phase", np.array(phases)), ("name", np.array(names)),
                      ("y", d["y"]), ("wave", there), ("windows", many), ("rate", np.where(there, rate, np.nan))):
             R[a].append(v)
         row += k

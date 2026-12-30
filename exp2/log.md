@@ -568,6 +568,22 @@ counted, nothing more.
   of experiment 1 does not appear, because here the level comes from the cuff and from the questions and not from the network.
 - By rule 2 every rival now gets the new signal too, and the comparison is run again (next entry).
 
+## 2026-12-30, night: rules for the comparison with the new signal, before the runs
+
+- The signal of the method is now the whole network (change 8), so everything that depends on it is judged again: same people, stream, schedule, folds and volunteers, four repeats. `44_networks_all_repeats.py` (graphics card) trains the networks and saves only values;
+  `45_comparison_again.py` and `46_range_again.py` judge them. The shared code is now in `lib/exp2net.py`; `tests/test_net_library.py` shows that it gives the same as script 41 and as the code of experiment 1.
+- **What is different from script 41:** (A) two tries instead of six, learning rate 0.0001 and 0.0003 with fixed signal statistics, because the others brought nothing. (B) Weaker settings for the personal training (0.00001, 0.00003, 0.0001; 5 and 20 steps), because the
+  weakest one was chosen in every fold. (C) The update without true readings starts from the new networks, with the settings that experiment 1 used for this dataset (0.0003; 1, 3 and 10 steps).
+- **Rule 1, the method stays** if every other kind of method has a higher SBP error on the schedule, interval above 0, now that all have the same new signal: the simple rules, the own average pulled to the simple guess, the linear mixed model, the last layer fine-tuned on
+  own readings, the whole network taught by the own readings, boosting. If one has not, the method is thought over before anything is locked. (One expert instead of 120 is not a rival here: that was decided in intensive care by the number of people who get worse. It is
+  reported.)
+- **Rule 2, the update without true readings** is one step more in our own method, so it has to earn its place: it is taken only if it lowers the SBP error on the schedule by at least 0.1 mmHg, interval below 0. Otherwise the network stays fixed between cuff readings.
+- **Rule 3, without an own reading** (question of week 2 of the plan, asked again because the signal has changed): the answer is yes if the SBP error of the person's average in daily life is lower than that of the simple guess, interval below 0. The same at rest in both
+  study visits, as in main question 3, is reported beside it.
+- **Rule 4, range and display:** the rules of the first range test stay as they are (85 to 95% of the readings inside the range in every group; the limit of 25 mmHg stays if it leaves a number in at least half of the moments; at most 5% of the numbers shown on the schedule
+  followed by a reading below 90).
+- Reported without a rule: the method with the closed last layer, without any signal, and with a step counter instead of the pulse; the simpler versions of the experts; the people who get worse with each method.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
