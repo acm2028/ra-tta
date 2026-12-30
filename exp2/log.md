@@ -426,6 +426,15 @@ counted, nothing more.
 - Who teaches hardly matters: over the four repeats the gain against the best simple rule is 0.91 to 0.97 mmHg.
 - The version was chosen on the same people, so these numbers are a little too good. Only the 348 decide.
 
+## 2026-12-30: rules for the range, for the parts of the method and for the rivals, before the runs
+
+- `33_worn_range.py`: the 90% range and the display on the worn sensor. (A) After the repair the range holds 85 to 95% of the SBP readings in every group. (B) Width limit: the smallest of 25, 30 and 35 mmHg that leaves a number in at least half of
+  the moments on the schedule. (C) With "no number if the lower end is below 90" at most 5% of the shown numbers are followed by a reading below 90.
+- `34_parts_and_rivals.py`: (A) every part is taken out once; a part has shown its use if the error rises by at least 0.1 mmHg without it, interval above 0, on the schedule, with one reading at the start or without an own reading. (B) Rivals: the four
+  simple rules, network with last offset, own average pulled to the simple guess, the same with the signal (linear mixed model), one trust for everybody, last layer fine-tuned on own readings, boosting. The method stays if all of them have a higher
+  error on the schedule, interval above 0; otherwise it is thought over before anything is locked. The update without true readings (the harmful method of experiment 1) is not in this run.
+- Tested on artificial people who are all alike in how their pressure moves. There a linear mixed model does as well as the 120 experts, as it should. Whether real people differ enough for the experts to pay is the question of (B).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

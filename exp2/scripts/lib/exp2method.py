@@ -238,21 +238,25 @@ def shares(tab, mu, pi0, strength=10., rounds=60):
 class Model:
     """The 120 experts of a place or device. `seqs`: its volunteers, each (t, y, m) for one pressure, freed from the start level. `start`: the surgery numbers.
     zero=True: the start level was learned on more people than these volunteers, so what is left is 0 on average, and the average of the few volunteers is not used. Without any own
-    reading and without a signal the method then says exactly what the simple guess says. zero=False: a new place whose average the volunteers must teach."""
+    reading and without a signal the method then says exactly what the simple guess says. zero=False: a new place whose average the volunteers must teach.
+    experts: 'all' | 'moving' (without the 12 that keep the last reading) | 'one' (the 14 numbers as they are, one trust for everybody)."""
 
-    def __init__(self, seqs, start, th=None, steps=300, zero=False):
+    def __init__(self, seqs, start, th=None, steps=300, zero=False, experts="all"):
         if th is None:
             s, net = start.clone(), [np.nanmean(m) for _, _, m in seqs if np.isfinite(m).any()]
             s[0], s[1] = (0., 0.) if zero else (float(np.mean([y.mean() for _, y, _ in seqs])), float(np.mean(net)) if net else 0.)
             th = refit([(t[:LONGEST] - t[0], y[:LONGEST], m[:LONGEST]) for t, y, m in seqs], s, steps, zero)
-        self.th, (self.ty, lab) = th, X.make_types(th, (.25, 1.))
-        K = len(lab)
+        self.th, self.ty = th, th.repeat(1, 1) if experts == "one" else X.make_types(th, (.25, 1.))[0]
+        K = len(self.ty)
         self.keep = np.r_[np.zeros(K, bool), np.ones(len(KEEP), bool)]
         self.noise2 = np.r_[np.exp(2 * self.ty[:, X.AT["sR"]].numpy()), [c * float(X.unpack(th)["sR"]) for _, c in KEEP]]
-        tab = {i: moments(self.ty, th, t, y, m, np.ones(len(t), bool)) for i, (t, y, m) in enumerate(seqs)}
         pi0 = np.r_[np.full(K, .9 / K), np.full(len(KEEP), .1 / len(KEEP))]
+        if not len(seqs):                                            # nobody teaches: the surgery numbers, all experts equal
+            self.mu, self.pi = np.zeros(2), pi0
+            return
+        tab = {i: moments(self.ty, th, t, y, m, np.ones(len(t), bool)) for i, (t, y, m) in enumerate(seqs)}
         self.mu, pi = (np.zeros(2), shares(list(tab.values()), np.zeros(2), pi0)) if zero else X.hospital(tab, list(tab), th[:2].numpy(), pi0)
-        self.pi = floor(pi, self.keep)
+        self.pi = floor(pi, self.keep) if experts == "all" else np.where(self.keep, 0, pi) / pi[~self.keep].sum()
 
     def run(self, t, y, m, teach, learn=True):
         """Estimate, half width of the raw 90% range for the next cuff reading, and own readings seen so far, at every moment. learn=False: the weights stay as at the start."""
