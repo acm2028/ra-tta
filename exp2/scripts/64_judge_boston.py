@@ -39,6 +39,18 @@ say = lambda *a: print(f"[{time.time() - T0:5.0f} s]", *a, flush=True)
 size = lambda est, d, judge: Z.person_errors(est, d["y"], judge)
 
 
+def mixed(d, s, m, teach, gain, k):
+    """The two learning rivals of the hospital groups: start level + gain x signal + the average rest of the own readings, pulled to 0 as if k more readings had shown no rest. gain 0: no signal."""
+    x = np.nan_to_num(m) * gain
+    r, out, own = d["y"] - s - x, s + x, []
+    for i in range(len(x)):
+        if own:
+            out[i] += r[own].sum(0) / (len(own) + k)
+        if teach[i]:
+            own.append(i)
+    return out
+
+
 def people(files):
     P = []
     for f in files:
@@ -88,16 +100,28 @@ if __name__ == "__main__":
     T.report(A, list(T.CASES), BEST, groups={"usual pressure below 100": usual < 100, "100 to 120": (usual >= 100) & (usual < 120), "120 to 130": (usual >= 120) & (usual < 130), "130 and higher": usual >= 130})
 
     print("\nOther versions on the schedule: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)")
-    lines = [["the method", f"{main[:, 0].mean():.2f}", f"{main[:, 1].mean():.2f}"]]
+    kept = np.array([r["r"][0, 0] for r in rows])
+    worse = lambda e: f"{(e[:, 0] - kept > 2).mean():.1%}"
+    lines = [["the method", f"{main[:, 0].mean():.2f}", f"{main[:, 1].mean():.2f}", worse(main)]]
 
     def add(name, G, values):
-        e = np.array([size(G.run(d, v, teach)[0], d, judge) for d, v, (teach, judge) in zip(Q, values, plan)])
-        lines.append([name, *(f"{e[:, j].mean():.2f} ({M.say(e[:, j] - main[:, j], boot)})" for j in (0, 1))])
+        tell = G if callable(G) else lambda d, v, teach: G.run(d, v, teach)[0]
+        e = np.array([size(tell(d, v, teach), d, judge) for d, v, (teach, judge) in zip(Q, values, plan)])
+        lines.append([name, *(f"{e[:, j].mean():.2f} ({M.say(e[:, j] - main[:, j], boot)})" for j in (0, 1)), worse(e)])
+
+    def experts(kind):                                                # the same 14 numbers, other experts
+        G = Z.Frozen(frozen)
+        G.models = [M.Model([(d["t"] - d["t"][0], d["y"][:, j], v[:, j]) for d, v in zip(P[:TEACH], V)], None, th=F.models[j].th, experts=kind) for j in (0, 1)]
+        return G
 
     for k in range(3):
         add(f"training run {k + 1} of the network alone", F, [value(d, k) for d in Q])
     nothing = lambda who: [np.full((len(d["t"]), 2), np.nan) for d in who]
     add("without the pulse signal", Z.Frozen(settle(P[:TEACH], nothing(P[:TEACH]))), nothing(Q))
+    seen_only = lambda d, teach: np.where(teach[:, None], d["y"], 0.)
+    add("without personal weights", lambda d, v, teach: np.stack([F.models[j].run(d["t"] - d["t"][0], seen_only(d, teach)[:, j], v[:, j], teach, learn=False)[0] for j in (0, 1)], 1), U)
+    add("without the 12 keep experts", experts("moving"), U)
+    add("one expert, one trust for everybody", experts("one"), U)
     for n in (10, 25):
         if n < TEACH:
             add(f"{n} volunteers instead of {TEACH}", Z.Frozen(settle(P[:n], V[:n])), U)
@@ -106,7 +130,18 @@ if __name__ == "__main__":
         q = M.Model([], None, th=X.torch.tensor(M.SURGERY[j], dtype=X.D64))
         old |= {f"numbers_{j}": q.th.numpy(), f"shares_{j}": q.pi, f"averages_{j}": np.asarray(q.mu, float) if np.any(q.mu) else np.array(M.SURGERY[j][:2], float)}
     add("nobody of the new place teaches (numbers of the surgery patients)", Z.Frozen(old), U)
-    T.table(["version", "SBP", "DBP"], lines)
+    # two learning rivals with the same signal and readings; their settings are chosen on the volunteers
+    level, usual_m = F.guess(Q[0])[0], np.array([F.models[j].mu[1] for j in (0, 1)])
+    first = [(d, v, *M.schedule(PLACE, d["t"])) for d, v in zip(P[:TEACH], V)]
+    slope = [sum(np.nanmean((v[:, j] - np.nanmean(v[:, j])) * (d["y"][:, j] - d["y"][:, j].mean())) for d, v, *_ in first if np.isfinite(v[:, j]).any())
+             / sum(np.nanmean((v[:, j] - np.nanmean(v[:, j])) ** 2) for d, v, *_ in first if np.isfinite(v[:, j]).any()) for j in (0, 1)]
+    for name, gains in (("own average pulled to the start level", (0.,)), ("linear mixed model with the signal", (.5, .75, 1., 1.25))):
+        best = []
+        for j in (0, 1):                                              # one setting for each pressure
+            tries = {(c, k): np.mean([size(mixed(d, level, v - usual_m, teach, c * np.array(slope), k), d, judge)[j] for d, v, teach, judge in first if judge.any()]) for c in gains for k in (.25, .5, 1, 2, 4)}
+            best.append(min(tries, key=tries.get))
+        add(name, lambda d, v, teach, b=best: np.stack([mixed(d, level, v - usual_m, teach, b[j][0] * np.array(slope), b[j][1])[:, j] for j in (0, 1)], 1), U)
+    T.table(["version", "SBP", "DBP", "people more than 2 mmHg worse than with the last reading kept (SBP)"], lines)
 
     seen = [i for i, d in enumerate(Q) if (np.isfinite(d["art"]).all(1) & plan[i][1]).sum() >= 3]
     print(f"\nThe arterial line as a second judge, the same stored estimates: {len(seen)} people with a line at three or more judged readings")
