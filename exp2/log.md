@@ -640,6 +640,14 @@ counted, nothing more.
 - **Rules for `60_rehearse_the_raw_data.py`** (before the run): (1) table, saved windows and answers give every array of `dev.npz` and `more.npz` again; (2) the recordings with 500 samples a second give the windows of experiment 1 bit by bit for all 200 people; (3) the study
   visits of the 200, written in the format of the closed two-visit group, give the same values of the final networks as on the usual road (within 0.001 mmHg), and the frozen method runs on them from start to end. If one fails, the error is found first.
 
+## 2026-12-30, 22:00: rule for the rehearsal of the Boston data, before the run
+
+- `63_boston_data.py` reads the patients of Boston for main question 1. It is the script of step J (`13_fresh_people.py`) with two differences, both written down now: an ECG is no longer asked for, because the method uses the PPG alone, and at least one hour of PPG is asked for (plan,
+  section 5). In step J every patient needed both signals.
+- **Rehearsal** on 60 people of step J, who are already used: with the conditions of step J the script must give the saved numbers again (times, cuff readings, network values and arterial line, largest difference below 0.001). Then it counts how many of the same 60 people count with
+  the new conditions.
+- The 2,490 people of the plan were counted with ECG, PPG and cuff together, so without the ECG there may be a few more.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
