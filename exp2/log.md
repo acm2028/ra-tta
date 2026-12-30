@@ -662,6 +662,15 @@ counted, nothing more.
   the conditions of the locked run (no ECG asked for, one hour of PPG) the same 34 count, so the change of conditions costs and adds nobody here.
 - About 8 seconds for each used person at the allowed speed. The locked run asks for 8,607 never-used people, most of them without a cuff in their record, which takes a moment only: about 10 hours, in four parts that run one after the other.
 
+## 2026-12-30, 22:20: first rehearsal of the frozen method: FAILS in the comparison of the ranges, and why
+
+- `50_rehearsal.py` (`ra-tta-exp2-rehearsal` v1, 30 min, commit 3366b1f, `results/rehearsal_1.txt`). The 24,832 errors of `45_comparison_again.py` come out again without any difference, and the look-ahead test gives exactly 0 for 1,551 series of readings. **But the ranges of
+  `46_range_again.py` do not agree** (difference up to 30 mmHg, 7,048 of 51,184 not found). By the rule the error is looked for first.
+- **The error is in the comparison, not in the method:** script 46 names a person by the place in the file of all 200, the rehearsal by the place among the 197 who have a stream. From the first person without a stream on, everybody was compared with somebody else. The artificial
+  people all had a stream, so the trial could not show it. Repaired, and run again; the rule stays the same.
+- The reports of the main questions on people who taught the development, for orientation: question 1 on used patients -0.99 (376 people) and -1.31 mmHg (399 people) against the best simple rule; question 2 on the 194 people -1.07 (-1.33 to -0.81) and -3.55 (-4.02 to -3.06)
+  against the last reading kept, harm 5.2% (by chance 10.9%). **Question 3 at rest, with 50 people who teach everything: 10.42 against 10.44 mmHg (-0.03, -0.15 to +0.10).** The honest expectation for question 3 is therefore a "no", or a very small gain.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

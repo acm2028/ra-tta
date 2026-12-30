@@ -1,0 +1,70 @@
+commit 3366b1f; 50_rehearsal.py 10f0b8b14680; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214
+RULES, written down before the run (plan, section 12, week 4). The rehearsal passes if
+1 the frozen form, written to a file and read again, gives the errors of 45_comparison_again.py and the ranges of 46_range_again.py for every person (largest difference below 0.001 mmHg);
+2 nothing changes before a moment when everything after it is changed, and nothing changes at all when a reading is changed that the schedule withholds (exactly 0).
+If it fails, the error is found first. Printed as well: the report of the three main questions, here on development people, for whom it proves nothing.
+
+  worn sensor: 1 of 20 folds done, 307 s
+  worn sensor: 2 of 20 folds done, 309 s
+  worn sensor: 3 of 20 folds done, 314 s
+  worn sensor: 4 of 20 folds done, 319 s
+  worn sensor: 5 of 20 folds done, 576 s
+  worn sensor: 6 of 20 folds done, 578 s
+  worn sensor: 7 of 20 folds done, 581 s
+  worn sensor: 8 of 20 folds done, 587 s
+  worn sensor: 9 of 20 folds done, 842 s
+  worn sensor: 10 of 20 folds done, 844 s
+  worn sensor: 11 of 20 folds done, 851 s
+  worn sensor: 12 of 20 folds done, 863 s
+  worn sensor: 13 of 20 folds done, 1115 s
+  worn sensor: 14 of 20 folds done, 1120 s
+  worn sensor: 15 of 20 folds done, 1125 s
+  worn sensor: 16 of 20 folds done, 1145 s
+  worn sensor: 17 of 20 folds done, 1386 s
+  worn sensor: 18 of 20 folds done, 1386 s
+  worn sensor: 19 of 20 folds done, 1392 s
+  worn sensor: 20 of 20 folds done, 1399 s
+
+1. errors of 194 people, 24832 numbers: largest difference from 45_comparison_again.py 0.000000 mmHg, 0 not found there
+   half widths of the range, 51184 numbers: largest difference from 46_range_again.py 29.930929 mmHg, 7048 not found there
+2. look ahead, 1551 people: largest change before a moment 0.0e+00 mmHg, after a change of withheld readings 0.0e+00 mmHg
+RULES 1 AND 2: the rehearsal FAILS
+
+3. Report of main question 1, REHEARSAL on used patients: 376 people (step E), 376 judged
+  against 'mean of the last three': 10.51 against 11.50 mmHg; 95% interval -0.99 (-1.24 to -0.75); 97.5% interval -0.99 (-1.28 to -0.72); 98.333% interval -0.99 (-1.30 to -0.70); asked for: mean below 0 and interval below 0
+  against the last reading kept: 10.51 against 11.60 mmHg; 95% interval -1.09 (-1.35 to -0.84); 97.5% interval -1.09 (-1.38 to -0.80); 98.333% interval -1.09 (-1.40 to -0.79); asked for: mean at most -0.5 and interval below 0
+  people more than 2 mmHg worse than with the last reading kept (SBP): 7.2%, by chance alone 8.7%; asked for: at most 5 points above chance
+  all three rules at 95%: YES
+  all three rules at 97.5%: YES
+  all three rules at 98.333%: YES
+  inside the 90% range: SBP 92.2%, DBP 91.6%; a number is shown at 29% of the moments
+
+3. Report of main question 1, REHEARSAL on used patients: 399 people (step J), PPG alone, 399 judged
+  against 'mean of the last three': 10.78 against 12.09 mmHg; 95% interval -1.31 (-1.61 to -1.03); 97.5% interval -1.31 (-1.66 to -0.99); 98.333% interval -1.31 (-1.69 to -0.97); asked for: mean below 0 and interval below 0
+  against the last reading kept: 10.78 against 12.19 mmHg; 95% interval -1.41 (-1.73 to -1.12); 97.5% interval -1.41 (-1.77 to -1.08); 98.333% interval -1.41 (-1.79 to -1.06); asked for: mean at most -0.5 and interval below 0
+  people more than 2 mmHg worse than with the last reading kept (SBP): 6.3%, by chance alone 10.4%; asked for: at most 5 points above chance
+  all three rules at 95%: YES
+  all three rules at 97.5%: YES
+  all three rules at 98.333%: YES
+  inside the 90% range: SBP 91.2%, DBP 91.8%; a number is shown at 29% of the moments
+
+3. Report of main question 2, REHEARSAL on development people: 194 judged
+  against 'own average and time of day': 9.96 against 11.03 mmHg; 95% interval -1.07 (-1.33 to -0.81); 97.5% interval -1.07 (-1.37 to -0.77); 98.333% interval -1.07 (-1.39 to -0.75); asked for: mean below 0 and interval below 0
+  against the last reading kept: 9.96 against 13.51 mmHg; 95% interval -3.55 (-4.02 to -3.06); 97.5% interval -3.55 (-4.10 to -3.00); 98.333% interval -3.55 (-4.13 to -2.96); asked for: mean at most -0.5 and interval below 0
+  people more than 2 mmHg worse than with the last reading kept (SBP): 5.2%, by chance alone 10.9%; asked for: at most 5 points above chance
+  all three rules at 95%: YES
+  all three rules at 97.5%: YES
+  all three rules at 98.333%: YES
+  inside the 90% range: SBP 92.9%, DBP 91.8%; a number is shown at 68% of the moments
+
+3. Report of main question 3, REHEARSAL at rest in both visits: 189 judged
+  error of the person's average, method against simple guess: SBP 10.42 against 10.44 mmHg: 95% interval -0.03 (-0.15 to +0.10); 97.5% interval -0.03 (-0.17 to +0.12); 98.333% interval -0.03 (-0.18 to +0.13); asked for: interval below 0
+  DBP 7.13 against 7.37 (-0.24 (-0.56 to +0.09)); inside the 90% range: SBP 88.9%, DBP 88.3%; spread of the gain between people (SD) 0.87 mmHg
+  the rule at 95%: NO
+  the rule at 97.5%: NO
+  the rule at 98.333%: NO
+DONE 1815 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 399571 bytes to __results__.html

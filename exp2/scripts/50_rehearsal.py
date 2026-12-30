@@ -65,7 +65,7 @@ def worn(a):
                 if k != 0:
                     errors += [(rep, i, name, p, j, np.abs(simple[q, :, j] - d["y"][:, j])[judge].mean()) for q, name in enumerate(M.RULES)]
             if k is None:
-                ranges += [(rep, i, j, q, half[q, j]) for j in (0, 1) for q in np.flatnonzero(judge)]
+                ranges += [(rep, d["id"], j, q, half[q, j]) for j in (0, 1) for q in np.flatnonzero(judge)]                # 46_range_again.py names people by their place in the file of all 200
                 main.append({"person": i, "m": Z.person_errors(est, d["y"], judge), "r": np.array([Z.person_errors(v, d["y"], judge) for v in simple]), "d": (np.abs(est - d["y"]) - np.abs(simple[0] - d["y"]))[judge],
                              "shown": show[judge].mean(), "inside": (np.abs(est - d["y"]) <= half)[judge].mean(0)})
                 ahead.append(look_ahead(F, d, cut(i), teach, rng))
