@@ -1,16 +1,18 @@
 # Experiment 2: how long can a wearable trust its last cuff reading?
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
-and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: groundwork done; the method passed its check with real cuff
-readings on patients already used; without any own cuff reading it may not show a number (step M); its 90% range is repaired and a rule for low pressure is adopted
-(step O). Version 3 of the plan waits for approval. Nothing is locked.**
+and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: the plan (version 3) was
+approved on 30 December 2026, and the development on 200 people who wore the sensor for 24 hours has begun. Everybody else stays locked until the rules are registered and a second yes is given.**
 
 Everything of experiment 2 lives in this folder and on the branch `experiment-2`. Nothing of experiment 1 is changed: not its scripts, not
 `configs/fasttrack.yaml`, not `docs/final_test_rules.md`, and none of its Kaggle notebooks is run again.
 
 | What | Where |
 |---|---|
+| **The plan** (questions, method, people, statistics, stop rules) | [PLAN.md](PLAN.md) |
+| **Changes of the plan** since the approval, with reasons | [CHANGES.md](CHANGES.md) |
 | Diary with dates, decisions and results | [log.md](log.md) |
+| The method as code: schedule, start level, experts, range, simple rules, statistics | [scripts/lib/exp2method.py](scripts/lib/exp2method.py) |
 | Scripts | `scripts/`, numbered in the order in which they were written |
 | Counts and printed tables, totals only | `results/` |
 | Artificial data to test the scripts without patients | `tests/` |
@@ -55,12 +57,21 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 
 Step F (`09_age_and_guard.py`) was written but never run: step I answers its questions.
 
-These notebooks hold their code themselves. A new notebook can only read this private repository after `GH_TOKEN` has been ticked in it by hand, and the
-pilot should not wait for that. Later notebooks use the three-line template again and clone this branch.
+After the approval (from script 30 on):
+
+| Notebook | Script | Input | Time |
+|---|---|---|---|
+| `ra-tta-exp2-worn-dev` | `30_split_and_dev_data.py` | code, `ra-tta-aurora-data`, `ra-tta-phase-2-pat`, `ra-tta-phase-9`, the table with the answers from Zenodo | |
+| `ra-tta-exp2-surgery-numbers` | `31_surgery_numbers.py` | code, minutes | |
+
+A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
+log names the commit and the fingerprints of the code.
+
+**Check the code:** `python exp2/tests/test_method.py` (artificial people, 20 seconds).
 
 ## Rules
 
-1. Never-used people are opened only in the group they are assigned to, and locked groups once. Development uses people of experiment 1.
-2. Rules are written down before a run that tests them. One run per locked test. Every result is reported.
+1. Locked people are opened once, after the registration and a second yes. Development uses the 200 of Aurora-BP and patients of experiment 1.
+2. During development the plan may change; every change stands in [CHANGES.md](CHANGES.md). The rule of a test is written down before its run. One run per locked test. Every result is reported.
 3. No values of single people in git or in a log. Aurora-BP: private, research only, no joining with other data, totals over at least 10 people.
 4. PhysioNet's site: at most 5 connections and 15 requests a second.

@@ -1,0 +1,303 @@
+"""Experiment 2: the method of the plan (version 3) in one file, for every script from number 30 on. Built on exp2lib.py, which stays as it is.
+
+1 schedule (plan, section 6) | 2 start level | 3 new last layer (section 8) | 4 experts (section 4) | 5 range (section 7) | 6 simple rules (section 9) | 7 statistics (section 11)
+
+A person is a dict of arrays in time order: t (minutes), clock (hour of the day), home (True in daily life, False at the study visit), y (readings, 2: SBP and DBP) and
+answers (one row, NaN where a question was not answered). Signals are arrays of the same length, NaN where the pulse could not be read."""
+import hashlib
+
+import numpy as np
+from scipy.optimize import linprog
+from scipy.sparse import eye as speye
+from scipy.sparse import hstack
+
+import exp2lib as X
+
+torch, D64 = X.torch, X.D64
+
+# ------------------------------------------------------------------ 1. which readings teach and which judge
+FIRST = ["Sitting arm lap", "Sitting arm up", "Sitting arm down"]    # the first own reading in Aurora-BP; the second and third name only if the one before is missing
+PLACES = {"Boston": (60, None), "Seoul": (15, None), "Aurora-BP": (240, (8., 22.)), "CRHE": (240, (8., 22.))}      # minutes between teaching readings, hours of the day
+
+
+def valid(y):
+    s, d = np.asarray(y, float)[:, 0], np.asarray(y, float)[:, 1]
+    return (s >= 60) & (s <= 220) & (d >= 30) & (d <= 130) & (s - d >= 10)
+
+
+def schedule(place, t, clock=None, home=None, first=None):
+    """Two masks: the readings that teach and the readings that judge. The only place in the code where this is decided, for the model and for every rival.
+
+    Regular (first=None): the first valid reading teaches, then always the next one at least the gap after the last TEACHING one. first=k: only the first k teach, and the sixth
+    and later ones judge. A teaching reading judges first. A reading that does not teach is withheld for good. Aurora-BP: only daily life judges."""
+    t = np.asarray(t, float)
+    n, (gap, day) = len(t), PLACES[place]
+    use, life = np.ones(n, bool), np.ones(n, bool) if home is None else np.asarray(home, bool)
+    if place == "Boston":
+        use = (t - t[0] <= 16 * 60) & (np.arange(n) < 40)
+    judge = use & life & (np.arange(n) >= (1 if first is None else 5))
+    if first is not None:
+        return (np.arange(n) < first) & use, judge
+    teach, last = np.arange(n) == 0, t[0]
+    for i in range(1, n):
+        if use[i] and life[i] and t[i] - last >= gap - 1e-6 and (day is None or day[0] <= clock[i] <= day[1]):
+            teach[i], last = True, t[i]
+    return teach, judge
+
+
+def fingerprint(masks):
+    """One number for the whole list of teaching and judging readings; saved before any error is calculated."""
+    return hashlib.sha256("\n".join("".join(map(str, a.astype(int))) + " " + "".join(map(str, b.astype(int))) for a, b in masks).encode()).hexdigest()
+
+
+# ------------------------------------------------------------------ 2. the start level: the best guess before any own reading
+ASKED = ["age", "woman", "body mass index", "known high blood pressure", "medicine"]
+
+
+def clock_terms(clock, home):
+    a = 2 * np.pi * np.asarray(clock, float) / 24
+    return np.c_[np.cos(a), np.sin(a), np.cos(2 * a), np.sin(2 * a), 1. - np.asarray(home, float)]
+
+
+class Start:
+    """The average of the place, moved by the answers (learned between people, everybody counts the same) and by the time of day and the study visit (learned inside people).
+    `values`: one array (moments, columns) per person, NaN where nothing is known. The same formula is taken away from the signals, so that they say only what the questions
+    and the clock do not say already."""
+
+    def __init__(self, people, values, strengths=(.3, 1., 3., 10., 30., 100.)):
+        A, B, ok = .1 * np.eye(5), 0., [np.isfinite(v).all(1) for v in values]
+        for d, v, k in zip(people, values, ok):
+            if k.sum() > 1:
+                Z, u = clock_terms(d["clock"], d["home"])[k], v[k]
+                Z, u = Z - Z.mean(0), u - u.mean(0)
+                A, B = A + Z.T @ Z / k.sum(), B + Z.T @ u / k.sum()
+        self.beta = np.linalg.solve(A, B) if np.ndim(B) else np.zeros((5, values[0].shape[1]))
+        Q = np.array([d["answers"] for d in people], float)
+        self.at, self.sd = np.nanmean(Q, 0), np.nanstd(Q, 0) + 1e-9
+        who = [i for i, k in enumerate(ok) if k.any()]
+        if not who:
+            self.gamma, self.mean, self.strength = np.zeros((Q.shape[1], len(self.beta[0]))), np.zeros(len(self.beta[0])), np.nan
+            return
+        L = np.array([(values[i][ok[i]] - self.time(people[i])[ok[i]]).mean(0) for i in who])
+        Z, m, best = self.asked(Q[who]), len(who), None
+        z0, self.mean = Z.mean(0), L.mean(0)
+        for s in strengths:                                          # strength chosen by leaving out one person at a time
+            H = (Z - z0) @ np.linalg.solve((Z - z0).T @ (Z - z0) + s * np.eye(Z.shape[1]), (Z - z0).T)
+            r = (((L - self.mean) - H @ (L - self.mean)) / (1 - 1 / m - np.diag(H))[:, None]) ** 2
+            r = (r.mean(0) / (L.var(0) + 1e-12)).mean()
+            if best is None or r < best[0]:
+                best = (r, s)
+        self.strength, self.left = best[1], best[0]
+        self.gamma = np.linalg.solve((Z - z0).T @ (Z - z0) + self.strength * np.eye(Z.shape[1]), (Z - z0).T @ (L - self.mean))
+        self.mean = self.mean - z0 @ self.gamma
+
+    def asked(self, Q):
+        return np.nan_to_num((np.atleast_2d(Q) - self.at) / self.sd)
+
+    def time(self, d):
+        return clock_terms(d["clock"], d["home"]) @ self.beta
+
+    def __call__(self, d):
+        return self.mean + self.asked(d["answers"]) @ self.gamma + self.time(d)
+
+
+# ------------------------------------------------------------------ 3. a new last layer for the frozen network
+class LastLayer:
+    """One closed formula (ridge) from the frozen features to blood pressure. The own level of every person counts as unknown and random, so the formula learns mostly from the
+    changes inside people. Y and F: one array per person, both already freed from answers and time of day. The strength is chosen on people who were left out."""
+
+    def __init__(self, Y, F, rng, folds=5, strengths=10. ** np.arange(-4, 3)):
+        n = np.array([len(y) for y in Y])
+        within = np.mean(np.concatenate([(y - y.mean(0)) ** 2 for y in Y])) * n.sum() / max(n.sum() - len(n), 1)
+        between = max(np.mean(np.var([y.mean(0) for y in Y], axis=0)) - within * np.mean(1 / n), .05 * within)
+        part = 1 - np.sqrt(within / (within + n * between))
+        F1, Y1 = [f - q * f.mean(0) for f, q in zip(F, part)], [y - q * y.mean(0) for y, q in zip(Y, part)]
+        s = np.sqrt(np.mean(np.concatenate(F1) ** 2, 0)) + 1e-9
+        fold = rng.permutation(np.arange(len(Y)) % folds)
+        A = [sum((F1[i] / s).T @ (F1[i] / s) for i in np.flatnonzero(fold == k)) for k in range(folds)]
+        B = [sum((F1[i] / s).T @ Y1[i] for i in np.flatnonzero(fold == k)) for k in range(folds)]
+        N, best = n.sum(), [None, None]
+        for lam in strengths:
+            W = [np.linalg.solve(sum(A) - A[k] + lam * N * np.eye(len(s)), sum(B) - B[k]) for k in range(folds)]
+            miss = sum(((Y1[i] - F1[i] / s @ W[fold[i]]) ** 2).sum(0) for i in range(len(Y)))
+            for j in range(Y[0].shape[1]):
+                if best[j] is None or miss[j] < best[j][0]:
+                    best[j] = (miss[j], lam, [w[:, j] / s for w in W])
+        self.strength = [b[1] for b in best]
+        self.told = [1 - b[0] / t for b, t in zip(best, sum((y ** 2).sum(0) for y in Y1))]                           # share explained in people who were left out
+        self.w = np.stack([np.linalg.solve(sum(A) + self.strength[j] * N * np.eye(len(s)), sum(B)[:, j]) / s for j in range(len(best))], 1)
+        self.fold, self.without = fold, [np.stack([b[2][k] for b in best], 1) for k in range(folds)]
+
+    def __call__(self, F):
+        return F @ self.w
+
+    def crossed(self, i, F):
+        """The value of training person i from a layer that has not seen this person: what the device would say of a stranger."""
+        return F @ self.without[self.fold[i]]
+
+
+# ------------------------------------------------------------------ 4. the experts
+KEEP = [(a, d) for d in (.25, 1.) for a in X.RESTLESS]
+LONGEST = 40                                                         # readings of one volunteer used for the 14 numbers
+
+
+def refit(seqs, start, steps=300):
+    """The 14 numbers of a place or device: best forecast of every cuff reading from the earlier ones and the network, held near `start` where the readings say little (as in step I)."""
+    n = max(len(s[0]) for s in seqs)
+    t, y, m, sy, sm = (np.zeros((len(seqs), n)) for _ in range(5))
+    for a, (q, r, v) in enumerate(seqs):
+        k = len(q)
+        t[a, :k], y[a, :k], sy[a, :k], m[a, :k], sm[a, :k] = q, r, 1, np.nan_to_num(v), np.isfinite(v)
+    tt, seen = torch.tensor(t, dtype=D64), torch.tensor(np.stack([sm, sy], 2).reshape(len(t), 2 * n), dtype=D64)
+    z, is_y = torch.tensor(np.stack([m, y], 2).reshape(len(t), 2 * n), dtype=D64), torch.tensor(np.tile([0., 1.], n), dtype=D64)
+    th = start.clone().requires_grad_(True)
+    opt, scale = torch.optim.Adam([th], lr=.05), torch.tensor([20., 20.] + [1.] * 12, dtype=D64)
+    for s in range(steps):
+        p = {k: v[..., None, None] for k, v in X.unpack(th).items()}
+        L = torch.linalg.cholesky(X.joint(p, tt, seen))
+        u = torch.linalg.solve_triangular(L, ((z - th[0] * is_y - th[1] * (1 - is_y)) * seen)[..., None], upper=False)[..., 0]
+        nll = (.5 * torch.clamp(u ** 2, max=25.) + torch.log(torch.diagonal(L, dim1=-2, dim2=-1))) * seen
+        loss = (nll * (is_y + .1 * (1 - is_y))).sum() + .5 * (((th - start) / scale) ** 2).sum()
+        opt.zero_grad(); loss.backward(); opt.step()
+        if s == int(.7 * steps):
+            opt.param_groups[0]["lr"] = .015
+    return th.detach()
+
+
+def moments(ty, th, t, y, m, teach):
+    """Every moment of one person, for all experts. Known at a moment: the network's values up to and including it, and the cuff readings marked in `teach` that came before it.
+    The values of all other readings are never touched. G, S: how much each teaching reading surprised each expert; Q, V: estimate and variance; n: own readings seen so far."""
+    t, m, teach = np.asarray(t, float), np.asarray(m, float), np.asarray(teach, bool)
+    y = np.where(teach, np.asarray(y, float), 0.)
+    n, K, p, sy = len(t), len(ty), {a: v[:, None, None] for a, v in X.unpack(ty).items()}, teach.astype(float)
+    seen = np.ones(2 * n)
+    seen[0::2], seen[1::2] = np.isfinite(m), sy
+    sn, tt = torch.tensor(seen, dtype=D64), torch.tensor(t, dtype=D64)
+    L = torch.linalg.cholesky(X.joint(p, tt, sn))
+    rhs = np.zeros((2 * n, 3))
+    rhs[0::2, 0], rhs[1::2, 0], rhs[1::2, 1], rhs[0::2, 2] = np.nan_to_num(m), y, sy, seen[0::2]
+    U = torch.linalg.solve_triangular(L, torch.tensor(rhs, dtype=D64).expand(K, -1, -1), upper=False)
+    G, S = U[:, 1::2].numpy()[:, teach], torch.log(torch.diagonal(L, dim1=-2, dim2=-1))[:, 1::2].numpy()[:, teach]
+    bb, bm, mm = X.cov(p, (tt[:, None] - tt[None]).abs())
+    kb, km = torch.zeros(K, 2 * n, n, dtype=D64), torch.zeros(K, 2 * n, n, dtype=D64)
+    kb[:, 1::2], kb[:, 0::2], km[:, 1::2], km[:, 0::2] = bb, bm, bm, mm
+    V = torch.linalg.solve_triangular(L, torch.cat([kb, km], 2) * sn[:, None], upper=False)
+    before = torch.tensor((np.repeat(t, 2)[:, None] < t[None] - 1e-9).astype(float), dtype=D64)
+    Vb, Vm = V[..., :n] * before, V[..., n:] * before
+    b0, c0, m0 = (v[..., 0] for v in X.cov(p, torch.zeros(1, 1, dtype=D64)))
+    c, vm = c0 - (Vb * Vm).sum(1), m0 + p["sW"][..., 0] - (Vm ** 2).sum(1)
+    gain = c / vm * torch.tensor(np.isfinite(m).astype(float), dtype=D64)
+    Mb, Mm = torch.einsum("ket,kei->kti", Vb, U), torch.einsum("ket,kei->kti", Vm, U)
+    Q = torch.stack([Mb[..., 0] + gain * (torch.tensor(np.nan_to_num(m), dtype=D64) - Mm[..., 0]), 1 - Mb[..., 1] + gain * Mm[..., 1], -Mb[..., 2] - gain * (1 - Mm[..., 2])], 2).numpy()
+    V = (b0 - (Vb ** 2).sum(1) - gain * c).numpy()
+    own, seen_so_far = np.flatnonzero(teach), np.searchsorted(t[teach], t - 1e-9, side="left")
+    q = {k: float(v) for k, v in X.unpack(th).items()}               # the keep experts: the last own reading, with doubt that grows with time
+    grow = lambda dt, a: 2 * a * (q["s1"] * (1 - np.exp(-dt / q["t1"])) + q["s2"] * (1 - np.exp(-dt / q["t2"])))
+    first, E, yo, to = q["sA"] + q["s1"] + q["s2"] + q["sR"], len(KEEP), y[own], t[own]
+    Gk, Sk, Qk, Vk = np.zeros((E, len(own), 3)), np.zeros((E, len(own))), np.zeros((E, n, 3)), np.zeros((E, n))
+    has, last = seen_so_far > 0, np.maximum(seen_so_far - 1, 0)
+    for e, (a, r) in enumerate(KEEP):
+        if len(own):
+            sd = np.sqrt(np.r_[first, grow(np.diff(to), a) + 2 * r * q["sR"]])
+            Gk[e, :, 0], Sk[e] = np.r_[yo[0], np.diff(yo)] / sd, np.log(sd)
+            Gk[e, 0, 1] = 1 / sd[0]
+            Qk[e, has, 0], Vk[e, has] = yo[last[has]], grow(t[has] - to[last[has]], a) + r * q["sR"]
+        Qk[e, ~has, 1], Vk[e, ~has] = 1., first - q["sR"]            # nothing to keep yet; these moments get no weight
+    return {"G": np.concatenate([G, Gk]), "S": np.concatenate([S, Sk]), "Q": np.concatenate([Q, Qk]), "V": np.concatenate([V, Vk]), "n": seen_so_far, "y": yo, "m": m}
+
+
+def floor(pi, keep, f=.1):
+    s = pi[keep].sum()
+    if s >= f:
+        return pi
+    q = pi.copy()
+    q[keep] = f * (pi[keep] / s if s > 0 else 1 / keep.sum())
+    q[~keep] *= (1 - f) / q[~keep].sum()
+    return q
+
+
+class Model:
+    """The 120 experts of a place or device. `seqs`: its volunteers, each (t, y, m) for one pressure, freed from the start level. `start`: the surgery numbers."""
+
+    def __init__(self, seqs, start, th=None, steps=300):
+        if th is None:
+            s, net = start.clone(), [np.nanmean(m) for _, _, m in seqs if np.isfinite(m).any()]
+            s[0], s[1] = float(np.mean([y.mean() for _, y, _ in seqs])), float(np.mean(net)) if net else 0.
+            th = refit([(t[:LONGEST] - t[0], y[:LONGEST], m[:LONGEST]) for t, y, m in seqs], s, steps)
+        self.th, (self.ty, lab) = th, X.make_types(th, (.25, 1.))
+        K = len(lab)
+        self.keep = np.r_[np.zeros(K, bool), np.ones(len(KEEP), bool)]
+        self.noise2 = np.r_[np.exp(2 * self.ty[:, X.AT["sR"]].numpy()), [c * float(X.unpack(th)["sR"]) for _, c in KEEP]]
+        tab = {i: moments(self.ty, th, t, y, m, np.ones(len(t), bool)) for i, (t, y, m) in enumerate(seqs)}
+        self.mu, pi = X.hospital(tab, list(tab), th[:2].numpy(), np.r_[np.full(K, .9 / K), np.full(len(KEEP), .1 / len(KEEP))])
+        self.pi = floor(pi, self.keep)
+
+    def run(self, t, y, m, teach, learn=True):
+        """Estimate, half width of the raw 90% range for the next cuff reading, and own readings seen so far, at every moment. learn=False: the weights stay as at the start."""
+        d = moments(self.ty, self.th, t, y, m, teach)
+        w = X.weights(d, self.mu, self.pi, learn)
+        w[:, d["n"] == 0] = (np.where(self.keep, 0, self.pi) / self.pi[~self.keep].sum())[:, None]
+        e = d["Q"][..., 0] + self.mu[0] * d["Q"][..., 1] + self.mu[1] * d["Q"][..., 2]
+        c = (w * e).sum(0)
+        return c, 1.645 * np.sqrt((w * (d["V"] + self.noise2[:, None] + e ** 2)).sum(0) - c ** 2), d["n"]
+
+
+# ------------------------------------------------------------------ 5. the repair of the range ("smooth" of step O)
+own_class = lambda n: np.digitize(n, [1, 2, 3, 5])                   # 0 | 1 | 2 | 3-4 | 5 or more own readings
+
+
+def line(n, age):
+    a = own_class(np.asarray(n))
+    return np.c_[np.eye(5)[a], np.where(a > 0, np.log1p(np.nan_to_num(np.asarray(age, float)) / 60), 0)]
+
+
+def learn_range(who, n, age, ratio):
+    """ratio = size of the error / raw half width, in volunteers who were predicted by a model that the others taught. Returns the factor by which the half width grows."""
+    who, z = np.asarray(who), np.log(np.maximum(np.asarray(ratio, float), 1e-3))
+    A, group = line(n, age), np.unique(np.c_[who, own_class(np.asarray(n))], axis=0, return_inverse=True)[1].ravel()
+    w = 1 / np.bincount(group)[group]
+    tau, N, k = min(.9 * (1 + 1 / len(np.unique(who))), .99), len(z), A.shape[1]
+    s = linprog(np.r_[np.zeros(k), tau * w, (1 - tau) * w], A_eq=hstack([A, speye(N), -speye(N)]).tocsr(), b_eq=z, bounds=[(-3, 3)] * k + [(0, None)] * (2 * N), method="highs")
+    b = s.x[:k] if s.status == 0 else np.zeros(k)
+    return lambda n, age: np.maximum(1., np.exp(line(n, age) @ b))
+
+
+# ------------------------------------------------------------------ 6. what a person could do without us
+RULES = ["last reading kept", "mean of the last three", "own average", "own average and time of day"]
+
+
+def simple(y, teach, time):
+    """The four simple rules at every moment that has an own reading before it. `time`: what the clock (and the study visit) adds, from the same formula as in the model."""
+    out, own = np.full((len(RULES), len(y)), np.nan), []
+    for i in range(len(y)):
+        if own:
+            v = y[own]
+            out[:, i] = v[-1], v[-3:].mean(), v.mean(), (v - time[own]).mean() + time[i]
+        if teach[i]:
+            own.append(i)
+    return out
+
+
+# ------------------------------------------------------------------ 7. statistics: the person is the unit
+def redraws(rng, people, n=10000):
+    return rng.integers(0, people, (n, people))
+
+
+def interval(d, boot, level=95):
+    d = np.asarray(d, float)
+    m = np.concatenate([d[b].mean(1) for b in np.array_split(boot, max(1, len(boot) // 1000))])
+    return d.mean(), *np.percentile(m, [(100 - level) / 2, 100 - (100 - level) / 2])
+
+
+def say(d, boot, unit=""):
+    return "{:+.2f}{u} ({:+.2f} to {:+.2f})".format(*interval(d, boot), u=unit)
+
+
+def harm(diff, who, rng, limit=2., rounds=200):
+    """diff: size of the method's error minus that of the last reading kept, one row per reading (one column per pressure). A person is harmed if the mean is above the limit
+    (in any column). Second number: the share that chance alone would show, with the two errors of every reading swapped at random."""
+    diff = np.asarray(diff, float).reshape(len(who), -1)
+    n = np.bincount(who)
+    some = n > 0
+    worse = lambda x: np.mean(np.any(np.stack([np.bincount(who, x[:, c])[some] / n[some] for c in range(x.shape[1])]) > limit, 0))
+    return worse(diff), np.mean([worse(diff * rng.choice([-1., 1.], (len(diff), 1))) for _ in range(rounds)])

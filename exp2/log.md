@@ -372,6 +372,24 @@ counted, nothing more.
   "sitting, arm in the lap" of the first visit, then the next one at least 4 hours later, between 8:00 and 22:00; in surgery at least 15 minutes (new, there was no rule yet). A withheld reading never becomes available for learning.
 - **The 50 volunteers in Boston** are drawn at random, taken out first and never judged. About 2,000 people to judge does not include them; the limit for go is 1,500 people to judge.
 
+## 2026-12-30: version 3 is approved, the work on people who wear the sensor begins
+
+- **Approvals (Chandra, 30 December, about 14:45):** the guide agrees that the data use agreement for Aurora-BP covers experiment 2; the random split of the 548 people into 200 for development and 348 locked; the start of the
+  work on the 200. Not included: the 348, the 672 people of the two visits, Boston, Seoul, CRHE. They need a second yes after the freeze and the registration.
+- No owner of CAS-BP, the Shanghai rings or HEART-Watch has answered yet. The work goes on with what we have; a set that arrives later joins later.
+- **New rule for changes** (his wish, and right for the development): the plan may change whenever a problem shows up, and every change is written into [CHANGES.md](CHANGES.md) with date, reason and what we had already seen. For the
+  one final test on locked people it is fixed. Sources and table: [PLAN.md](PLAN.md), end of section 12. The plan is now also a file in this folder.
+- **The method is now one file,** `scripts/lib/exp2method.py`: schedule, start level (answers and time of day), new last layer, 120 experts, range, simple rules, statistics. `exp2lib.py` stays as it is. `lib/bundle.py` packs a script and this
+  file into one text for Kaggle, and the first line of every log names the commit and the fingerprints.
+- **Checks on artificial people** (`tests/test_method.py`, all passed): the schedule does what section 6 of the plan says (hand-made day and 300 random days); the estimates are the same as those of the code of steps I to O (largest difference
+  1e-12); nothing later than a moment changes its estimate; the value of a withheld reading changes nothing, for the model and for the simple rules; the start level and the last layer find what was put in; on people who follow the model it
+  beats the simple rules, and the signal helps.
+- **Rule of the draw, before the run** (`30_split_and_dev_data.py`): the coded numbers of the 548 people, sorted, are put into random order with numpy's `default_rng(20261230)`. The first 200 are for development, the other 348 are locked.
+  In the locked run the first 50 of the 200 teach the device. The draw reads only file names. After it the script opens the 200 only, and its output holds the 200 only. The test uses unreadable files for the locked people, so a script that
+  opened them would fail.
+- The table with the answers (age, sex, ...) is one file for all people of the dataset, also for the 672, and holds no blood pressure. The lines of everybody but the 200 are dropped unread.
+- `31_surgery_numbers.py` only prints the 14 starting numbers of step O in full, so that later scripts can use fixed values.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
