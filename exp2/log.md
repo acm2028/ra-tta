@@ -656,6 +656,12 @@ counted, nothing more.
 - With the width limit of 25 mmHg, chosen on the worn sensor, a number is shown in only 25% of the moments in intensive care (48% with the rule for low pressure alone).
 - **An error in the tables was found and repaired:** 28 of the 349 people have fewer than six readings and are not judged when only the first readings teach; their gaps made the intervals of these rows empty. The answer of the main question was not affected.
 
+## 2026-12-30, 22:15: rehearsal of the Boston data passes
+
+- `63_boston_data.py` (`ra-tta-exp2-boston-rehearsal` v1, 16 min, commit eaa6187, `results/boston_data_rehearsal.txt`): of 60 used people 34 count, the same as in step J, and times, cuff readings, network values and arterial line come out again (largest difference 0.00003). With
+  the conditions of the locked run (no ECG asked for, one hour of PPG) the same 34 count, so the change of conditions costs and adds nobody here.
+- About 8 seconds for each used person at the allowed speed. The locked run asks for 8,607 never-used people, most of them without a cuff in their record, which takes a moment only: about 10 hours, in four parts that run one after the other.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
