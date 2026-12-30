@@ -1,0 +1,9 @@
+commit 37a93dd; 67_locked_steps.py 88cfe3b84a07; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214
+read 19.9 MB in 463 pieces, 0 times asked again; matched 8567 of 9151 readings, pressures the same in both tables
+THE REHEARSAL PASSES: exactly the numbers of 38b_arm_and_steps.py
+daily life: arm angle 95%, movement 95%, steps 94% of 6418 readings
+DONE 718 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 367544 bytes to __results__.html

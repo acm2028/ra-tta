@@ -116,7 +116,7 @@ The final run, rehearsed on people whom we may use (none of these has opened a l
 | `ra-tta-exp2-raw-rehearsal` | `60_rehearse_the_raw_data.py`: from the raw files to the same numbers | Aurora-BP | 7 min |
 | `ra-tta-exp2-question-2-rehearsal` | `61_locked_24_hours.py`: main question 2 | Aurora-BP, 348 people | 6 min |
 | | `65_locked_24_hours_networks.py` (graphics card), then `45` and `48` with `EXP2_GIVEN=1`: comparison methods, for information | the same | |
-| `ra-tta-exp2-steps-rehearsal` | `67_locked_steps.py`: arm position and steps for that comparison | the same | @@ |
+| `ra-tta-exp2-steps-rehearsal` | `67_locked_steps.py`: arm position and steps for that comparison | the same | 12 min |
 | `ra-tta-exp2-question-3-rehearsal` | `62_locked_two_visits.py`: main question 3 | Aurora-BP, two visits | 3 min |
 | `ra-tta-exp2-boston-rehearsal`, `ra-tta-exp2-boston-judge-rehearsal` | `63_boston_data.py`, `64_judge_boston.py`: main question 1 | Boston | 16 and 6 min |
 | `ra-tta-exp2-seoul-rehearsal`, `ra-tta-exp2-seoul-judge-rehearsal` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting question on fast changes | Seoul | 6 and 2 min |
