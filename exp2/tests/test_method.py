@@ -11,6 +11,7 @@ CODE = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(CODE / "lib"))
 import exp2lib as X  # noqa: E402
 import exp2method as M  # noqa: E402
+from fake_day import people  # noqa: E402
 
 torch, rng = X.torch, np.random.default_rng(1)
 
@@ -78,34 +79,7 @@ for _ in range(20):
 assert worst < 1e-8, worst
 print(f"2. same estimates as steps I to O: largest difference {worst:.0e}")
 
-
 # ------------------------------------------------------------------ artificial people with a day
-def people(n, r, follow=.6):
-    """A day of pressure: level from the answers, a fall at night, slow and fast changes, a noisy cuff; features that follow the pressure with an own offset."""
-    P, w = [], r.normal(0, 1, (12, 2)) * .5
-    for _ in range(n):
-        k = int(r.integers(20, 40))
-        t = np.r_[0, 90 + np.cumsum(np.r_[0, np.where(r.random(k - 1) < .7, 30., 60.) + r.normal(0, 1, k - 1)])]
-        clock, home = (r.uniform(9, 14) + t / 60) % 24, np.arange(k + 1) > 0
-        a = np.array([r.uniform(20, 75), r.random() < .5, r.normal(28, 5), r.random() < .4, 0])
-        a[4] = a[3] * (r.random() < .7)
-        level = 105 + .3 * a[0] - 4 * a[1] + .5 * (a[2] - 28) + 8 * a[3] + r.normal(0, 9)
-        s = np.zeros((k + 1, 2))
-        for tau, sd in ((40, 6), (400, 5)):
-            z = np.zeros((k + 1, 2)); z[0] = r.normal(0, sd, 2)
-            for i in range(1, k + 1):
-                q = np.exp(-(t[i] - t[i - 1]) / tau)
-                z[i] = q * z[i - 1] + r.normal(0, sd * np.sqrt(1 - q * q), 2)
-            s += z
-        bp = np.c_[level + 6 * np.cos(2 * np.pi * (clock - 15) / 24) + s[:, 0], .6 * level + 3 * np.cos(2 * np.pi * (clock - 15) / 24) + .4 * s[:, 0] + .4 * s[:, 1]]
-        y = bp + r.normal(0, [6, 4], bp.shape)
-        F = follow * s @ w.T + r.normal(0, 3, 12) + r.normal(0, 3, (k + 1, 12))
-        F[r.random(k + 1) < .1] = np.nan
-        a[r.random(5) < .05] = np.nan
-        P.append({"t": t, "clock": clock, "home": home, "y": y, "answers": a, "F": F, "true": bp})
-    return P
-
-
 P = people(120, np.random.default_rng(7))
 train, test = P[:80], P[80:]
 start = M.Start(train, [d["y"] for d in train])
@@ -149,7 +123,11 @@ s2 = M.Start(train, val)
 out = {}
 for name, on in (("with signal", True), ("without signal", False)):
     vol = [(d["t"], (d["y"] - start(d))[:, 0], (v - s2(d))[:, 0] if on else np.full(len(d["t"]), np.nan)) for d, v in zip(train[:50], val)]
-    model = M.Model(vol, th)
+    model = M.Model(vol, th, zero=True)
+    if not on:
+        d = test[0]
+        c, _, _ = model.run(d["t"], d["y"][:, 0], np.full(len(d["t"]), np.nan), np.zeros(len(d["t"]), bool))
+        assert np.abs(c).max() < 1e-9                                # no own reading and no signal: the simple guess, nothing else
     e = []
     for d in test:
         teach, judge = M.schedule("Aurora-BP", d["t"], d["clock"], d["home"])
@@ -164,6 +142,10 @@ assert out["with signal"][0] < out["without signal"][0] < out["without signal"][
 who = np.repeat(np.arange(50), 20)
 a, b = M.harm(np.random.default_rng(0).normal(0, 10, 1000), who, np.random.default_rng(1))
 print(f"   harm by chance: seen {a:.0%}, expected from swapping {b:.0%}")
+tab = [M.moments(ty, th, d["t"], d["y"][:, 0] - 120, np.full(len(d["t"]), np.nan), np.ones(len(d["t"]), bool)) for d in train[:20]]
+pi0 = np.full(120, 1 / 120)
+mu, pi = X.hospital(dict(enumerate(tab)), list(range(20)), np.zeros(2), pi0)
+assert np.abs(M.shares(tab, mu, pi0) - pi).max() < 1e-12             # the same shares as the code of steps D to O
 F = M.learn_range(who, np.tile([0, 1, 2, 3, 5], 200), np.tile(np.arange(20) * 30., 50), np.abs(rng.normal(0, 1, 1000)) / 1.645 * 1.3)
 print("   range 1.3 times too narrow, factor found:", np.round(F(np.array([0, 1, 2, 3, 5]), np.array([0, 60, 60, 60, 60.])), 2))
 print("ALL PASSED")

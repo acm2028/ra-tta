@@ -137,12 +137,16 @@ class LastLayer:
 
 
 # ------------------------------------------------------------------ 4. the experts
+# the numbers learned on 266 surgery patients (31_surgery_numbers.py; order of exp2lib.NAMES): where every new place or device starts
+SURGERY = [[118.6499061, 117.8577038, 2.296770834, 2.740518055, 1.697475641, 2.372976838, 4.07598468, .1372870713, .3785084826, 1.635529594, 2.154513731, 4.078525743, 1.486563597, 2.418187313],
+           [63.40529741, 64.24012424, 1.936457164, 2.076099126, 1.490967144, 1.899599642, 4.089333857, .05526705683, .3667459921, 1.216057573, 1.634049668, 3.754188231, .683748621, 2.200898326]]
 KEEP = [(a, d) for d in (.25, 1.) for a in X.RESTLESS]
 LONGEST = 40                                                         # readings of one volunteer used for the 14 numbers
 
 
-def refit(seqs, start, steps=300):
-    """The 14 numbers of a place or device: best forecast of every cuff reading from the earlier ones and the network, held near `start` where the readings say little (as in step I)."""
+def refit(seqs, start, steps=300, zero=False):
+    """The 14 numbers of a place or device: best forecast of every cuff reading from the earlier ones and the network, held near `start` where the readings say little (as in step I).
+    zero: the two averages stay as they are."""
     n = max(len(s[0]) for s in seqs)
     t, y, m, sy, sm = (np.zeros((len(seqs), n)) for _ in range(5))
     for a, (q, r, v) in enumerate(seqs):
@@ -158,7 +162,10 @@ def refit(seqs, start, steps=300):
         u = torch.linalg.solve_triangular(L, ((z - th[0] * is_y - th[1] * (1 - is_y)) * seen)[..., None], upper=False)[..., 0]
         nll = (.5 * torch.clamp(u ** 2, max=25.) + torch.log(torch.diagonal(L, dim1=-2, dim2=-1))) * seen
         loss = (nll * (is_y + .1 * (1 - is_y))).sum() + .5 * (((th - start) / scale) ** 2).sum()
-        opt.zero_grad(); loss.backward(); opt.step()
+        opt.zero_grad(); loss.backward()
+        if zero:
+            th.grad[:2] = 0.
+        opt.step()
         if s == int(.7 * steps):
             opt.param_groups[0]["lr"] = .015
     return th.detach()
@@ -216,20 +223,34 @@ def floor(pi, keep, f=.1):
     return q
 
 
-class Model:
-    """The 120 experts of a place or device. `seqs`: its volunteers, each (t, y, m) for one pressure, freed from the start level. `start`: the surgery numbers."""
+def shares(tab, mu, pi0, strength=10., rounds=60):
+    """Start weights of the experts from the cuff readings of the volunteers: exp2lib.hospital with the two averages given."""
+    l, pi = np.stack([X.surprise(d, mu).sum(1) for d in tab]), pi0.copy()
+    for _ in range(rounds):
+        w = np.log(np.maximum(pi, 1e-300)) + l
+        w = np.exp(w - w.max(1, keepdims=True))
+        w /= w.sum(1, keepdims=True)
+        pi = (w.sum(0) + strength * pi0) / (len(tab) + strength)
+    return pi
 
-    def __init__(self, seqs, start, th=None, steps=300):
+
+class Model:
+    """The 120 experts of a place or device. `seqs`: its volunteers, each (t, y, m) for one pressure, freed from the start level. `start`: the surgery numbers.
+    zero=True: the start level was learned on more people than these volunteers, so what is left is 0 on average, and the average of the few volunteers is not used. Without any own
+    reading and without a signal the method then says exactly what the simple guess says. zero=False: a new place whose average the volunteers must teach."""
+
+    def __init__(self, seqs, start, th=None, steps=300, zero=False):
         if th is None:
             s, net = start.clone(), [np.nanmean(m) for _, _, m in seqs if np.isfinite(m).any()]
-            s[0], s[1] = float(np.mean([y.mean() for _, y, _ in seqs])), float(np.mean(net)) if net else 0.
-            th = refit([(t[:LONGEST] - t[0], y[:LONGEST], m[:LONGEST]) for t, y, m in seqs], s, steps)
+            s[0], s[1] = (0., 0.) if zero else (float(np.mean([y.mean() for _, y, _ in seqs])), float(np.mean(net)) if net else 0.)
+            th = refit([(t[:LONGEST] - t[0], y[:LONGEST], m[:LONGEST]) for t, y, m in seqs], s, steps, zero)
         self.th, (self.ty, lab) = th, X.make_types(th, (.25, 1.))
         K = len(lab)
         self.keep = np.r_[np.zeros(K, bool), np.ones(len(KEEP), bool)]
         self.noise2 = np.r_[np.exp(2 * self.ty[:, X.AT["sR"]].numpy()), [c * float(X.unpack(th)["sR"]) for _, c in KEEP]]
         tab = {i: moments(self.ty, th, t, y, m, np.ones(len(t), bool)) for i, (t, y, m) in enumerate(seqs)}
-        self.mu, pi = X.hospital(tab, list(tab), th[:2].numpy(), np.r_[np.full(K, .9 / K), np.full(len(KEEP), .1 / len(KEEP))])
+        pi0 = np.r_[np.full(K, .9 / K), np.full(len(KEEP), .1 / len(KEEP))]
+        self.mu, pi = (np.zeros(2), shares(list(tab.values()), np.zeros(2), pi0)) if zero else X.hospital(tab, list(tab), th[:2].numpy(), pi0)
         self.pi = floor(pi, self.keep)
 
     def run(self, t, y, m, teach, learn=True):

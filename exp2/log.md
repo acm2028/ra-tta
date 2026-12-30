@@ -390,6 +390,26 @@ counted, nothing more.
 - The table with the answers (age, sex, ...) is one file for all people of the dataset, also for the 672, and holds no blood pressure. The lines of everybody but the 200 are dropped unread.
 - `31_surgery_numbers.py` only prints the 14 starting numbers of step O in full, so that later scripts can use fixed values.
 
+## 2026-12-30: the split is drawn, the data of the 200 are ready
+
+- `30_split_and_dev_data.py` (Kaggle `ra-tta-exp2-worn-dev` v1, private, 2 min), commit f866053, `results/worn_split_and_dev.txt`. **200 development people, 348 locked.** The lists are in the private output (`split.json`); here are their
+  fingerprints (sha256 of the numbers joined by line breaks): development sorted `d9e4838076dfc268...`, locked sorted `3ce12a09fc5421f6...`, the 50 who teach in the locked run, drawn order, `0d9923f70bcdd955...` (in full in the
+  result file).
+- The 200: average age 44, half are women, 47% know of high blood pressure, 39% take medicine for heart or pressure. Every question of the start level is answered by all 200. Skin tone is known for only 55, so results by skin tone will be thin.
+- 9,151 valid cuff readings, 6,418 of them in daily life (median 34 per person). **194 people have at least 8 in daily life and are judged.** The first own reading ("sitting, arm in the lap") is missing in fewer than 10 people.
+- 97.6% of the daily-life readings have a pulse recording, 91.2% a readable pulse.
+- Systolic pressure in daily life: average 125.9, SD between people 13.1, inside a person 14.0 mmHg. A person moves as much in a day as people differ from each other.
+- `31_surgery_numbers.py` (`ra-tta-exp2-surgery-numbers` v1, 2 min), `results/surgery_numbers.txt`: the 14 starting numbers in full; they are now fixed values in `exp2method.py`.
+- **A detail of the method settled before the first run:** the start level is learned on all training people, so what is left has the average 0. The average of the 50 volunteers alone is no longer added on top (artificial people showed that it only
+  brings the luck of the draw into it). Without own reading and without signal the method is now exactly the simple guess, so in question 3 only the pulse can make a difference.
+
+## 2026-12-30: rules of the first test on the worn sensor, before the run
+
+- `32_first_worn_test.py`, on the 200. The rules stand at the top of the script and are printed first in its log. In short: five folds by person, four times; the 14 numbers from 50 people drawn at random each time; SBP decides.
+  (1) the signal follows: average correlation inside a person above 0; (2) it helps: error on the schedule below that of the same method without signal; (3) the version with the lowest error is taken; (4) with own readings: below the best simple
+  rule, and at least 0.5 mmHg below the last reading kept; (5) without own reading: the error of the person's average below that of the simple guess. All with intervals.
+- Tested on artificial people: with a signal that follows pressure it is found (-1.5 mmHg), with a signal that does not, nothing is found (0.00).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
