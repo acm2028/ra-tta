@@ -534,7 +534,10 @@ counted, nothing more.
   (-0.10, -0.18 to -0.02). **By the rule NOT taken:** the limit was a gain of 0.1, and the gain is a hair smaller. The limit was written down before, so it is not moved now.
 - With readings only at the start both together gain more: -0.16 (-0.25 to -0.07) with one reading, -0.17 (-0.28 to -0.07) with three; DBP on the schedule -0.16 (-0.22 to -0.09). Without an own reading nothing is gained (-0.08, -0.19 to +0.03).
 - **What this means for the paper:** a step counter says as much about the changes of blood pressure in daily life as a network that reads the pulse. It would be wrong to write only "the pulse signal helps". So the locked test gets one more comparison method:
-  the same method with arm, movement and steps instead of the pulse (change 7). `43_worth_of_the_signals.py` counts from the saved errors what each signal is worth alone and together.
+  the same method with arm, movement and steps instead of the pulse (change 7).
+- `43_worth_of_the_signals.py` (`ra-tta-exp2-worth-of-signals` v1, 1 min, saved errors, decides nothing), commit 5c21798, `results/worn_worth_of_the_signals.txt`. SBP on the schedule, against the method without any signal (10.44 mmHg): pulse -0.34 (-0.44 to -0.24), arm and
+  steps -0.32 (-0.43 to -0.22), both -0.44 (-0.56 to -0.32). **The pulse still says something that arm and steps do not say: -0.12 (-0.17 to -0.07) on top of them;** DBP -0.11 (-0.14 to -0.07), and without an own reading -0.23 (-0.33 to -0.13). So about two thirds of
+  what the pulse is worth can also be had from a step counter.
 
 ## 2026-12-30, evening: rules for the last two comparison methods, before the runs
 

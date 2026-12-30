@@ -85,6 +85,11 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-controls` | `35_controls.py`: checks for mistakes | code, worn-dev, first-worn-test | 9 min |
 | `ra-tta-exp2-experts-in-icu` | `36_experts_in_icu.py`: are the 120 experts needed? | code, `ra-tta-exp2-real-icu`, `ra-tta-exp2-fresh-icu` | 15 min |
 | `ra-tta-exp2-who-gets-worse` | `37_who_gets_worse.py`: people harmed by each method | code, parts-and-rivals | 1 min |
+| `ra-tta-exp2-worn-more` | `38_motion_and_windows.py`: pulse windows of the 200, motion sensor (only the visits have a usable one) | `ra-tta-aurora-data`, `ra-tta-phase-2-pat`, worn-dev | 2 min |
+| `ra-tta-exp2-worn-steps` (version 2) | `38b_arm_and_steps.py`: arm position, movement and steps of the 200 from the table of the authors, read in pieces that stop before the closed group | worn-dev, Zenodo | 21 min |
+| `ra-tta-exp2-no-own-reading` | `39_no_own_reading.py`: does the pulse know the usual level of a person? | code, worn-dev | 1 min |
+| `ra-tta-exp2-arm-steps` | `40_arm_and_steps_test.py`: do arm position, movement and steps help beside the pulse? | code, worn-dev, worn-steps | 13 min |
+| `ra-tta-exp2-worth-of-signals` | `43_worth_of_the_signals.py`: what each signal is worth, alone and together | code, first-worn-test, arm-steps | 1 min |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.
