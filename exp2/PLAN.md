@@ -2,7 +2,7 @@
 
 30 December 2026 · Chandra Manikanta
 
-> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 68), kept here so that the history of the plan stands in git.
+> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 72), kept here so that the history of the plan stands in git.
 > Changes since the approval: [CHANGES.md](CHANGES.md). Diary: [log.md](log.md).
 
 **One model follows blood pressure on a worn sensor for people with no, one or many cuff readings of their own, and says when it should not show a number.**
@@ -86,7 +86,7 @@ A number without an own reading appears only if main question 3 is answered with
 | Part | What it does | Where its settings come from |
 | --- | --- | --- |
 | Signal check | Leaves out 10-second pieces whose pulses do not look alike | experiment 1 |
-| Frozen network | Gives one rough value for each good piece, from PPG alone | experiment 1: trained on surgery patients in Seoul, three training runs averaged. On the forearm it gets a new last layer, with the pulse rate as one more feature (section 8) |
+| Frozen network | Gives one rough value for each good piece, from PPG alone | experiment 1: trained on surgery patients in Seoul, three training runs averaged. For the forearm the whole network is trained on with the cuff readings of the development people, with the pulse rate as one more feature (section 8) |
 | Start level | The best guess before any own reading: the average of the place, moved by the answers and the time of day. A question that is not answered is left out | a small formula learned on development people |
 | Numbers of the place | How much people differ, how fast pressure moves, how noisy the cuff is, how far the network can be believed | 14 numbers from 50 volunteers |
 | 108 moving experts | Each assumes another kind of person: six levels of restlessness, three speeds, three levels of trust in the signal, two levels of cuff noise | the 14 numbers, moved up or down in fixed steps |
@@ -236,6 +236,31 @@ The new last layer is learned with a closed formula from the cuff readings of th
 
 With about four own readings in 24 hours the error of the method is 10.1 mmHg. The best simple rule, own average and time of day, has 11.0, and the last reading kept 13.5. **Without an own reading** the method is no better than the simple guess: 9.38 against 9.46 mmHg for the person’s average, a gain of 0.08 (−0.09 to 0.24). So the device shows a range and asks for one reading, as planned for this case. All numbers with intervals are in the tab Evidence so far.
 
+### Two improvements tried on 30 December 2026
+
+**Neither was taken, by rules that stood in the diary before the runs.**
+
+| Idea | Result on the 194 people | Decision |
+| --- | --- | --- |
+| The usual level of a person from the pulse, for people without an own reading | At rest the error of the person’s average changes by −0.17 mmHg (−0.49 to 0.15). The pulse explains only 5 to 8% of what the questions leave open | **Not taken.** The start level stays as it is |
+| Arm position, movement and steps beside the pulse | 9.99 against 10.09 mmHg on the schedule, a change of −0.10 (−0.18 to −0.02) | **Not taken.** The limit was a gain of 0.1, and it was missed by a hair |
+
+**A step counter says as much as the pulse.** With arm position, movement and steps instead of the pulse the error is 10.11 mmHg, against 10.09 with the pulse and 10.44 with neither. On top of arm and steps the pulse still takes off 0.12 mmHg (0.07 to 0.17). The paper has to say this, so the step counter becomes one more comparison method (section 9).
+
+### The whole network learns from the worn sensor, 30 December 2026
+
+**All weights are now trained on with the cuff readings of the development people, not only a new last layer (change 8).** This network was built as the start of a comparison method. It gave the better signal, and by the rule that stood in the diary before the run it became the signal of our method.
+
+| Systolic error in mmHg, 194 people, first of four repeats | New last layer | Whole network | Change |
+| --- | --- | --- | --- |
+| About four own readings in 24 hours | 10.12 | 9.96 | −0.16 (−0.24 to −0.08) |
+| One own reading at the start | 11.32 | 11.12 | −0.20 (−0.32 to −0.07) |
+| Three own readings at the start | 10.99 | 10.74 | −0.25 (−0.37 to −0.12) |
+| No own reading, single values | 13.10 | 12.79 | −0.31 (−0.43 to −0.19) |
+| No own reading, the person’s average | 9.43 | 9.19 | −0.24 (−0.41 to −0.08) |
+
+The simple guess has 13.38 in the fourth row and 9.51 in the last. Every comparison method now gets the same signal, and the whole comparison is being calculated again with four repeats. Until then all other numbers in this plan are those of the new last layer.
+
 ## 9. What the method must beat
 
 All methods get the same readings, signals and answers at the same moments. Each is tuned on the same development people with the same number of tries.
@@ -254,6 +279,7 @@ All methods get the same readings, signals and answers at the same moments. Each
 | Boosting that knows the age of the reading | with own readings | ordinary machine learning, as in [Adewumi and Oladunni 2026](https://arxiv.org/abs/2610.29091) |
 | Network taught by the same cuff readings | with own readings | the usual deep learning answer: [Jo et al. 2024](https://arxiv.org/abs/2411.17785), [RECAST 2026](https://arxiv.org/abs/2608.28271) |
 | Update without true readings | both | the method that harmed people in experiment 1 |
+| The method with a step counter instead of the pulse: arm position, movement and steps | both | as good as the pulse on the development people, so a reader will ask whether the pulse sensor is needed |
 
 The four simple rules in bold compete to be the rival in questions 1 and 2. The model and the simple guess learn from the same people and get the same answers, so that only the pulse signal makes the difference in question 3.
 
@@ -331,7 +357,7 @@ Each rule is fixed before the run that it judges. A stop is written into the dia
 - **Week 2, signal:** go.
 - **Week 2, with own readings:** go.
 - **Week 2, no own reading:** no. The device shows a range and asks for one reading. Question 3 is still tested once.
-- **Week 3, other methods:** go, after a second look. One expert alone was as accurate as the 120, so the same question was asked in intensive care. There 15% instead of 8 to 9% of the people got worse with one expert, so the 120 stay. Two rivals are still missing: the whole network taught by the same cuff readings, and the update without true readings.
+- **Week 3, other methods:** go, after a second look. One expert alone was as accurate as the 120, so the same question was asked in intensive care. There 15% instead of 8 to 9% of the people got worse with one expert, so the 120 stay. The last two rivals have run as well. Training the network again on a person’s own readings makes it a little worse, and the update without true readings changes nothing. But the whole network gave a better signal (section 8), so the comparison is being calculated again.
 - **Week 4, range:** inside the limits already. It is checked again before the freeze.
 
 **In week 3 each part of the model is also taken out once:** signal, questions, time of day, personal weights, and volunteers (0, 10, 25, 50 and 100). The locked test repeats this list for information only.
@@ -361,7 +387,7 @@ Two things stay fixed from today: who is locked, and that every version we try s
 ## 13. What can go wrong
 
 1. **The agreement for Aurora-BP has limits.** Your guide has confirmed that it covers this experiment. But the data may not be passed on or joined with other sets, and the paper may show only totals.
-2. **The signal may add little.** In intensive care and on the worn development people it was worth only 0.3 mmHg.
+2. **The signal may add little.** In intensive care and on the worn development people it was worth only 0.3 mmHg. In daily life arm position and steps were worth as much (section 8).
 3. **Without an own reading there may be nothing to show.** In two groups of intensive care patients the model was no better than one fixed value: 16.8 against 17.0 mmHg, and 18.1 against 18.1. On the worn development people it was no better than the simple guess either. Reports on the algorithm Alysis-001 say otherwise, in [78 treated patients](https://doi.org/10.1038/s41440-026-02728-z) and in a [preprint of December 2026](https://doi.org/10.64898/2026.12.15.26370506) (abstract only). Their data are not open. Question 3 tests the same claim on open data.
 4. **The device may stay silent too often.** In intensive care the rules of section 7 hide the number in 63% of the moments, even with one reading an hour. On the development people in daily life it was 31%, with one reading every four hours and a limit of 25 mmHg.
 5. **A sudden fall can be missed.** In intensive care the device still showed a number at a third of the real falls, even with both rules of section 7. The rules are for the display only. They are never called an alarm.

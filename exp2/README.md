@@ -20,6 +20,9 @@ approved on 30 December 2026, and the development on 200 people who wore the sen
 The pulse signal is worth 0.34 mmHg (0.24 to 0.44). Without any own cuff reading the method is no better than a guess from age, sex, body size, known high blood pressure, medicine and
 the time of day. The 90% range holds 91 to 92% of the readings in every group.
 
+**Later the same day** (changes 5 to 8 in [CHANGES.md](CHANGES.md)): arm position and steps are as good as the pulse of this table, and together they gain 0.10 mmHg, just less than our limit. Training the whole network on the worn sensor, and
+not only its last layer, gives the method a better signal: 9.96 instead of 10.12 mmHg in the first of four repeats, and without an own reading 12.79 instead of 13.10. Every comparison method now gets this signal too, and the table is calculated again.
+
 Everything of experiment 2 lives in this folder and on the branch `experiment-2`. Nothing of experiment 1 is changed: not its scripts, not
 `configs/fasttrack.yaml`, not `docs/final_test_rules.md`, and none of its Kaggle notebooks is run again.
 
@@ -92,11 +95,14 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-worth-of-signals` | `43_worth_of_the_signals.py`: what each signal is worth, alone and together | code, first-worn-test, arm-steps | 1 min |
 | `ra-tta-exp2-networks` (graphics card) | `41_networks_for_the_last_rivals.py`: whole network, personal training, update without true readings | code, worn-dev, worn-more, `ra-tta-phase-9` | 57 min |
 | `ra-tta-exp2-last-rivals` | `42_last_rivals_test.py`: judges them | code, worn-dev, networks | 10 min |
+| `ra-tta-exp2-networks2-a`, `-b` (graphics card) | `44_networks_all_repeats.py` with `EXP2_REPEATS=0,1` and `2,3`: whole network for all four repeats, and the same networks for the comparison methods | code, worn-dev, worn-more, `ra-tta-phase-9` | running |
+| `ra-tta-exp2-comparison` | `45_comparison_again.py`: judges the comparison with the new signal | code, worn-dev, worn-steps, networks2-a, networks2-b | next |
+| `ra-tta-exp2-range-again` | `46_range_again.py`: range and display with the new signal | code, worn-dev, networks2-a, networks2-b | next |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.
 
-**Check the code:** `python exp2/tests/test_method.py` (artificial people, 20 seconds).
+**Check the code:** `python exp2/tests/test_method.py` (artificial people, 20 seconds), `python exp2/tests/test_net_library.py FOLDER` (networks, 7 minutes).
 
 ## Rules
 
