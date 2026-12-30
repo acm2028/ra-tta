@@ -700,6 +700,16 @@ counted, nothing more.
 - **`66_seoul_data.py`, rehearsal on used patients (v1) stopped with an error** before the first person: four threads asked a new pandas index for the first time at the same moment and got a table instead of one name. Repaired (a plain dictionary), tried again with the artificial server
   and a second track of the same name; runs again as v2. Nothing of the never-used people was opened.
 
+## 2026-12-30, 23:00: Seoul rehearsal, and names in a public dataset
+
+- **`66_seoul_data.py`, rehearsal on used patients** (`ra-tta-exp2-seoul-rehearsal` v2, 1 min, commit c6740fc, `results/seoul_data_rehearsal.txt`): 56 of 60 people count, 808 arm-cuff readings, half of them within 2.4 minutes of the one before, 95% with a readable pulse just before.
+  Inside a person the network's value follows the cuff (average correlation 0.50, 45 people who were used to train it), so the time axes of pulse and cuff fit. About one second per person: the never-used people take about 40 minutes. A longer rehearsal with 400 used people is running, for the
+  judge (`64_judge_boston.py` with `EXP2_PLACE=Seoul`).
+- **The ring dataset CRHE is taken out (change 11).** I wanted to write its script and looked at the form of the files only: names and types of the columns, number of rows. The column for the person's number holds what look like the real names of the 29 patients. No blood pressure was looked at. My
+  copy in the workspace is not opened again (it could not be deleted there: the safety check of the workspace asks a person for that). The owners should be told, by a mail that Chandra sends if he wants to.
+- **For the record:** while I looked up when the two cool-down readings of Aurora-BP are taken (after three and six minutes of rest, documentation of the dataset), the search also printed these readings of five people of the public sample, 24-hour group. Cool-down readings are never judged in main
+  question 2, and no choice was made with them.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

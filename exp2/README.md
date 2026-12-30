@@ -2,7 +2,7 @@
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
 and that the trust in each reading matters a lot (see [log.md](log.md)). **Status: the plan (version 3) was
-approved on 30 December 2026. The comparison on 200 people who wore the sensor for 24 hours is done; tests of change, final settings and the rehearsal of the locked runs are under way. Everybody else stays locked until the rules are registered and a second yes is given.**
+approved on 30 December 2026. Development on 200 people who wore the sensor for 24 hours is done: comparison, range, tests of change. The final settings and the rehearsals of the locked runs are under way. Everybody else stays locked until the rules are registered and a second yes is given.**
 
 ## First results on the worn sensor (30 December 2026, development people, nothing proven yet)
 
@@ -97,7 +97,22 @@ After the approval (from script 30 on):
 | `ra-tta-exp2-networks2-a`, `-b` (graphics card) | `44_networks_all_repeats.py` with `EXP2_REPEATS=0,1` and `2,3`: whole network for all four repeats, and the same networks for the comparison methods | code, worn-dev, worn-more, `ra-tta-phase-9` | 50 min each |
 | `ra-tta-exp2-comparison` | `45_comparison_again.py`: judges the comparison with the new signal | code, worn-dev, worn-steps, networks2-a, networks2-b | 32 min |
 | `ra-tta-exp2-range-again` | `46_range_again.py`: range and display with the new signal | code, worn-dev, networks2-a, networks2-b | 18 min |
-| `ra-tta-exp2-change-final` (graphics card) | `47_networks_for_change_and_final.py`: network values in the study visits; final networks from all 200 | code, worn-dev, worn-more, `ra-tta-phase-9` | running |
+| `ra-tta-exp2-change-final` (graphics card) | `47_networks_for_change_and_final.py`: network values in the study visits; final networks from all 200 | code, worn-dev, worn-more, `ra-tta-phase-9` | 22 min |
+| `ra-tta-exp2-when-things-change` | `48_when_things_change.py`: night, lying, standing, exercise, age of the only reading | code, worn-dev, networks2-a, networks2-b, change-final | 12 min |
+| `ra-tta-exp2-fast-pulse` | `49_fast_pulse_rule.py`: can a fast pulse hide wrong numbers after exercise? | code, worn-dev, when-things-change | 1 min |
+| `ra-tta-exp2-shared-1`, `-2` | `lib/bundle.py --shared`: the shared code as plain text, for scripts that would be too long | none | 1 min |
+
+The final run, rehearsed on people whom we may use (none of these has opened a locked person):
+
+| Notebook | Script | Locked group | Time of the rehearsal |
+|---|---|---|---|
+| `ra-tta-exp2-rehearsal` | `50_rehearsal.py`: all three main questions with the final code, on development people and used patients | all | 30 min |
+| `ra-tta-exp2-frozen` | `51_freeze.py`: the final settings with their fingerprints | | |
+| `ra-tta-exp2-raw-rehearsal` | `60_rehearse_the_raw_data.py`: from the raw files to the same numbers | Aurora-BP | 7 min |
+| | `61_locked_24_hours.py`: main question 2; `65_locked_24_hours_networks.py`: comparison methods there (graphics card) | Aurora-BP, 348 people | |
+| | `62_locked_two_visits.py`: main question 3 | Aurora-BP, two visits | |
+| `ra-tta-exp2-boston-rehearsal`, `ra-tta-exp2-boston-judge-rehearsal` | `63_boston_data.py`, `64_judge_boston.py`: main question 1 | Boston | 16 and 6 min |
+| `ra-tta-exp2-seoul-rehearsal`, `ra-tta-exp2-seoul-judge-rehearsal` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting question on fast changes | Seoul | 1 min |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.
