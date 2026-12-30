@@ -41,7 +41,7 @@ Cuffless devices estimate blood pressure from a pulse signal, but most of them n
 
 \section{Introduction}
 
-A cuff shows blood pressure (BP) at single moments. Cuffless devices promise values in between, mostly from the photoplethysmogram (PPG), the pulse signal of a watch or ring~\cite{mukkamala2015}. Expert groups remain reserved. A statement of the American Heart Association holds that the devices now available may be unsuitable for clinical use~\cite{cohen2026}, the European Society of Hypertension asks for six different tests before such a device is trusted~\cite{stergiou2023}\abstractonly{}, and a recent review asks where the field actually stands~\cite{mukkamala2025}. One reason is that the pulse says little about the BP of a stranger. When the test people are kept apart from the training people, deep networks beat one fixed value only narrowly~\cite{schrumpf2021,gonzalez2023,mehta2024}, and the error grows again when the data come from another source~\cite{moulaeifard2025,kim2026}.
+A cuff shows blood pressure (BP) at single moments. Cuffless devices promise values in between, mostly from the photoplethysmogram (PPG), the pulse signal of a watch or ring~\cite{mukkamala2015}. Expert groups remain reserved. The American Heart Association lists gaps that have to be closed before such devices can guide clinical decisions~\cite{cohen2026}. The European Society of Hypertension asks for six different tests before a device is trusted~\cite{stergiou2023}\abstractonly{}. A recent review concludes that the pulse at the wrist has added little or nothing to fair baselines, such as an earlier cuff reading or a few facts about the person~\cite{mukkamala2025}. One reason is that the pulse says little about the BP of a stranger. When the test people are kept apart from the training people, deep networks beat one fixed value only narrowly~\cite{schrumpf2021,gonzalez2023,mehta2024}, and the error grows again when the data come from another source~\cite{moulaeifard2025,kim2026}.
 
 Most devices therefore ask for cuff readings of the wearer. This brings two problems. First, \emph{a reading ages}. In hospital recordings the errors of a calibrated estimate are almost the same after ten seconds and only loosely related after an hour~\cite{lee2026interval}; a smartwatch in daily use had moved by several mmHg after its calibration~\cite{han2023}, although another device stayed within its limits for a month under study conditions~\cite{vybornova2021}. Second, \emph{simple rules are hard to beat}. On the largest open set with a worn sensor, no signal model was clearly better than an early cuff reading together with the time of day~\cite{mukkamala2023}. In a recent benchmark the plain average of a person's calibration readings had a lower error than fine-tuned networks in all 65 comparisons~\cite{liu2026bench}. A model has to be compared with what a person could do without it.
 
@@ -69,8 +69,8 @@ We asked three main questions, all about systolic BP (SBP), with one value per p
 \toprule
 & Question & ``Yes'' means \\
 \midrule
-1 & In hospital, with own cuff readings: does the model follow BP better than the best simple rule? & All three: lower error than the best simple rule, interval below zero; at least 0.5\mmHg{} lower than with the last cuff reading kept, interval below zero; the share of people who get more than 2\mmHg{} worse than with the last reading kept is at most 5 percentage points above the share expected by chance \\
-2 & The same with a sensor worn in daily life & The same three rules \\
+1 & In hospital, with own cuff readings: does the model follow BP better than the best simple rule? & All three: lower error than the best simple rule, interval below zero; at least 0.5\mmHg{} lower than with the last cuff reading kept, interval below zero; the share of people who get more than 2\mmHg{} worse than with the last reading kept is at most 5 percentage points above the share expected by chance \\ \addlinespace[3pt]
+2 & The same with a sensor worn in daily life & The same three rules \\ \addlinespace[3pt]
 3 & Worn, without any own cuff reading: does the pulse say more about a person's usual BP than five answers and the time of day? & Lower error of the person's average BP than the simple guess, interval below zero \\
 \bottomrule
 \end{tabularx}
@@ -92,12 +92,12 @@ Table~\ref{tab:people} lists the groups. No person is in two groups.
 \toprule
 Group & People & Reference & Role \\
 \midrule
-Aurora-BP, sensor on the forearm for 24 hours~\cite{mieloszyk2022,auroradata} & 200 & automatic arm cuff, every 30 minutes by day and 60 at night & development \\
-The same & 348 & the same & locked, question 2; about 338 can be judged \\
-Aurora-BP, two visits about a day apart, same sensor & about 670 & two trained observers with a stethoscope, people at rest & locked, question 3; 50 teach, about 616 are judged \\
-Intensive care, Boston~\cite{johnson2016mimic,moody2020} & 775 & arm cuff of the monitor & development \\
-The same hospital & about 2,500 & the same & locked, question 1; 50 teach, about 2,000 are judged \\
-Surgery, Seoul~\cite{lee2022vitaldb} & 266 & the same & numbers from which every new place starts \\
+Aurora-BP, sensor on the forearm for 24 hours~\cite{mieloszyk2022,auroradata} & 200 & automatic arm cuff, every 30 minutes by day and 60 at night & development \\ \addlinespace[3pt]
+The same & 348 & the same & locked, question 2; about 338 can be judged \\ \addlinespace[3pt]
+Aurora-BP, two visits about a day apart, same sensor & about 670 & two trained observers with a stethoscope, people at rest & locked, question 3; 50 teach, about 616 are judged \\ \addlinespace[3pt]
+Intensive care, Boston~\cite{johnson2016mimic,moody2020} & 775 & arm cuff of the monitor & development \\ \addlinespace[3pt]
+The same hospital & about 2,500 & the same & locked, question 1; 50 teach, about 2,000 are judged \\ \addlinespace[3pt]
+Surgery, Seoul~\cite{lee2022vitaldb} & 266 & the same & numbers from which every new place starts \\ \addlinespace[3pt]
 The same hospital & about 2,350 & arm cuff, about every 2.5 minutes & locked, supporting question on fast changes; 50 teach \\
 \bottomrule
 \end{tabularx}
@@ -121,9 +121,9 @@ No reading judges an estimate that it helped to make. For every judged reading t
 \toprule
 Group & Readings that teach & Readings that judge & PPG used \\
 \midrule
-Boston & the first valid one, then always the next one at least 60 minutes after the last teaching reading & every valid one from the second on, at most 40 in the first 16 hours & 30 seconds that end 90 seconds before the value appears \\
-Aurora-BP, 24 hours & one at the first visit (sitting, arm in the lap), then always the next one at least 4 hours after the last teaching reading, between 8:00 and 22:00 & every valid one of daily life & the 15 seconds recorded with the reading \\
-Aurora-BP, two visits & none & all valid resting readings of both visits & the 15 to 27 seconds recorded with the reading \\
+Boston & the first valid one, then always the next one at least 60 minutes after the last teaching reading & every valid one from the second on, at most 40 in the first 16 hours & 30 seconds that end 90 seconds before the value appears \\ \addlinespace[3pt]
+Aurora-BP, 24 hours & one at the first visit (sitting, arm in the lap), then always the next one at least 4 hours after the last teaching reading, between 8:00 and 22:00 & every valid one of daily life & the 15 seconds recorded with the reading \\ \addlinespace[3pt]
+Aurora-BP, two visits & none & all valid resting readings of both visits & the 15 to 27 seconds recorded with the reading \\ \addlinespace[3pt]
 Seoul & as in Boston, with 15 minutes & every valid one from the second on & as in Boston \\
 \bottomrule
 \end{tabularx}
@@ -137,11 +137,19 @@ In hospital the network stays as it is. On the forearm it did not help in this f
 
 \subsection{The start level}
 
-Before any own reading the best guess is a linear formula of five answers (age, sex, body mass index, known high blood pressure, medicine for it), the time of day (two harmonics) and a term for readings taken at a study visit. The answers are weighted between people, the time of day inside people. An unanswered question counts as average. This formula alone is the \emph{simple guess}, the opponent in question 3. In hospital, where the answers are not known, the start level is the average of the 50 volunteers. The same formula is also taken away from the network's value, so that the pulse gets no credit for what the answers and the clock already say.
+Before any own reading the best guess is a linear formula of five answers (age, sex, body mass index, known high blood pressure, medicine for it), the time of day (two harmonics) and a term for readings taken at a study visit. The answers are weighted between people, the time of day inside people. An unanswered question counts as average. This formula alone is the \emph{simple guess}, the opponent in question 3. It is learned from the 200 development people for question 2 and from the 50 volunteers of the two-visit group for question 3. In hospital, where the answers are not known, the start level is the average of the 50 volunteers. The same formula is also taken away from the network's value, so that the pulse gets no credit for what the answers and the clock already say.
 
 \subsection{The personal model}
 
-Let $b(t)$ be the distance of the person's BP from the start level, $y_j=b(t_j)+\varepsilon_j$ the own cuff readings with noise variance $\sigma_R^2$, and $m(t)$ the value of the network. We model $b$ and $m$ together as a Gaussian process~\cite{rasmussen2006}. With the time difference $\tau$ and
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/method.pdf}
+\caption{The method. Solid arrows: what happens while the device is worn. Dashed arrows: what volunteers teach once, before it is worn. In question 3 no own cuff reading is given to the model.}
+\label{fig:method}
+\end{figure}
+
+
+Figure~\ref{fig:method} shows the parts together. Let $b(t)$ be the distance of the person's BP from the start level, $y_j=b(t_j)+\varepsilon_j$ the own cuff readings with noise variance $\sigma_R^2$, and $m(t)$ the value of the network. We model $b$ and $m$ together as a Gaussian process~\cite{rasmussen2006}. With the time difference $\tau$ and
 \begin{equation}
 d(\tau)=\sigma_1^2e^{-\tau/\tau_1}+\sigma_2^2e^{-\tau/\tau_2},
 \label{eq:drift}
@@ -179,7 +187,7 @@ The person is the unit. For questions 1 and 2 we average the absolute errors of 
 
 A person is \emph{harmed} if the mean error is more than 2\mmHg{} above that of the last reading kept. With few noisy readings some people pass this limit by chance alone. We estimate this share by swapping the two errors of every reading at random.
 
-With the spread seen in development and the strictest step of the correction, the half width of the interval would be 0.16\mmHg{} in question 1 (2,000 people), 0.24\mmHg{} in question 2 (338 people) and 0.08\mmHg{} in question 3 (616 people). True gains of 0.22, 0.33 and 0.11\mmHg{} would be found in four of five cases.
+With the spread seen in development and the strictest step of the correction, the half width of the interval would be 0.16\mmHg{} in question 1 (2,000 people), 0.25\mmHg{} in question 2 (338 people) and 0.07 to 0.14\mmHg{} in question 3 (616 people). True gains of 0.22, 0.34 and 0.09 to 0.19\mmHg{} would be found in four of five cases.
 
 \section{Results}
 
@@ -218,7 +226,7 @@ Network updated without true readings & 9.99 (+0.03, 0.00 to 0.06) & 11.11 (+0.0
 
 \textbf{In intensive care} the model had 10.73\mmHg{} against 12.09\mmHg{} for the mean of the last three readings ($-1.35$, $-1.67$ to $-1.05$; 349 used patients judged with the final code, after 50 others had taught the place).
 
-\textbf{Without an own reading} the model did not know a person's usual BP better than the simple guess: 9.29 against 9.46\mmHg{} for the average in daily life ($-0.17$, $-0.37$ to 0.03), and $-0.09$ ($-0.20$ to 0.02) at rest.
+\textbf{Without an own reading} the model did not know a person's usual BP better than the simple guess: 9.29 against 9.46\mmHg{} for the average in daily life ($-0.17$, $-0.37$ to 0.03). At rest, taught by 50 volunteers as in question 3, it was 10.15 against 10.22\mmHg{} ($-0.06$, $-0.18$ to 0.05; DBP $-0.36$, $-0.66$ to $-0.06$). Fifty volunteers taught the simple guess as well as about 100 other people did (10.22 against 10.19\mmHg{}).
 
 \textbf{Which part does the work?} Not the personal weights: with fixed weights the error was the same (9.94). Not the number of experts for the average error: one expert had 9.92. The mixture mattered for the people who get worse. With one expert 6.3\% instead of 5.0\% were harmed on the forearm, and 15\% instead of 8 to 9\% in intensive care. What adapts is the level of the person: each own reading moves it, and an old one loses weight with time.
 
@@ -264,7 +272,7 @@ After 6 minutes of rest & +4.8 & 7.2 & 8.2 & $-1.09$ ($-1.64$ to $-0.52$) & 96\%
 
 \locked{first paragraph: the three answers}
 
-\textbf{What a cuff reading is worth.} In development most of the gain came from three plain sources: the person's own readings, the time of day, and a model of how a reading ages. The pulse signal took off about half a mmHg. Others found the same order of size: with the time since the calibration and the posture known, the PPG lowered the error by 0.2\mmHg{} in 653 people of the two-visit group~\cite{adewumi2026}. A device should therefore be judged by what it adds to a cuff reading and a clock, and not by its error alone.
+\textbf{What a cuff reading is worth.} In development most of the gain came from three plain sources: the person's own readings, the time of day, and a model of how a reading ages. The pulse signal took off about half a mmHg. Others found the same order of size: with the time since the calibration and the posture known, the PPG lowered the error by 0.2\mmHg{} in 653 people of the two-visit group~\cite{adewumi2026}. This is in line with the demand to compare every cuffless method with a fair baseline~\cite{mukkamala2025,cohen2026}: a device should be judged by what it adds to a cuff reading and a clock, and not by its error alone.
 
 \textbf{Averages are not enough.} Several learning methods came within 0.2\mmHg{} of the model. They differed in how many people they served worse than the last reading would have done. We suggest reporting this number, together with the share expected by chance, for every device that learns from its wearer.
 

@@ -739,6 +739,18 @@ counted, nothing more.
   reference is another one there: two observers instead of an automatic cuff). B is taken if both the simple guess and the method have a lower error of the person's average systolic pressure than with A. The gain of the method over the simple guess is printed, but it is no reason for the choice.
   Nobody of the two-visit group has been opened, and nothing is registered yet.
 - `67_locked_steps.py`: arm position, movement and steps of the tested people, for the comparison with the step counter (information only). Tried with an artificial server: the same numbers as `38b_arm_and_steps.py`, no line of the other group, locked without the registration.
+- **`61_locked_24_hours.py`, rehearsal** (`ra-tta-exp2-question-2-rehearsal` v1, 6 min, commit 0c364b4, `results/question_2_rehearsal.txt`) with the frozen numbers and networks (both fingerprints found again): 200 people, 197 with a stream, 194 judged, as in development; estimates and
+  schedule stored before the first error; every table of the report is there. The numbers are too good (the people have taught everything) and mean nothing. In one run the gain differs between people by about 2.0 mmHg (against the best simple rule) and 3.6 (against the last reading kept).
+
+## 2026-12-30, 23:10: question 3, the 50 volunteers go on teaching everything
+
+- **`53_who_teaches_question_3.py`** (`ra-tta-exp2-who-teaches` v1, 7 min, commit 37a93dd, `results/who_teaches_question_3.txt`): four repeats, 189 people at rest, networks that have not seen the tested people. **By the rule: A stays.** With B the simple guess is a hair better (10.19 against
+  10.22 mmHg, -0.02, -0.31 to +0.27) and the method a hair worse (10.22 against 10.15, +0.07, -0.24 to +0.38); B needed both to be lower. So 50 volunteers of the group teach the formula of the start level as well as about 100 other people do. The code that I had prepared for B is not used and was
+  taken out again; script 53 holds all versions.
+- This makes the plan inexact in one place: section 4 says that the formula is learned on development people. For question 3 it is learned from the 50 volunteers of that group (change 12).
+- **What question 3 will probably say.** Taught in this way, exactly as in the locked run, the method is no better than the simple guess on development people: -0.06 mmHg systolic (-0.18 to +0.05); diastolic -0.36 (-0.66 to -0.06). The expected answer for systolic pressure is no.
+- **Precision, corrected with single runs.** Question 3: the gain differs between people by 0.7 to 1.4 mmHg (four repeats: 0.87, 0.72, 1.23, 1.43), so with 616 people the half width of the strictest interval is 0.07 to 0.14 mmHg, and a true gain of 0.09 to 0.19 is found in four of five cases. The
+  2.0 mmHg of the rehearsal of 62 came from networks that knew the tested people. Question 2: 1.9 mmHg (1.87 to 2.00) against the best simple rule and 3.4 to 3.5 against the last reading kept; what the registration says about it stays (0.25 instead of 0.24 and 0.34 instead of 0.33 after rounding).
 
 ## Notes on data care
 

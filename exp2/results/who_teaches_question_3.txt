@@ -1,0 +1,53 @@
+commit 37a93dd; 53_who_teaches_question_3.py baed73149990; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214
+RULE, written down before the run (exp2/log.md). Four repeats, five folds by person, networks that have not seen the tested people, readings at rest of both study visits. In every fold 50 of the
+training people play the new group, the others play the development people.
+A  the 50 teach everything (as in the rehearsal of 62_locked_two_visits.py);
+B  the formulas and the 14 numbers come from the development people; the 50 only move the average of blood pressure and that of the network's value.
+B is taken if, with B, both the simple guess and the method have a lower error of the person's average systolic pressure than with A. The gain of the method over the simple guess is printed, but it is
+no reason for the choice: it is the question that the locked people have to answer.
+
+  1 of 20 folds done, 111 s
+  2 of 20 folds done, 111 s
+  3 of 20 folds done, 111 s
+  4 of 20 folds done, 111 s
+  5 of 20 folds done, 175 s
+  6 of 20 folds done, 175 s
+  7 of 20 folds done, 175 s
+  8 of 20 folds done, 175 s
+  9 of 20 folds done, 238 s
+  10 of 20 folds done, 238 s
+  11 of 20 folds done, 239 s
+  12 of 20 folds done, 239 s
+  13 of 20 folds done, 301 s
+  14 of 20 folds done, 301 s
+  15 of 20 folds done, 301 s
+  16 of 20 folds done, 301 s
+  17 of 20 folds done, 364 s
+  18 of 20 folds done, 364 s
+  19 of 20 folds done, 364 s
+  20 of 20 folds done, 364 s
+
+189 people at rest, error of the person's average in mmHg (four repeats averaged); in brackets: minus version A (95% interval)
+| who teaches | simple guess, SBP | method, SBP | simple guess, DBP | method, DBP | inside the 90% range, SBP |
+|---|---|---|---|---|---|
+| A: the 50 teach everything | 10.22 | 10.15 | 7.29 | 6.93 | 89.8% |
+| B: development people teach, the 50 move the averages | 10.19 (-0.02 (-0.31 to +0.27)) | 10.22 (+0.07 (-0.24 to +0.38)) | 7.17 (-0.11 (-0.31 to +0.09)) | 6.89 (-0.03 (-0.26 to +0.20)) | 90.5% |
+| (B without moving the averages) | 10.15 (-0.06 (-0.39 to +0.26)) | 10.17 (+0.02 (-0.31 to +0.35)) | 7.06 (-0.22 (-0.43 to -0.01)) | 6.81 (-0.12 (-0.35 to +0.12)) | 91.1% |
+
+RULE: A stays
+
+The gain of the method over the simple guess (no reason for the choice), and how much it differs between people in ONE run
+| who teaches | gain, SBP (95% interval) | gain, DBP | SD between people in one run, SBP: repeat by repeat |
+|---|---|---|---|
+| A: the 50 teach everything | -0.06 (-0.18 to +0.05) | -0.36 (-0.66 to -0.06) | 0.87, 0.72, 1.23, 1.43 |
+| B: development people teach, the 50 move the averages | +0.02 (-0.06 to +0.11) | -0.28 (-0.54 to -0.03) | 1.15, 0.64, 0.99, 1.25 |
+| (B without moving the averages) | +0.02 (-0.07 to +0.11) | -0.26 (-0.52 to -0.00) | 1.22, 0.62, 1.01, 1.26 |
+
+Question 2, gain over 'own average and time of day': SD between people in one run 1.87, 2.00, 1.92, 1.88; of the average of the four repeats 1.88 (194 people)
+
+Question 2, gain over 'last reading kept': SD between people in one run 3.40, 3.51, 3.44, 3.45; of the average of the four repeats 3.43 (194 people)
+DONE 366 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 370393 bytes to __results__.html

@@ -27,7 +27,7 @@
 | 1 and 2 | All three: (a) the mean absolute error is lower than that of the best simple rule, interval below 0; (b) it is at least 0.5 mmHg lower than with the last cuff reading kept, interval below 0; (c) the share of people who get more than 2 mmHg worse than with the last reading kept is at most 5 percentage points above the share that chance alone gives |
 | 3 | The absolute error of the person’s average pressure is lower than that of the simple guess (questions and time of day), interval below 0 |
 
-The best simple rule was named on development people: in hospital the *mean of the last three own readings*, in daily life the *average of all own readings plus the usual effect of the time of day*. From the development data we expect “yes” for questions 1 and 2. For question 3 we expect a small effect at best.
+The best simple rule was named on development people: in hospital the *mean of the last three own readings*, in daily life the *average of all own readings plus the usual effect of the time of day*. From the development data we expect “yes” for questions 1 and 2. For question 3 we expect no useful effect: on development people the gain was not different from zero.
 
 ## Data
 
@@ -69,6 +69,8 @@ Supporting, without a rule of its own: surgery patients of VitalDB (Seoul) witho
 | Aurora-BP, 24 hours | “sitting, arm in the lap” of the first visit, then always the next one at least 4 hours after the last teaching reading, between 8:00 and 22:00 | every valid one of daily life | the 15 seconds recorded with this reading |
 | Aurora-BP, two visits | none | all valid resting readings of both visits (all but those after the exercise bike) | the 15 to 27 seconds recorded with this reading |
 
+For the supporting question in Seoul the schedule is that of Boston with 15 instead of 60 minutes.
+
 If “sitting, arm in the lap” is missing: “sitting, arm up”, then “sitting, arm down”, then the first valid reading of daily life.
 
 **13. Unit of analysis, who counts, expected number.** The unit is the person.
@@ -102,7 +104,7 @@ If a group turns out smaller, it is judged all the same and the lower power is s
 **19. Statistical models.** The method is frozen; nothing in it depends on the locked people except the numbers that the 50 volunteers of Boston and of the two-visit group teach.
 
 1. *Network:* a convolutional network trained on surgery patients (VitalDB), PPG alone, three training runs averaged. For Aurora-BP all its weights were trained on with the cuff readings of the 200 development people. It does not change during the test.
-2. *Start level:* a linear formula of the five answers and the time of day (two harmonics, and a term for the study visit). In Boston, the average of the 50 volunteers.
+2. *Start level:* a linear formula of the five answers and the time of day (two harmonics, and a term for the study visit). For question 2 it was learned from the development people, for question 3 it is learned from the 50 volunteers of that group. In Boston, where the answers are not known, it is the average of the 50 volunteers.
 3. *Personal model:* 120 Gaussian process experts, 108 that follow the pressure and 12 that keep the last reading. Fourteen numbers of the place come from the volunteers. After each own reading the experts that predicted it well gain weight.
 4. *Range:* a 90% range whose width was corrected on volunteers. A number is shown only if its lower end is at least 90 mmHg and it is at most 25 mmHg wide to each side. The display does not touch the three main questions: every estimate counts.
 
@@ -115,7 +117,7 @@ If a group turns out smaller, it is judged all the same and the lower power is s
 | 1: 376 used patients, on whom the settings were chosen | −0.99 (−1.24 to −0.75) | −1.09 (−1.35 to −0.84) | 7.2% (8.7%) |
 | 1: 349 other used patients, after 50 others had taught the place | −1.35 (−1.67 to −1.05) | −1.43 (−1.73 to −1.14) | 4.9% (9.1%) |
 | 2: 194 people with the worn sensor | −1.07 (−1.32 to −0.81) | −3.55 (−4.02 to −3.07) | 5.2% (10.8%) |
-| 3: 189 people at rest in both study visits | −0.03 (−0.15 to +0.10) against the simple guess | – | – |
+| 3: 189 people at rest in both study visits, after 50 others had taught the group (diastolic: −0.36, −0.66 to −0.06) | −0.06 (−0.18 to +0.05) against the simple guess | – | – |
 
 Differences of the systolic error in mmHg with 95% intervals; negative means that the model is better.
 
@@ -124,9 +126,9 @@ Differences of the systolic error in mmHg with 95% intervals; negative means tha
 | Question | People | Spread of the gain between people (SD) | Half width of the interval | True gain that is found in 4 of 5 cases |
 | --- | --- | --- | --- | --- |
 | 1, against the best simple rule | 2,000 | 3.0 | 0.16 | 0.22 |
-| 2, against the best simple rule | 338 | 1.9 | 0.24 | 0.33 |
+| 2, against the best simple rule | 338 | 1.9 | 0.25 | 0.34 |
 | 2, against the last reading kept | 338 | 3.4 | 0.45 | a true gain of 0.75 meets the second part of the rule in 91% of cases |
-| 3, against the simple guess | 616 | 0.87 | 0.08 | 0.11 |
+| 3, against the simple guess | 616 | 0.7 to 1.4 (four repeats) | 0.07 to 0.14 | 0.09 to 0.19 |
 
 All in mmHg. Question 3 can therefore find a gain that is too small to be of use to a person. A “yes” there is an answer about the signal. The device would show a number without an own reading only if the gain is at least 0.5 mmHg as well.
 
