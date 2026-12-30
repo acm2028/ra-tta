@@ -119,7 +119,7 @@ The final run, rehearsed on people whom we may use (none of these has opened a l
 | `ra-tta-exp2-comparison-rehearsal`, `ra-tta-exp2-change-rehearsal` | `45_comparison_again.py` and `48_when_things_change.py` with `EXP2_GIVEN=1 EXP2_SMALL=1,1,49`: they judge the comparison methods and the changes on the tested people | the same | @@ |
 | `ra-tta-exp2-steps-rehearsal` | `67_locked_steps.py`: arm position and steps for that comparison | the same | 12 min |
 | `ra-tta-exp2-question-3-rehearsal` | `62_locked_two_visits.py`: main question 3 | Aurora-BP, two visits | 3 min |
-| `ra-tta-exp2-boston-rehearsal`, `ra-tta-exp2-boston-judge-rehearsal` | `63_boston_data.py`, `64_judge_boston.py`: main question 1 | Boston | 16 and 6 min |
+| `ra-tta-exp2-boston-rehearsal`, `ra-tta-exp2-boston-judge-rehearsal` | `63_boston_data.py`, `64_judge_boston.py`: main question 1 | Boston | 16 and 7 min |
 | `ra-tta-exp2-seoul-rehearsal`, `ra-tta-exp2-seoul-judge-rehearsal` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting question on fast changes | Seoul | 6 and 2 min |
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each

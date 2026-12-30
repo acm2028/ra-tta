@@ -763,6 +763,12 @@ I went through the list of supporting results in the registration (answer 24) an
 - **The text of answer 24 was too general.** It now says which result is given for which group.
 - `64_judge_boston.py` with `EXP2_PLACE=Seoul` (`ra-tta-exp2-seoul-judge-rehearsal` v2, 5 min, commit 5f609e2, `results/seoul_judge_rehearsal.txt`): the main answer is that of version 1 to the last digit. The new lines, on training patients of the network and therefore without meaning for the paper: one expert has a lower
   error (17.58 against 18.08 mmHg) but 10.7% instead of 6.8% of the people get worse; the mixed model 17.81 mmHg and 14.9%.
+- `64_judge_boston.py` (`ra-tta-exp2-boston-judge-rehearsal` v2, 6 min, commit 5f609e2, `results/final_run_boston_rehearsal.txt`) on the 349 used patients: the main answer is that of version 1 to the last digit, and the lines "1, 2, 3, 5 at the start", which were empty in version 1, are filled.
+  - **The mixed model fails in hospital:** 11.45 against 10.73 mmHg (+0.72, 0.47 to 0.98), and 19.2% instead of 4.9% of the people get worse than with the last reading kept. Own average pulled to the start level: 11.76 and 21.5%. Both give every old reading the same weight. On the worn sensor the mixed model was only
+    0.18 mmHg behind.
+  - **One expert, a correction:** 10.71 mmHg, 6.9% instead of 4.9% of the people get worse. The 14.6 and 14.8% of `36_experts_in_icu.py` count a person whose systolic OR diastolic value is worse, these 6.9% the systolic value alone, as in the registered rule. I had written both kinds of shares side by side without saying so; plan, change
+    list and paper now name the definition. The decision (120 experts stay) followed the rule that was written down before, and stays.
+  - Without the pulse +0.26 (0.17 to 0.34), without personal weights +0.04 (-0.02 to 0.09), nobody of the new place teaches +0.74 (0.44 to 1.04) and 21.2% worse.
 - `67_locked_steps.py`, rehearsal (`ra-tta-exp2-steps-rehearsal` v1, 12 min, commit 37a93dd, `results/steps_rehearsal.txt`): **passes,** exactly the numbers of `38b_arm_and_steps.py`.
 - `70_paper_figures.py` draws the two result figures of the paper from the printed totals in `results/`; the locked runs of 45 and 48 print the same tables, so the same code will draw them.
 
