@@ -285,7 +285,9 @@ def learn_range(who, n, age, ratio):
     tau, N, k = min(.9 * (1 + 1 / len(np.unique(who))), .99), len(z), A.shape[1]
     s = linprog(np.r_[np.zeros(k), tau * w, (1 - tau) * w], A_eq=hstack([A, speye(N), -speye(N)]).tocsr(), b_eq=z, bounds=[(-3, 3)] * k + [(0, None)] * (2 * N), method="highs")
     b = s.x[:k] if s.status == 0 else np.zeros(k)
-    return lambda n, age: np.maximum(1., np.exp(line(n, age) @ b))
+    factor = lambda n, age: np.maximum(1., np.exp(line(n, age) @ b))
+    factor.numbers = b
+    return factor
 
 
 # ------------------------------------------------------------------ 6. what a person could do without us
