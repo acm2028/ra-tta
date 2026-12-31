@@ -800,6 +800,18 @@ I went through the list of supporting results in the registration (answer 24) an
 - **The code is the registered one:** since commit f1de10a, from which the attached file was made, no script has changed; only `scripts/lib/registration_answers.py`, which writes the answers for the form, came in addition.
 - **What runs now, each group once, in the settings of the README:** 63 in four parts one after another (Boston, about 10 hours), 61 (question 2), 62 (question 3); then 64 (question 1), 66 and 64 (Seoul), 65, 67, 45, 48 (comparison methods and changes, for information). The rules stand in the registration, answers 4, 13, 19 and 22, and are printed at the top of every log. A run that stops for a technical reason before a result is started again unchanged, and this is written down here.
 
+## 2027-01-01, 00:50 IST: question 2 stopped for a technical reason, before any estimate
+
+- `61_locked_24_hours.py`, locked run (`ra-tta-exp2-question-2-locked` v2, commit c01d9bc). List, frozen numbers and networks have the registered fingerprints. **It stopped after 15 seconds, while the table was read:** `ValueError: time data "2018-01-01 13:27:20" doesn't match format "%y-%m-%d %H:%M:%S"`. No
+  pressure was estimated, no error calculated, nothing printed. (Version 1 of this notebook was only saved to compare its text with the registered script; the script was not started.)
+- **Reason:** `exp2raw.table()` asks whether *every* line has a year with four digits. A line without a time stamp makes the answer no, and then all times are read in the wrong form. The code of experiment 1 asked only the lines that have a time. None of the 200 development people has such a line, so no
+  rehearsal could show it.
+- **Rule for the repair, written before anything is counted:** (1) lines without a time stamp are taken out of the table before it is read; nothing else changes. A reading without a time cannot be placed in the schedule. (2) `71_lines_without_time.py` counts these lines and how many of them hold a valid
+  cuff reading; the numbers are reported. (3) On the development people the repaired road must give the rehearsal of 61 again to the last digit.
+- **The registration says "started again unchanged", and that would stop at the same place.** So the repair is a deviation, and by the plan (end of section 12) it needs a dated update of the public registration before anybody looks at a result. The student has to file it. Question 2 waits for this; all other
+  runs go on.
+- 66 (Seoul, data only) was started together with the main questions, although its heading says "after the main questions". It prints counts and no pressure; its judge (64 with `EXP2_PLACE=Seoul`) still runs only after the three main answers are known.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
