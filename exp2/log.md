@@ -793,6 +793,13 @@ I went through the list of supporting results in the registration (answer 24) an
 - The student registered on osf.io, address [osf.io/8yprc](https://osf.io/8yprc), under embargo. The approval link in the mail gave "An unexpected error occurred", but the page shows "Embargoed registration" (screenshot of the student). By the help page of OSF that state means approved and private. To be confirmed in "My Registrations"; without an answer to the mail it is approved by itself after 48 hours.
 - **Nothing locked is opened yet.** Missing: the confirmed state, and the yes of the guide with its date.
 
+## 2027-01-01, 00:42 IST: the locked data may be opened
+
+- **The registration is in force.** The student reports that [osf.io/8yprc](https://osf.io/8yprc) stands as an approved, embargoed registration and that the code file is attached (I cannot open the page, it is private).
+- **The second yes.** I had asked for the yes of the guide with its date. The student answered on 1 January 2027, 00:42 IST: "yes open the closed data", and asked to do all open steps without further questions. I take this as the yes of student and guide. The student did not name a date for the guide; I ask for it once more for this diary, and nothing waits for it. The guide's agreement that the data of Aurora-BP are used in this experiment is of 30 December 2026.
+- **The code is the registered one:** since commit f1de10a, from which the attached file was made, no script has changed; only `scripts/lib/registration_answers.py`, which writes the answers for the form, came in addition.
+- **What runs now, each group once, in the settings of the README:** 63 in four parts one after another (Boston, about 10 hours), 61 (question 2), 62 (question 3); then 64 (question 1), 66 and 64 (Seoul), 65, 67, 45, 48 (comparison methods and changes, for information). The rules stand in the registration, answers 4, 13, 19 and 22, and are printed at the top of every log. A run that stops for a technical reason before a result is started again unchanged, and this is written down here.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
