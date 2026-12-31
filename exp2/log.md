@@ -823,6 +823,15 @@ I went through the list of supporting results in the registration (answer 24) an
   91.2% and a number is shown at 92% of the moments. People at rest, two visits a day apart: here the reading itself is already hard to beat.
 - Groups, without claims: the gain is seen in light skin (568 people, -0.21, -0.32 to -0.09) and not in dark skin (49 people, +0.25, -0.13 to +0.65). Too few people to say whether the pulse helps less there; it has to be named in the paper.
 
+## 2027-01-01, 01:10 IST: the repair for question 2 is checked
+
+- **The count** (`71_lines_without_time.py`, `ra-tta-exp2-lines-without-time` v2; v1 had missed the path of the shared code): of the 17,601 lines of the 348 locked people fewer than 10 have no time stamp, on fewer than 10 people; some of them hold a valid cuff reading, none has a pulse recording. Development people: none of
+  10,032 lines.
+- **The repair:** `72_take_out_lines_without_time.py` writes the table without these lines and hands it to the registered script by its setting `EXP2_TSV`. `61_locked_24_hours.py` and all its libraries are the registered ones, to the letter. `bundle.py` can now put such a text in front of a script (`BEFORE=`); packed without it, every file comes
+  out as before.
+- **Rule (3) is met:** on the development people (`ra-tta-exp2-question-2-repair-check` v1, commit 4143a9b, `results/question_2_repair_check.txt`) every printed digit of the rehearsal and the fingerprints of schedule and estimates are the same.
+- **Technical trial on the 348** (`73_stop_before_the_errors.py`, `ra-tta-exp2-question-2-trial`): the same road up to the stored estimates and their fingerprint, then it stops; no error is calculated or printed. So one update of the registration is enough, and it can name the fingerprint of all estimates before any error exists.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
