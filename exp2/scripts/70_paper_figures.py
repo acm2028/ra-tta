@@ -2,7 +2,8 @@
 
 draw_methods(LOG of 45_comparison_again.py, PNG): every other method against the model, average error and people who get worse, with 95% intervals.
 draw_changes(LOG of 48_when_things_change.py, PNG): the model against the best simple rule in 16 situations, and the share of readings inside its 90% range.
-The locked runs of 45 and 48 (EXP2_GIVEN=1) print the same tables, so the same code draws them."""
+The locked runs of 45 and 48 (EXP2_GIVEN=1) print the same tables, so the same code draws them.
+draw_two_groups(LOG of 45, LOG of 64_judge_boston.py): the figure of the journal version, both groups side by side, with the share of people who get worse in numbers."""
 import re
 
 import matplotlib.pyplot as plt
@@ -111,4 +112,56 @@ def draw_changes(log):
     a.axvline(0, color=INK, lw=.9, zorder=1); b.axvline(90, color=INK, lw=.9, zorder=1)
     a.set_xlim(-3.4, 1.); a.set_xticks([-3, -2, -1, 0, 1])
     b.set_xlim(22, 103); b.set_xticks([30, 50, 70, 90])
+    return fig
+
+
+# ------------------------------------------------------------------ the journal version: worn sensor and intensive care side by side
+BOTH = [("Simple rules", [("last reading kept", None, "Last reading kept"), ("mean of the last three", None, "Mean of the last three"), ("own average", None, "Own average"), ("own average and time of day", None, "Own average and time of day")]),
+        ("Other learning methods", [("boosting that knows the age of the reading", None, "Gradient boosting"), ("linear mixed model with the signal", "linear mixed model with the signal", "Linear mixed model"),
+                                    ("last layer fine-tuned on own readings", None, "Last layer fine-tuned"), ("whole network taught by the own readings", None, "Whole network trained")]),
+        ("The model with one part changed", [("the method without any signal", "without the pulse signal", "Without the pulse"), ("the method with a step counter instead of the pulse", None, "Arm position and steps for the pulse"),
+                                            ("the method with a network updated without true readings", None, "Network updated without true readings"), ("without personal weights", "without personal weights", "Without personal weights"),
+                                            ("one expert, one trust for everybody", "one expert, one trust for everybody", "One expert instead of 120"),
+                                            (None, "nobody of the new place teaches (numbers of the surgery patients)", "No volunteers of the new place")])]
+SIMPLE = {"last reading kept": 3, "mean of the last three": 4, "own average": 5}                                    # columns of the main table of 64
+
+
+def hospital(log):
+    """From the log of 64_judge_boston.py: version -> (difference with interval, share of people who get worse or None)."""
+    out = {r[0]: (gap(r[1]), r[3]) for r in table(log, "Other versions on the schedule")}
+    row = table(log, "SBP: mean error in mmHg")[0]
+    return out | {k: (gap(row[c]), None) for k, c in SIMPLE.items()}
+
+
+def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
+    """a: people with the worn sensor; b: intensive care. Dots: mean error minus that of the model, with 95% intervals; numbers at the right: share of people who get worse."""
+    T = {r[0]: r for t in ("1. Other kinds of methods", "2. Other versions of the method") for r in table(worn, t)}
+    H = hospital(icu)
+    heads, rows, low = places([(n, k) for n, k in BOTH], room=1.15)
+    fig, axes = plt.subplots(1, 2, figsize=(width, height), gridspec_kw={"wspace": .27, "left": .285, "right": .925, "top": .9, "bottom": .115})
+    left = across(fig.transFigure, axes[0].transData)
+    for (y0, name), ys, (_, items) in zip(heads, rows, BOTH):
+        axes[0].text(.004, y0, name, transform=left, ha="left", va="center", fontweight="bold", fontsize=8)
+        for y, (w, h, label) in zip(ys, items):
+            axes[0].text(.016, y, label, transform=left, ha="left", va="center", fontsize=8)
+            h = h or (w if w in SIMPLE else None)
+            for ax, v, share in ((axes[0], gap(T[w][1]) if w else None, (T[w][5] or None) if w else None), (axes[1], *(H.get(h, (None, None)) if h else (None, None)))):
+                side = across(ax.transAxes, ax.transData)
+                if v:
+                    bars(ax, y, v)
+                else:
+                    ax.text(.985, y, "not tested", transform=side, ha="right", va="center", fontsize=7, color=SOFT)
+                if share:
+                    ax.text(1.115, y, share, transform=side, ha="right", va="center", fontsize=8)
+    for ax, title, own in ((axes[0], f"a  Worn sensor, {n_worn} people", T["the method"][5]), (axes[1], f"b  Intensive care, {n_icu} people", H["the method"][1])):
+        quiet(ax, heads, rows, low)
+        ax.axvline(0, color=INK, lw=.9, zorder=1)
+        ax.set_xlabel("method minus model (mmHg)", fontsize=8)
+        ax.tick_params(labelsize=7.5)
+        ax.set_title(title, loc="left", fontsize=8.5, fontweight="bold", pad=13)
+        side = across(ax.transAxes, ax.transData)
+        ax.text(1.115, 1.15, "harmed", transform=side, ha="right", va="center", fontsize=7.5, color=SOFT)
+        ax.text(1.115, 0, own, transform=side, ha="right", va="center", fontsize=8, fontweight="bold")
+        ax.text(.985, 0, "the model", transform=side, ha="right", va="center", fontsize=7.5, color=SOFT)
+        ax.set_xlim(-.6, 4.6); ax.set_xticks([0, 1, 2, 3, 4])
     return fig

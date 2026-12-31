@@ -832,6 +832,12 @@ I went through the list of supporting results in the registration (answer 24) an
 - **Rule (3) is met:** on the development people (`ra-tta-exp2-question-2-repair-check` v1, commit 4143a9b, `results/question_2_repair_check.txt`) every printed digit of the rehearsal and the fingerprints of schedule and estimates are the same.
 - **Technical trial on the 348** (`73_stop_before_the_errors.py`, `ra-tta-exp2-question-2-trial`): the same road up to the stored estimates and their fingerprint, then it stops; no error is calculated or printed. So one update of the registration is enough, and it can name the fingerprint of all estimates before any error exists.
 
+## 2027-01-01, 01:18 IST: every estimate for question 2 is stored, no error exists yet
+
+- **The technical trial went through** (`ra-tta-exp2-question-2-trial` v1, 7 min, commit 5da4435, `results/locked_question_2_trial.txt`): all 348 people have a stream, 342 have at least 8 valid readings in daily life and are judged (338 were expected), median 35 readings, 92.1% with a readable pulse. It stopped on purpose before the first error.
+- **Fingerprint of all estimates: `db4202abbdf26fd0b69548022b315d22de31a593810140fdca06a0ada34d2af9`;** of the teaching and judging readings on the schedule: `b10d774a4a4275c2a1e606b16c0d4a532cc44006ff5fc915f30ddf949f845212`. The locked run must give both again.
+- The text for the update of the registration is written (`registration-update-1.txt`) and sent to the student. Question 2 runs as soon as the update is submitted.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

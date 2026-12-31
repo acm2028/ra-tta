@@ -1,0 +1,18 @@
+commit 5da4435; 61_locked_24_hours.py fd7c1af0db22; before it 72_take_out_lines_without_time.py dfbc4a5b1e40; before it 73_stop_before_the_errors.py 145550791fea; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2net.py 7c16d4c89bb5; exp2raw.py 81416af91af8; exp2report.py a5af4c3deccf; exp2lib.py 35a39ce47332; EXP2_WHO=locked; EXP2_REGISTERED=https://osf.io/8yprc; EXP2_SECOND_YES=2027-01-01 student: yes open the closed data (asked for the yes of student and guide); EXP2_FROZEN_SHA=7c6e18073f22bfbb4f05c0cca269558aaae3bf04c3f316f1bf760cfe30ba90bc; EXP2_NETWORKS_SHA=fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f
+measurement table: 27628 lines kept, 5 lines without a time stamp taken out
+TECHNICAL TRIAL: this run stops before the first error is calculated
+MAIN QUESTION 2 (plan, sections 2, 6 and 11). "Yes" needs all three, systolic, one value per person:
+1 a lower error than the best simple rule, 'own average and time of day', with an interval below 0;
+2 an error at least 0.5 mmHg lower than with the last reading kept, with an interval below 0;
+3 people who get more than 2 mmHg worse than with the last reading kept: at most 5 points more than chance alone would give.
+Judged are all people with at least 8 valid readings in daily life. The level of the interval (98.333, 97.5 or 95%) follows from Holm's correction over the three main questions.
+
+Aurora-BP, 24 hours, locked people: opened once. Registration: https://osf.io/8yprc. Second yes: 2027-01-01 student: yes open the closed data (asked for the yes of student and guide).
+people: 348, list a5eb4b8ee2a49675e2041a40e0f8a55bb2d930a6006db702136ecbdd407eeee1
+frozen numbers 7c6e18073f22bfbb4f05c0cca269558aaae3bf04c3f316f1bf760cfe30ba90bc
+final networks fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f
+[ 406 s] 348 people, 348 with a stream, 342 with at least 8 valid readings in daily life (they are judged); readings in daily life 11189, per judged person median 35; with a readable pulse 92.1%
+fingerprint of the teaching and judging readings: schedule b10d774a4a4275c2a1e606b16c0d4a532cc44006ff5fc915f30ddf949f845212; 1 at the start 945152fd56f76a892f475d08fa4f35063c5994edf9c8a616888aad7a6bfaa788; 2 at the start 35eabc96e53a433a9925a80435e6ab7fb336b93b6d07ccf13163794865f83556; 3 at the start 88a3f3c4f562553c90a691224c8afdc4138d10c41cbfcfa3d2fac2a1a0dacb26; 5 at the start dd67063c30a40d80305ed93dd4e47debbc77ac6a8fb66896c454e0ae253c0141; no own reading e3082fd96951f4bcb7e31aaf068e314d2ecc689a3ff6b37ed6765bb3bf813c9e
+every estimate is stored before the first error is calculated: db4202abbdf26fd0b69548022b315d22de31a593810140fdca06a0ada34d2af9
+
+TECHNICAL TRIAL: every estimate is stored, no error has been calculated. Stopped on purpose.
