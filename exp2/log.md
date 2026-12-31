@@ -788,6 +788,11 @@ I went through the list of supporting results in the registration (answer 24) an
 - **The answers were compared with the official list of fields of the form** (`website/project/metadata/secondary-data.json` in the public code of OSF). All 24 fields have an answer; our number 7 fills "Data identifiers", number 6 "Data access". Files can be attached at "Data collection procedures", "Codebook" and "Manipulated variables"; the code goes to "Codebook".
 - `scripts/lib/registration_answers.py` writes the answers as plain text, one block for each field, because the form does not show tables. Only the layout and the references between fields differ from `REGISTRATION.md`. The 25 answers, the code file and its fingerprint are unchanged.
 
+## 2026-12-31, 23:05 IST: the registration exists
+
+- The student registered on osf.io, address [osf.io/8yprc](https://osf.io/8yprc), under embargo. The approval link in the mail gave "An unexpected error occurred", but the page shows "Embargoed registration" (screenshot of the student). By the help page of OSF that state means approved and private. To be confirmed in "My Registrations"; without an answer to the mail it is approved by itself after 48 hours.
+- **Nothing locked is opened yet.** Missing: the confirmed state, and the yes of the guide with its date.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
