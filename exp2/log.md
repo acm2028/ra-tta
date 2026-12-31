@@ -838,6 +838,13 @@ I went through the list of supporting results in the registration (answer 24) an
 - **Fingerprint of all estimates: `db4202abbdf26fd0b69548022b315d22de31a593810140fdca06a0ada34d2af9`;** of the teaching and judging readings on the schedule: `b10d774a4a4275c2a1e606b16c0d4a532cc44006ff5fc915f30ddf949f845212`. The locked run must give both again.
 - The text for the update of the registration is written (`registration-update-1.txt`) and sent to the student. Question 2 runs as soon as the update is submitted.
 
+## 2027-01-01, 01:30 IST: state for the night
+
+- Boston part 1 of 4 runs since 00:46; the next check stands for 03:10, then part 2 follows. Seoul is being read since 00:49.
+- Question 2 waits for the update of the registration (the student files it). Everything that needs question 2 (65, 67, 45, 48) waits as well.
+- `paper/experiment-2-paper-8-pages.tex`: the paper in the two-column form of the IEEE, 5 pages without the results of questions 1 and 2, so about 3 pages are left for them. `70_paper_figures.py` has the figure for both groups side by side; `74_three_answers.py` applies Holm's correction to the three printed answers.
+- The preprint of Hara and others (2026) has now been read in full: funded by the maker of the device, 53 patients, no comparison with a guess from age and body size, data not public. The paper says so.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
