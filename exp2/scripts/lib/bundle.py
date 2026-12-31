@@ -2,7 +2,7 @@
 The shared code alone, as two notebooks that only write it out: python exp2/scripts/lib/bundle.py --shared FOLDER
 
 A notebook cannot read this private repository, so the shared code travels inside the script. If the text would be longer than Kaggle's interface takes, the script reads the shared code from the two
-notebooks ra-tta-exp2-shared-1 and -2 and checks the fingerprint of every file. The first lines of every log name the commit and the fingerprints, so each result can be traced to its code.
+notebooks ra-tta-exp2-shared-1 and -2 and checks the fingerprint of every file. BEFORE=FILE puts the text of another file of this folder in front of the script, which itself stays unchanged. The first lines of every log name the commit and the fingerprints, so each result can be traced to its code.
 Prints the path and the sha256 of the written file."""
 import hashlib
 import re
@@ -49,6 +49,7 @@ if sys.argv[1] == "--shared":
 
 script = Path(sys.argv[1])
 given = dict(v.split("=", 1) for v in sys.argv[3:] if "=" in v)       # settings such as EXP2_REPEATS=0,1; they stand in the first line of the log
+before = Path(given.pop("BEFORE")) if "BEFORE" in given else None
 libs, todo = [lib / "exp2method.py"], [script, lib / "exp2method.py"]
 while todo:                                                           # exp2lib.py is attached as a dataset of its own (ra-tta-exp2-code)
     for name in re.findall(r"^\s*import (exp2\w+)", todo.pop().read_text(), re.M):
@@ -56,7 +57,7 @@ while todo:                                                           # exp2lib.
         if name != "exp2lib" and v not in libs:
             libs.append(v); todo.append(v)
 base = lib / "exp2lib.py"
-stamp = f"{clean([script.resolve(), *libs, base])}; {script.name} {sha(script)[:12]}; " + "; ".join([f"{v.name} {sha(v)[:12]}" for v in (*libs, base)] + [f"{k}={v}" for k, v in given.items()])
+stamp = f"{clean([script.resolve(), *libs, base] + ([before.resolve()] if before else []))}; {script.name} {sha(script)[:12]}; " + (f"before it {before.name} {sha(before)[:12]}; " if before else "") + "; ".join([f"{v.name} {sha(v)[:12]}" for v in (*libs, base)] + [f"{k}={v}" for k, v in given.items()])
 head = f"# built by exp2/scripts/lib/bundle.py; {stamp}\nfrom pathlib import Path as _P\n_P('/tmp/exp2_method').mkdir(exist_ok=True)\n"
 write = "".join(plain(v, "/tmp/exp2_method") for v in libs)
 if len(write) + len(script.read_text()) > 60000:
@@ -74,4 +75,4 @@ if not _f or _h.sha256(_P(_f[0]).read_bytes()).hexdigest()[:16] != {sha(base)[:1
     raise SystemExit("exp2lib.py: the attached code is not that of this commit")
 """
 set_ = f"import os as _os; _os.environ.update({given!r})\n" if given else ""
-save(script.stem + "".join("_" + re.sub(r"[^\w.-]", "", v)[:40] for v in given.values()) + ".py", f"{head}{write}{set_}print({stamp!r}, flush=True)\n\n{script.read_text()}")
+save(script.stem + "".join("_" + re.sub(r"[^\w.-]", "", v)[:40] for v in given.values()) + ".py", f"{head}{write}{set_}print({stamp!r}, flush=True)\n\n{before.read_text() + chr(10) if before else ''}{script.read_text()}")
