@@ -812,6 +812,17 @@ I went through the list of supporting results in the registration (answer 24) an
   runs go on.
 - 66 (Seoul, data only) was started together with the main questions, although its heading says "after the main questions". It prints counts and no pressure; its judge (64 with `EXP2_PLACE=Seoul`) still runs only after the three main answers are known.
 
+## 2027-01-01, 01:00 IST: MAIN QUESTION 3 is answered
+
+- `62_locked_two_visits.py`, locked run (`ra-tta-exp2-question-3-locked` v1, 13 min, commit c01d9bc, `results/locked_question_3.txt`). 673 people in the table, 6 of the public sample taken out, 50 teach, **617 are judged**, a median of 18 resting readings each, 97.6% with a readable pulse. Every estimate was
+  stored before the first error (fingerprint 3fe347ea...).
+- **The rule says yes, at every level of the correction:** without any own cuff reading the error of the person's average systolic pressure is 11.35 mmHg with the method and 11.52 with the simple guess: -0.17, 98.33% interval -0.31 to -0.04. Diastolic 7.99 against 8.39 (-0.39, 95% interval -0.53 to -0.26).
+- **What it means, said plainly:** the pulse knows a little about the usual pressure of a stranger, and it is worth a sixth of a mmHg. That is 1.5% of the error. The limit of change 10 for showing a number without an own reading was a gain of 0.5 mmHg, so **the device still asks for one reading first.** On the
+  development people the same gain was -0.06 (-0.18 to +0.05), so I had expected a no; both results fit a true gain of about 0.1 to 0.2 mmHg, for which this group was large enough.
+- For information: with one own reading the error of the later resting readings falls from 12.65 (simple guess) to 6.92 mmHg; there the method is as good as the last reading kept (6.90) and own average with time of day (7.00). With one reading a day old: 8.22 against 8.18 for the reading itself; the 90% range holds
+  91.2% and a number is shown at 92% of the moments. People at rest, two visits a day apart: here the reading itself is already hard to beat.
+- Groups, without claims: the gain is seen in light skin (568 people, -0.21, -0.32 to -0.09) and not in dark skin (49 people, +0.25, -0.13 to +0.65). Too few people to say whether the pulse helps less there; it has to be named in the paper.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
