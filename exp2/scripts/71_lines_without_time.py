@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path[:0] = ["/tmp/exp2_method"]
+sys.path[:0] = [os.environ.get("EXP2_LIB") or str(Path(glob.glob("/kaggle/input/**/exp2_code/exp2lib.py", recursive=True)[0]).parent), "/tmp/exp2_method"]
 import exp2method as M  # noqa: E402
 
 split = json.loads(Path(os.environ.get("EXP2_SPLIT") or glob.glob("/kaggle/input/**/exp2_worn/split.json", recursive=True)[0]).read_text())
