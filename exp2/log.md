@@ -845,6 +845,13 @@ I went through the list of supporting results in the registration (answer 24) an
 - `paper/experiment-2-paper-8-pages.tex`: the paper in the two-column form of the IEEE, 5 pages without the results of questions 1 and 2, so about 3 pages are left for them. `70_paper_figures.py` has the figure for both groups side by side; `74_three_answers.py` applies Holm's correction to the three printed answers.
 - The preprint of Hara and others (2026) has now been read in full: funded by the maker of the device, 53 patients, no comparison with a guess from age and body size, data not public. The paper says so.
 
+## 2027-01-01, 03:12 IST: Boston part 1 of 4 and Seoul are read (counts only)
+
+- **Boston, part 1** (`ra-tta-exp2-boston-locked-1` v1, 2 h 14 min, `results/locked_boston_data_1.txt`): 2,152 people asked for, **691 count** with 18,034 cuff readings (median 26 each); 90% of the readings have a usable pulse just before; 37 people have an arterial line at three or more readings. Left out: 1,418 without an hour of
+  PPG together with a cuff, 43 with fewer than four readings. At this rate all four parts give about 2,700 people, more than the 2,000 that the plan expected.
+- **Seoul** (`ra-tta-exp2-seoul-locked` v1, 1 h 26 min, `results/locked_seoul_data.txt`): 2,351 people, **2,337 count** with 119,039 cuff readings (median 42 each, one about every 2.5 minutes), 98% with a usable pulse just before. The judge waits for the three main answers.
+- Boston part 2 was started at 03:12, after part 1 had ended (one part at a time, limit of physionet.org).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
