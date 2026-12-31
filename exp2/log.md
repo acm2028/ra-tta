@@ -781,6 +781,13 @@ I went through the list of supporting results in the registration (answer 24) an
 - **The numbers mean nothing:** the tested people are the same who taught every method. Boosting profits most from this (9.44 mmHg, with one reading 0.58 below the method), and the printed "RULE 1: must be thought over" is a result of it. In the locked run nobody who is tested has taught anything.
 - With this, every script that the registration names has been rehearsed on Kaggle.
 
+## 2026-12-31, evening: decisions of the student, and the steps on osf.io corrected
+
+- **Decisions (message of 31 December, 22:08 IST):** no change to the text of the registration for now; the department pays no fee, so the route is register, test, submit; the locked data may be opened **after** the registration; no waiver of an ethics committee. Still missing before any locked run: the address of the registration, and the yes of the guide with its date.
+- **The steps in the text were out of date.** OSF is closing its projects: no new ones since 16 November 2026, read-only from 19 February 2027. Registrations stay. The text now says: start from scratch at osf.io/registries/osf/new, no project.
+- **The answers were compared with the official list of fields of the form** (`website/project/metadata/secondary-data.json` in the public code of OSF). All 24 fields have an answer; our number 7 fills "Data identifiers", number 6 "Data access". Files can be attached at "Data collection procedures", "Codebook" and "Manipulated variables"; the code goes to "Codebook".
+- `scripts/lib/registration_answers.py` writes the answers as plain text, one block for each field, because the form does not show tables. Only the layout and the references between fields differ from `REGISTRATION.md`. The 25 answers, the code file and its fingerprint are unchanged.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

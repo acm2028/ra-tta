@@ -1,18 +1,29 @@
 # Experiment 2: text for the public registration
 
-> Copy of the working document (claude.ai, revision 11, 31 December 2026).
+> Copy of the working document (claude.ai, revision 12, 31 December 2026).
 
 This text fixes the three questions, the method and the rules before anybody opens the locked people. It follows the 25 fields of the form “Secondary Data Preregistration” on osf.io.
 
 ## What you do with this text
 
-1. Read it with your guide. Fill in the marked places: names, ORCID, ethics.
-2. Open osf.io and make a free account. Create a project with the title below, then choose “Registrations” and the form “Secondary Data Preregistration”.
-3. Copy each answer into its field and attach the zip file with the code.
-4. If your guide does not want the text to be seen before the preprint, choose an embargo. The date still counts.
-5. Send me the address of the registration and the second yes of both of you, with its date. The scripts of the locked runs refuse to work without these two.
+1. Read it with your guide. Fill in the names, ORCID and department under 2.
+2. Make a free account on osf.io in your own name and confirm the mail.
+3. Open [osf.io/registries/osf/new](https://osf.io/registries/osf/new). No project is needed: answer “No” to the question about an existing project. Choose the form “Secondary Data Preregistration” and create the draft.
+4. Copy the first page and the answers into the form. The plain text file with one block for each field is the easiest source. Attach the zip file with the code at the field “Codebook”.
+5. Read everything once more on the last page. Register, choose public or embargo, and submit.
+6. Approve the registration with the link in the mail from OSF. Without an answer it is approved by itself after 48 hours. Every administrator of the registration gets this mail and can also cancel.
+7. Send me the address of the registration and the yes of your guide, with its date. The scripts of the locked runs refuse to work without these two.
 
-**After step 4 nothing below may be changed, except by a dated amendment.**
+**After step 5 nothing below may be changed, except by a dated update that says why.** The attached file can never be exchanged.
+
+## The first page of the form
+
+- **Title:** the title under 1.
+- **Description:** Cuffless blood pressure devices need cuff readings of the wearer from time to time. We test one frozen model that works with no, one or many own cuff readings. Three questions are answered once, on people who had no part in its development: patients in intensive care (MIMIC-III, Boston) and people with a sensor worn on the forearm (Aurora-BP). Method, code and rules are fixed here before the test.
+- **Contributors:** you as administrator. Your guide by name and mail address, with “read” permission. An account is not needed.
+- **License:** CC-By Attribution 4.0 International.
+- **Subjects:** Biomedical Engineering and Bioengineering; Artificial Intelligence and Robotics.
+- **Tags:** blood pressure, cuffless, photoplethysmography, wearable, calibration, personalisation.
 
 ## Study information
 
@@ -173,5 +184,7 @@ The scripts of the locked runs calculate the fingerprints that concern them agai
 
 ## What is still open
 
-- Names, ORCID and the ethics statement. The data are public or shared under an agreement, and without names. Please ask your guide whether the university wants a waiver.
-- The route of publication. If your guide prefers a journal that reviews the plan first, this text is the core of that submission. It is then registered only after the journal has accepted the plan, and nothing locked may be opened before.
+- Names, ORCID and department under 2.
+- The yes of your guide, with its date.
+
+Decided on 31 December 2026: register now, run the locked tests, then submit to a journal without a fee. No change to the answers. No waiver of an ethics committee is asked for: the data were collected by others under their own approvals and carry no names, and the paper says so in one sentence.

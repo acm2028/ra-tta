@@ -2,20 +2,20 @@
 
 30 December 2026 · Chandra Manikanta
 
-> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 115), kept here so that the history of the plan stands in git.
+> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 125), kept here so that the history of the plan stands in git.
 > Changes since the approval: [CHANGES.md](CHANGES.md). Diary: [log.md](log.md).
 
 **One model follows blood pressure on a worn sensor for people with no, one or many cuff readings of their own, and says when it should not show a number.**
 
 **State on 30 December 2026: development is finished and the method is frozen.** On the 200 development people it has a lower error than the best simple rule and every other kind of method, and fewer people get worse. Without an own cuff reading it is no better than a simple guess (section 8). These are development people, so nothing is proven yet. **Next come the public registration, which you make in your own name, and the second yes of you and your guide.** Then every locked group is tested once. No owner of another dataset has answered so far; a set that arrives joins later (section 5).
 
-The text for the registration is written: [Experiment 2: text for the public registration](https://claude.ai/artifact/GuZgwYMxrzCKMvHX4KJyFS). It starts with the five steps on osf.io.
+The text for the registration is written: [Experiment 2: text for the public registration](https://claude.ai/artifact/GuZgwYMxrzCKMvHX4KJyFS). It starts with the seven steps on osf.io.
 
 | Who | What | Answer |
 | --- | --- | --- |
 | **You** | The random split of the 548 people of Aurora-BP into 200 for development and 348 locked, and the start of the work on the 200 | **Yes,** 30 December 2026 |
 | **Your guide** | The agreement for Aurora-BP covers this second experiment | **Yes,** 30 December 2026 |
-| **Your guide** | Can the department pay a publication fee? | Open. Needed before the registration, because it decides how the paper is published (section 14) |
+| **Your guide** | Can the department pay a publication fee? | No, 31 December 2026. So we register, test and then submit to a journal without a fee (section 14) |
 | **You and your guide** | The second yes: opening the locked people | Open on purpose. You are asked after the rules are registered |
 
 **Not part of the first two answers:** the 348 locked people, the 672 people of the two visits, Boston and Seoul. They stay closed until the rules are registered, and they need the second yes.
@@ -425,25 +425,25 @@ Two things stay fixed from today: who is locked, and that every version we try s
 
 | Answers | What the paper says | First choice |
 | --- | --- | --- |
-| 1 and 2 yes | One model for everybody: what each own cuff reading buys, how fast it ages, and when a watch must not show a number | npj Digital Medicine. It charges a fee |
+| 1 and 2 yes | One model for everybody: what each own cuff reading buys, how fast it ages, and when a watch must not show a number | IEEE Journal of Biomedical and Health Informatics: no fee up to 8 pages. npj Digital Medicine only if it waives its fee |
 | Only 1 or only 2 yes | The model helps in hospital but not in daily life, or the other way round. Where it does not help, a simple average does as well, shown on open data | IEEE Journal of Biomedical and Health Informatics. It has a route without a fee |
-| 1 and 2 no | How fast a cuff reading ages, and how many people a model makes worse | a journal that judges the method and not the direction of the result, such as PLOS ONE |
+| 1 and 2 no | How fast a cuff reading ages, and how many people a model makes worse | a journal that judges the method and not the direction of the result, and that has a route without a fee. Still to be found: PLOS ONE charges one |
 
 The answer to question 3, yes or no, is part of each of these papers.
 
-**The surest first paper is experiment 1.** Its draft is complete. It still needs the names, the ethics and funding statements, and your guide’s approval. It has 10 pages; cut to 8, it costs nothing at the IEEE journal. Submit it now, because experiment 2 builds on it.
+**The surest first paper is experiment 1.** Its draft is complete. It still needs the names, the ethics and funding statements, and your guide’s approval. It has 10 pages; cut to 8, it costs nothing at the IEEE journal. It waits until the locked results are known. Then we decide whether both experiments become one paper.
 
-**Two routes, to be chosen with your guide before the registration.** After that it is too late, because most journals that review the plan first ask that the authors have not had access to the data. For this reason the 672 people are not downloaded before the choice is made.
+**Of two routes, the usual one was chosen on 31 December 2026.** Once the locked data are open, the other route is closed, because most journals that review the plan first ask that the authors have not had access to the data.
 
 |  | Usual route | Plan first (Registered Report) |
 | --- | --- | --- |
 | Order | rules registered in public (OSF, free), locked test, then submission | the journal reviews the plan and accepts it in principle, then comes the locked test |
 | If the answers are “no” | a top journal will hardly take it | published all the same, if the plan was followed |
-| Where | npj Digital Medicine, IEEE | [Nature Communications](https://www.nature.com/ncomms/submit/registered-reports), [PNAS Nexus](https://academic.oup.com/pnasnexus/pages/registered-reports-guidelines), or a [JMIR journal](https://support.jmir.org/hc/en-us/articles/360003450852-What-is-a-Registered-Report) that the editor chooses |
+| Where | IEEE, or another journal with a route without a fee | [Nature Communications](https://www.nature.com/ncomms/submit/registered-reports), [PNAS Nexus](https://academic.oup.com/pnasnexus/pages/registered-reports-guidelines), or a [JMIR journal](https://support.jmir.org/hc/en-us/articles/360003450852-What-is-a-Registered-Report) that the editor chooses |
 | Data that exist already | no condition | the first two allow them only if the authors had no access before; JMIR marks the plan “data existing”. The 348 people would be shown beside the registered tests, and the editor must be told what was counted so far in Boston and Seoul |
 | Cost | none at IEEE up to 8 pages; pages 9 and 10 cost [250 US dollars each](https://embs.org/jbhi/prepare-and-submit-your-manuscript) | [JMIR](https://jmir.org/about-journal/article-processing-fees): 1,900 US dollars for the plan and 3,150 for the results in JMIR mHealth and uHealth. The other two charge fees as well |
 | Time | no waiting | some months between the freeze and the locked runs |
 
-**Suggestion:** ask your guide now whether the department can pay a fee. If yes, “plan first” is the safest way to a publication. If no, take the usual route. India’s national programme ONOS pays the fee for a list of leading open access journals, for students too, but only at its member institutions ([guidelines](https://www.onos.gov.in/public/docs/APC-Guidelines.pdf)). As far as we found, private universities are not members yet. Your library knows.
+**Reason:** the department does not pay a fee, and every journal we found for “plan first” charges one. India’s national programme ONOS pays the fee for a list of leading open access journals, for students too, but only at its member institutions ([guidelines](https://www.onos.gov.in/public/docs/APC-Guidelines.pdf)). As far as we found, private universities are not members yet. Your library knows.
 
 **On every route:** the TRIPOD+AI checklist, open code, a preprint on the day of submission, and an open statement on the use of AI tools, which journals ask for.

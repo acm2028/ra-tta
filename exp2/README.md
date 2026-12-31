@@ -31,6 +31,7 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | **The plan** (questions, method, people, statistics, stop rules) | [PLAN.md](PLAN.md) |
 | **Changes of the plan** since the approval, with reasons | [CHANGES.md](CHANGES.md) |
 | **The text of the public registration,** with fingerprints | [REGISTRATION.md](REGISTRATION.md) |
+| The same answers as plain text, one block for each field of the form | [registration-answers.txt](registration-answers.txt) |
 | Draft of the paper; places for the locked results are marked. Its two result figures: `scripts/70_paper_figures.py` | [paper/](paper/) |
 | Diary with dates, decisions and results | [log.md](log.md) |
 | The method as code: schedule, start level, experts, range, simple rules, statistics | [scripts/lib/exp2method.py](scripts/lib/exp2method.py) |
