@@ -852,6 +852,10 @@ I went through the list of supporting results in the registration (answer 24) an
 - **Seoul** (`ra-tta-exp2-seoul-locked` v1, 1 h 26 min, `results/locked_seoul_data.txt`): 2,351 people, **2,337 count** with 119,039 cuff readings (median 42 each, one about every 2.5 minutes), 98% with a usable pulse just before. The judge waits for the three main answers.
 - Boston part 2 was started at 03:12, after part 1 had ended (one part at a time, limit of physionet.org).
 
+## 2027-01-01, 05:45 IST: Boston part 2 of 4 is read (counts only)
+
+- `ra-tta-exp2-boston-locked-2` v1, 2 h 30 min, `results/locked_boston_data_2.txt`: 2,152 people asked for, **672 count** with 17,797 cuff readings (median 26 each), 90% with a usable pulse just before, 35 people with an arterial line at three or more readings. Parts 1 and 2 together: 1,363 people. Part 3 was started at 05:45.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
