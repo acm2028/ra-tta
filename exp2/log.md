@@ -860,6 +860,11 @@ I went through the list of supporting results in the registration (answer 24) an
 
 - `ra-tta-exp2-boston-locked-3` v1, 1 h 29 min, `results/locked_boston_data_3.txt`: 2,152 people asked for, **702 count** with 18,704 cuff readings (median 27 each), 91% with a usable pulse just before, 29 people with an arterial line at three or more readings. Parts 1 to 3 together: 2,065 people. Part 4 was started at 08:17.
 
+## 2027-01-01, 09:37 IST: the update of the registration is submitted, question 2 may run
+
+- The student writes at 09:37 IST: "update submitted" (text: `registration-update-1.txt`), and that the guide said yes to opening the closed data on **31 December 2026**. Both conditions of the plan are met.
+- **Question 2 runs now, once:** the registered script 61 with `72_take_out_lines_without_time.py` in front of it. It must give again the fingerprint of all estimates, `db4202ab...`, and of the teaching and judging readings, `b10d774a...`, which were written down at 01:18 IST, before any error existed.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
