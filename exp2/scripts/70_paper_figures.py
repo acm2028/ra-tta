@@ -135,10 +135,17 @@ def hospital(log):
     return out | {k: (gap(row[c]), worse.get(k)) for k, c in SIMPLE.items()}
 
 
-def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
-    """a: people with the worn sensor; b: intensive care. Dots: mean error minus that of the model, with 95% intervals; numbers at the right: share of people who get worse."""
+WHY = {"own average and time of day": "no clock", "the method with a step counter instead of the pulse": "no such sensor"}                  # why a method has no result in intensive care
+
+
+def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75, later=None):
+    """a: people with the worn sensor; b: intensive care. Dots: mean error minus that of the model, with 95% intervals; numbers at the right: share of people who get worse.
+    later: log of 80_boston_rivals.py with the methods that were added in intensive care after the answers; their numbers carry a star."""
     T = {r[0]: r for t in ("1. Other kinds of methods", "2. Other versions of the method") for r in table(worn, t)}
-    H = hospital(icu)
+    H, new = hospital(icu), {}
+    if later:
+        new = {r[0]: (gap(r[1]), r[3] + "*") for r in table(later, "Other versions on the schedule") if r[0] not in H and r[0] != "the method"}
+        H |= new
     heads, rows, low = places([(n, k) for n, k in BOTH], room=1.15)
     heads, rows, low = [(y - 1.1, n) for y, n in heads], [[y - 1.1 for y in v] for v in rows], low - 1.1            # the first line belongs to the model itself
     fig, axes = plt.subplots(1, 2, figsize=(width, height), gridspec_kw={"wspace": .27, "left": .295, "right": .925, "top": .9, "bottom": .115})
@@ -148,13 +155,13 @@ def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
         axes[0].text(.004, y0, name, transform=left, ha="left", va="center", fontweight="bold", fontsize=8)
         for y, (w, h, label) in zip(ys, items):
             axes[0].text(.016, y, label, transform=left, ha="left", va="center", fontsize=8)
-            h = h or (w if w in SIMPLE else None)
+            h = h or (w if w in SIMPLE or w in new else None)
             for ax, v, share in ((axes[0], gap(T[w][1]) if w else None, (T[w][5] or None) if w else None), (axes[1], *(H.get(h, (None, None)) if h else (None, None)))):
                 side = across(ax.transAxes, ax.transData)
                 if v:
                     bars(ax, y, v)
                 else:
-                    ax.text(.985, y, "not tested", transform=side, ha="right", va="center", fontsize=7, color=SOFT)
+                    ax.text(.985, y, WHY.get(w, "not tested") if ax is axes[1] else "not tested", transform=side, ha="right", va="center", fontsize=7, color=SOFT)
                 if share:
                     ax.text(1.115, y, share, transform=side, ha="right", va="center", fontsize=8)
     for ax, title, own in ((axes[0], f"a  Worn sensor, {n_worn} people", T["the method"][5]), (axes[1], f"b  Intensive care, {n_icu} people", H["the method"][1])):
