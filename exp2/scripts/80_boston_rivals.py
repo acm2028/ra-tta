@@ -81,7 +81,14 @@ def boost(x, z, w, setting):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    N = dict(np.load(find("exp2_boston_networks/networks.npz")[0]))
+    N = {}
+    for f in find("exp2_boston_networks/networks.npz"):               # one file, or the shares of several notebooks
+        for k, v in np.load(f).items():
+            if k.startswith("network_") and k in N:
+                N[k] = np.where(np.isnan(N[k]), v, N[k])
+            else:
+                assert k not in N or np.array_equal(N[k], v, equal_nan=True), k
+                N[k] = v
     off = np.r_[0, np.cumsum(N["n"])]
     P = []
     for i, (a, b) in enumerate(zip(off[:-1], off[1:])):

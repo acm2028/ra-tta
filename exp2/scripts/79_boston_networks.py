@@ -4,8 +4,9 @@
 2 The whole network trained on the own readings of each patient, as in personal() of exp2net.py: after every own reading it starts again from the frozen network, whose output is scaled to the place,
   learns the differences between the own readings (the level is not its business) and speaks until the next own reading comes. Learning rate and number of steps are chosen on the people who teach.
 
-It is done twice: taught by the 399 development patients and the 50 volunteers together, and by the 50 volunteers alone, each on its own graphics card where there are two. Nothing about the judged patients
-is printed."""
+It is done twice: taught by the 399 development patients and the 50 volunteers together, and by the 50 volunteers alone. Where there are two graphics cards, each takes every second person. The work can be
+divided over several notebooks: EXP2_WHO_TEACHES=449 or 50, EXP2_PART=1/2 and 2/2 for shares of the judged people, EXP2_FEATURES=0 if another notebook makes the features. 80_boston_rivals.py puts the files together.
+Nothing about the judged patients is printed."""
 import glob
 import os
 import sys
@@ -28,6 +29,7 @@ RATES, MARKS, EXTRA = N.TRIES_B, N.MARKS, (.5, 1, 2)                   # grids o
 TEACH, CHUNK, MOST = 50, int(os.environ.get("EXP2_CHUNK", 48)), int(os.environ.get("EXP2_MOST", 10 ** 6))
 ROOM = int(os.environ.get("EXP2_ROOM", 1200))                         # windows that are trained on at the same time; four times as many are only looked at
 TASK = os.environ.get("EXP2_WHO_TEACHES", "449,50").split(",")
+PART, PARTS = (int(v) for v in os.environ.get("EXP2_PART", "1/1").split("/"))
 say = lambda *a: print(f"[{time.time() - T0:6.0f} s]", *a, flush=True)
 find = lambda pat: sorted(glob.glob(f"{IN}/**/{pat}", recursive=True))
 
@@ -183,60 +185,76 @@ def features():
     return Z, W
 
 
-def work(card, names):
-    """Everything for some groups of teachers on one card (card -1: no card)."""
+def work(card, cards, meet):
+    """One process for each graphics card. Every one takes its share of the people; they meet after the settings have been tried, so that all choose from the errors of everybody who teaches."""
     global device, models
-    device = f"cuda:{card}" if card >= 0 else "cpu"
+    device = f"cuda:{card}" if CUDA else "cpu"
     models = [(e.to(device), h.to(device), mu, sd) for e, h, mu, sd in (X.load(s, IN) for s in range(3))]
-    if card <= 0:
+    share, tries = lambda who: who[card::cards], [(lr, k) for lr in RATES for k in MARKS]
+    if card == 0 and os.environ.get("EXP2_FEATURES", "1") == "1":
         Z, W = features()
         np.savez(OUT / "part_features.npz", features=Z, W=W)
-    for name in names:
+    for name in TASK:
         who = teachers[name]
         place = Place([P[i] for i in who])
-        say(f"{device}, taught by {len(who)}: slope of pressure on the network's value inside people, SBP {place.slope[0]:.2f}, DBP {place.slope[1]:.2f}; spread of pressure inside people {place.size[0]:.1f} and {place.size[1]:.1f} mmHg")
-        now, told, n = personal(who, place, RATES, MARKS)
-        say(f"taught by {len(who)}: {n} trainings for the people who teach, each with {len(RATES)} learning rates")
-        tries, err = [(lr, k) for lr in RATES for k in MARKS], {}
-        for c in range(len(tries)):
-            for k in EXTRA:
-                e = []
-                for i in who:
-                    judge = M.schedule("Boston", P[i]["t"])[1]
-                    if judge.any():
-                        e.append(np.abs(estimate(P[i], place, now[c], told[c], k) - P[i]["y"])[judge].mean(0))
-                err[c, k] = np.mean(e, 0)[0]
-        c, k = min(err, key=err.get)
-        say(f"taught by {len(who)}: SBP error on the schedule, people who teach: " + "; ".join(f"{tries[a][0]:g}, {tries[a][1]} steps, {q} added {v:.2f}" for (a, q), v in err.items()))
-        say(f"taught by {len(who)}: CHOSEN: learning rate {tries[c][0]:g}, {tries[c][1]} steps, {k} readings added")
-        now, told, n = personal(judged, place, [tries[c][0]], [tries[c][1]])
-        say(f"taught by {len(who)}: {n} trainings for the judged people")
-        est = np.concatenate([estimate(P[i], place, now[0], told[0], k) for i in judged])
-        np.savez(OUT / f"part_{name}.npz", **{f"network_{name}": est.astype(np.float32), f"chosen_{name}": np.array([tries[c][0], tries[c][1], k])})
+        if card == 0:
+            say(f"taught by {len(who)}: slope of pressure on the network's value inside people, SBP {place.slope[0]:.2f}, DBP {place.slope[1]:.2f}; spread of pressure inside people {place.size[0]:.1f} and {place.size[1]:.1f} mmHg")
+        now, told, n = personal(share(who), place, RATES, MARKS)
+        say(f"{device}, taught by {len(who)}: {n} trainings for its share of the people who teach, each with {len(RATES)} learning rates")
+        err = []
+        for i in share(who):
+            judge = M.schedule("Boston", P[i]["t"])[1]
+            if judge.any():
+                err.append([[np.abs(estimate(P[i], place, now[c], told[c], k)[:, 0] - P[i]["y"][:, 0])[judge].mean() for k in EXTRA] for c in range(len(tries))])
+        np.savez(OUT / f"tried_{name}_{card}.npz", err=np.array(err))                                                      # people, learning rate and steps, readings added
+        meet()
+        e = np.concatenate([np.load(f)["err"] for f in sorted(OUT.glob(f"tried_{name}_*.npz"))])
+        mean = e.mean(0)
+        c, a = np.unravel_index(mean.argmin(), mean.shape)
+        k = EXTRA[a]
+        if card == 0:
+            say(f"taught by {len(who)}: SBP error on the schedule, {len(e)} people who teach: " + "; ".join(f"{tries[u][0]:g}, {tries[u][1]} steps, {q} added {mean[u, v]:.2f}" for u in range(len(tries)) for v, q in enumerate(EXTRA)))
+            say(f"taught by {len(who)}: CHOSEN: learning rate {tries[c][0]:g}, {tries[c][1]} steps, {k} readings added")
+        mine = share(judged)
+        now, told, n = personal(mine, place, [tries[c][0]], [tries[c][1]])
+        say(f"{device}, taught by {len(who)}: {n} trainings for its share of the judged people")
+        np.savez(OUT / f"part_{name}_{card}.npz", people=np.array(mine), estimate=np.concatenate([estimate(P[i], place, now[0], told[0], k) for i in mine]).astype(np.float32), chosen=np.array([tries[c][0], tries[c][1], k]))
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    cards = 0 if "EXP2_CPU" in os.environ else len(glob.glob("/dev/nvidia[0-9]*"))                                    # counted without waking them, so that each process can open its own
+    CUDA = "EXP2_CPU" not in os.environ and len(glob.glob("/dev/nvidia[0-9]*"))                                       # counted without waking them, so that each process can open its own
+    cards = CUDA or int(os.environ.get("EXP2_CPU") or 1)              # EXP2_CPU=2: two processes without a card, for a test
     P, x, reading, total = people()
     windows, first = torch.tensor(x), np.searchsorted(reading, np.arange(total + 1))
     del x
     used, new = [i for i, d in enumerate(P) if d["who"] == "used"], [i for i, d in enumerate(P) if d["who"] == "locked"]
-    teachers, judged = {"449": used + new[:TEACH], "50": new[:TEACH]}, new[TEACH:]
-    say(f"{cards} graphics card(s): {len(used)} development patients, {TEACH} volunteers, {len(judged)} judged patients; {total} readings, {len(windows)} windows")
-    if cards > 1 and len(TASK) > 1:
-        many = [get_context("fork").Process(target=work, args=(c, TASK[c::2])) for c in range(2)]
+    teachers, judged = {"449": used + new[:TEACH], "50": new[:TEACH]}, new[TEACH:][PART - 1::PARTS]
+    say(f"{cards} process(es) on {'graphics cards' if CUDA else 'the processor'}: {len(used)} development patients, {TEACH} volunteers, {len(new) - TEACH} judged patients, {len(judged)} of them here; {total} readings, {len(windows)} windows")
+    if cards > 1:
+        meet = get_context("fork").Barrier(cards)
+        many = [get_context("fork").Process(target=work, args=(c, cards, meet.wait)) for c in range(cards)]
         for v in many:
             v.start()
-        for v in many:
-            v.join()
-        if any(v.exitcode for v in many):
-            raise SystemExit("one of the two cards stopped")
+        while any(v.is_alive() for v in many):
+            time.sleep(5)
+            if any(v.exitcode for v in many):
+                for v in many:
+                    v.terminate()
+                raise SystemExit("one of the cards stopped")
     else:
-        work(0 if cards else -1, TASK)
-    parts, save = sorted(OUT.glob("part_*.npz")), {}
-    for f in parts:
-        save |= dict(np.load(f))
+        work(0, 1, lambda: None)
+    parts, save = sorted(OUT.glob("part_*.npz")) + sorted(OUT.glob("tried_*.npz")), {}
+    for name in TASK:                                                 # all judged people in their order; people of another notebook's share stay empty
+        out = {i: np.full((len(P[i]["t"]), 2), np.nan, np.float32) for i in new[TEACH:]}
+        for f in sorted(OUT.glob(f"part_{name}_*.npz")):
+            D = np.load(f)
+            cut = np.cumsum([len(P[i]["t"]) for i in D["people"]])[:-1]
+            out |= dict(zip(D["people"].tolist(), np.split(D["estimate"], cut)))
+            save[f"chosen_{name}"] = D["chosen"]
+        save[f"network_{name}"] = np.concatenate([out[i] for i in new[TEACH:]])
+    if (OUT / "part_features.npz").exists():
+        save |= dict(np.load(OUT / "part_features.npz"))
     at = {"n": np.array([len(d["t"]) for d in P]), "used": np.array([d["who"] == "used" for d in P]), "place": np.array([d["place"] for d in P])}
     np.savez_compressed(OUT / "networks.npz", **at, **{k: np.concatenate([d[k] for d in P]) for k in ("t", "y", "m")}, **save)
     for f in parts:
