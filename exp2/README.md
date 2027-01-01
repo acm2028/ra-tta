@@ -165,8 +165,8 @@ After the answers (exploratory, not registered; the rules of each stand in [log.
 | `ra-tta-exp2-surgery-patients` v1 | `85_surgery_patients.py`: age, sex, body mass index and known high blood pressure of the surgery patients, from the open table of VitalDB | surgery | 1 min |
 | `ra-tta-exp2-frozen-numbers` v1 | `82_frozen_numbers.py`: the 14 numbers of every place, the start level and the range in plain units, for the supplement | no people | 1 min |
 | `ra-tta-exp2-boston-windows-used`, `-locked-1`, `-locked-2` | `77_boston_windows.py`: the pulse windows of the intensive care patients, read again from PhysioNet; every time, pressure and network value must be the stored one, and is | 399 development patients, 2,682 locked | 1.3, 2.5 and 2.7 h |
-| `ra-tta-exp2-boston-networks` (two graphics cards) | `79_boston_networks.py`: what the two comparison methods that change the network need | the same | |
-| `ra-tta-exp2-boston-rivals` | `80_boston_rivals.py`: gradient boosting, fine-tuned last layer, whole network trained, mixed model, on the 2,632 judged patients | the same | |
+| `ra-tta-exp2-boston-networks` v1 (two graphics cards) | `79_boston_networks.py`: what the two comparison methods that change the network need | the same | 78 min |
+| `ra-tta-exp2-boston-rivals` v1 | `80_boston_rivals.py`: gradient boosting, fine-tuned last layer, whole network trained, mixed model, on the 2,632 judged patients: all 0.33 to 0.84 mmHg worse than the model, and 9 to 17% of the patients harmed instead of 1.7% | the same | 1 min |
 
 `83_supplement.py` writes the supplement of the paper from the saved logs, `75_check_paper_numbers.py` checks the numbers of the paper against them.
 

@@ -1099,6 +1099,29 @@ experiment 1 keeps a copy. `85_surgery_patients.py` reads them for the 2,287 jud
 `77_boston_windows.py`, part 2 of 2 (`ra-tta-exp2-boston-windows-locked-2` v1, 2.7 hours, [results/boston_windows_locked_2.txt](results/boston_windows_locked_2.txt)): the other 1,341 patients found again with 35,609 readings and 91,049 windows, every number exactly the stored one. THE CHECK PASSES.
 So all 2,682 patients of main question 1 have their windows again. `79_boston_networks.py` (`ra-tta-exp2-boston-networks` v1, commit 0d2a959) runs since 21:48 on two graphics cards, about 1.5 hours. Then `80_boston_rivals.py` judges.
 
+## 2027-01-01, 23:29 IST: in intensive care every other learning method is less accurate than the model and harms more patients (EXPLORATORY)
+
+`79_boston_networks.py` (`ra-tta-exp2-boston-networks` v1, two graphics cards, 78 minutes, [results/boston_networks.txt](results/boston_networks.txt)) and `80_boston_rivals.py` (`ra-tta-exp2-boston-rivals` v1, 78 seconds,
+[results/boston_rivals.txt](results/boston_rivals.txt)). The checks hold: same people and readings (fingerprint `00b917ed...`), stored estimates of the model (`9515f2c9...`) give 10.20 mmHg and 1.7% again, 203,694 windows are all there, and the features give the stored value of the network
+again to 0.022 mmHg.
+
+| SBP, 2,632 patients of question 1 | Taught by 449 patients: minus the model (95%) | harmed | Taught by the 50 volunteers alone: minus the model (95%) | harmed |
+|---|---|---|---|---|
+| **The model (taught by 50)** | 10.20 mmHg | **1.7%** | 10.20 mmHg | **1.7%** |
+| Gradient boosting that knows the age of the readings | +0.33 (0.26 to 0.40) | 9.2% | +0.68 (0.61 to 0.75) | 12.0% |
+| Last layer fine-tuned on the own readings | +0.48 (0.40 to 0.55) | 14.5% | +0.57 (0.50 to 0.65) | 14.2% |
+| Whole network trained on the own readings | +0.52 (0.45 to 0.60) | 14.7% | +0.75 (0.67 to 0.83) | 17.0% |
+| Linear mixed model | +0.77 (0.69 to 0.84) | 16.8% | +0.84 (0.76 to 0.92) | 17.3% |
+| Own average pulled to the start level | +1.04 (0.95 to 1.12) | 18.8% | +1.10 (1.02 to 1.18) | 19.4% |
+
+"Harmed" = more than 2 mmHg worse than with the last reading kept.
+
+- **By the rule written down at 14:50, all intervals lie above 0, so the paper may say: more accurate than every other method tested in intensive care.** It says so as an exploratory result.
+- Boosting came closest. It is the only one of them that knows how old a reading is. All of them take the average of the own readings as their starting point, and in intensive care the pressure drifts.
+- Were the grids wide enough? They were those of the worn sensor, fixed before. The best amount of training for the whole network lies inside its grid (449 patients: 11.07 mmHg with 20 steps of the smallest learning rate, 11.24 with 5, 11.29 with 20 steps of the next one). Boosting chose the
+  largest number of trees and the fine-tuned methods the smallest number of readings added, so a wider search could gain a little there. The supplement says so. The mixed model here (+0.84, 17.3%) is the one of the registered run (+0.84, 17.5%) with a slightly other choice of its two numbers.
+- On the worn sensor nothing changes: there the same methods are within 0.2 mmHg of the model.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
