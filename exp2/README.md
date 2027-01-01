@@ -2,7 +2,7 @@
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
 and that the trust in each reading matters a lot (see [log.md](log.md)). **Status (1 January 2027): the rules were registered on 31 December 2026 (osf.io/8yprc, under embargo), each locked group was opened once, and
-all three main questions are answered with yes.** The results go into the paper now ([paper/](paper/)).
+all three main questions are answered with yes.** The supporting test in surgery is done as well, so no locked group is left. The results are in the paper ([paper/](paper/)).
 
 ## The locked tests (1 January 2027)
 
@@ -17,6 +17,8 @@ Systolic, mmHg, one value per person; intervals of 98.333%, the strictest level 
 | | | | last reading kept, 13.43 | -3.12 (-3.61 to -2.66) | |
 | | | 4.4% worse by more than 2 mmHg | by chance alone 10.8% | | |
 | 3 Worn, without any own cuff reading (Aurora-BP, error of the person's average) | 617 | **11.35** | guess from five answers and the clock, 11.52 | -0.17 (-0.31 to -0.04) | **yes,** too small to be useful |
+| Supporting, no rule: surgery, where pressure moves fast (Seoul) | 2,287 | **12.24** | last reading kept, 16.69 | -4.45 (-4.66 to -4.24) | far ahead, but this is the hospital where the network was trained |
+| | | 2.4% worse by more than 2 mmHg | by chance alone 12.2% | | |
 
 **Deviation from the registration:** the first locked run of question 2 stopped for a technical reason before any estimate; lines without a time stamp are now taken out first ([CHANGES.md](CHANGES.md), last row, and [registration-update-1.txt](registration-update-1.txt)).
 
@@ -147,9 +149,9 @@ The locked runs (each once, after the registration and the second yes):
 | `ra-tta-exp2-lines-without-time`, `ra-tta-exp2-question-2-repair-check`, `ra-tta-exp2-question-2-trial` | `71_lines_without_time.py`, `73_stop_before_the_errors.py`: how many lines, does the repair change anything, does the run get through | counts and fingerprints only, no error was calculated | up to 10 min each |
 | `ra-tta-exp2-boston-locked-1` to `-4` | `63_boston_data.py`: the signals of the never-used patients | Boston, 2,682 people count | 7.6 h together |
 | `ra-tta-exp2-boston-judge-locked` v1 | `64_judge_boston.py`: main question 1 | the same | 25 min |
-| `ra-tta-exp2-seoul-locked`, `ra-tta-exp2-seoul-judge-locked` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting | Seoul, 2,337 people count | |
+| `ra-tta-exp2-seoul-locked`, `ra-tta-exp2-seoul-judge-locked` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting | Seoul, 2,337 people count | judge 81 min |
 | `ra-tta-exp2-rivals-locked` (graphics card), `ra-tta-exp2-steps-locked` | `65_locked_24_hours_networks.py`, `67_locked_steps.py`: comparison methods, arm position and steps | the 348 | 30 and 12 min |
-| `ra-tta-exp2-comparison-locked`, `ra-tta-exp2-change-locked` | `45_comparison_again.py`, `48_when_things_change.py`: they judge them | the 348 | |
+| `ra-tta-exp2-comparison-locked`, `ra-tta-exp2-change-locked` | `45_comparison_again.py`, `48_when_things_change.py`: they judge them | the 348 | 14 and 7 min |
 
 `74_three_answers.py` joins the three main answers by Holm's correction; `70_paper_figures.py` draws the figures of the paper from the printed totals.
 

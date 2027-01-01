@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 PAPER = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "paper" / "experiment-2-paper.tex"
-Q1, Q2, Q3, CO, CH, DE, BR, WT, WH = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt"
+Q1, Q2, Q3, CO, CH, DE, BR, WT, WH, SE = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt", "locked_seoul.txt"
 CLAIMS = [
     # table of the three answers
     ("the mean of the last three readings & 10.20 & 11.19 & -0.99 (-1.08 to -0.90)", Q1, "against 'mean of the last three': 10.20 against 11.19 mmHg", "98.333% interval -0.99 (-1.08 to -0.90)"),
@@ -41,7 +41,7 @@ CLAIMS = [
     ("In 342 people with 11,158 judged readings and 4.4 own readings on average", Q2, "342 people judged on the schedule, 11158 readings"),
     ("For DBP the model had 7.23 mmHg, the best simple rule 7.96 and the last reading kept 9.81", Q2, "| schedule | 342 | 7.23 | 9.81", "| 7.96 (+0.73 (+0.58 to +0.88)) |"),
     ("the SBP errors were 11.52, 12.86 and 20.08 mmHg", Q2, "| night, 0 to 6 h | 296 | 11.52 | 20.08 (+8.56 (+7.17 to +9.94)) | 12.86"),
-    ("The same model without the pulse had 10.85 mmHg on the schedule, so the pulse adds 0.54 mmHg", Q2, "The same method without the pulse signal: 10.85 mmHg"),
+    ("With the pulse switched off the same model had 10.85 mmHg on the schedule", Q2, "The same method without the pulse signal: 10.85 mmHg"),
     # question 3
     ("For DBP it was 7.99 against 8.39 mmHg (-0.39, 95% interval -0.53 to -0.26)", Q3, "DBP 7.99 against 8.39 (-0.39 (-0.53 to -0.26))"),
     ("lowered the error of the average SBP in daily life from 10.80 to 10.29 mmHg (-0.51, 95% interval -0.69 to -0.32)", Q2, "SBP, 342 people: method 10.29, simple guess 10.80: -0.51 (-0.69 to -0.32)"),
@@ -53,7 +53,7 @@ CLAIMS = [
     ("by 0.19 with the fine-tuned last layer (0.07 to 0.31)", CO, "| last layer fine-tuned on own readings | 10.50 (+0.19 (+0.07 to +0.31))"),
     ("These methods harmed 5.6 to 7.6% of the people, the model 4.4%", CO, "| 7.6% | +3.22 points", "| 6.4% | +2.05 points", "| 5.8% | +1.46 points (-0.29 to +3.22) |", "| 5.6% | +1.17 points (+0.00 to +2.63) |"),
     ("In intensive care the mixed model fell behind by 0.84 mmHg and harmed 17.5% of the patients, the model 1.7%", Q1, "| linear mixed model with the signal | 11.04 (+0.84 (+0.77 to +0.92))", "| 17.5% |"),
-    ("Without the pulse the error rose by 0.52 mmHg on the worn sensor", CO, "| the method without any signal | 10.83 (+0.52 (+0.43 to +0.62))"),
+    ("Built without the pulse, the model lost 0.52 mmHg on the worn sensor (0.43 to 0.62)", CO, "| the method without any signal | 10.83 (+0.52 (+0.43 to +0.62))"),
     ("(+0.09 mmHg, -0.00 to 0.18), less so with one own reading (+0.20, 0.08 to 0.33)", CO, "| the method with a step counter instead of the pulse | 10.39 (+0.09 (-0.00 to +0.18)) | 11.78 (+0.20 (+0.08 to +0.33))"),
     ("with fixed weights the error was 0.09 mmHg lower on the worn sensor and 0.03 mmHg higher in intensive care", CO, "| without personal weights | 10.22 (-0.09 (-0.17 to -0.02))"),
     ("0.03 mmHg higher in intensive care", Q1, "| without personal weights | 10.23 (+0.03 (+0.02 to +0.05))"),
@@ -77,6 +77,20 @@ CLAIMS = [
     ("Other learning methods were slightly worse, by 0.15 to 0.39 mmHg, and harmed more people, 8.1 to 8.6% against 5.0%", DE, "| 10.11 (+0.15 (+0.01 to +0.29))", "| 10.36 (+0.39 (+0.23 to +0.56))", "| 8.1% |", "| 8.6% |", "| 8.2% |", "| 8.5% |", "| 5.0% |"),
     ("In 349 intensive care patients the error was 10.73 mmHg against 12.09 for the best simple rule", BR, "10.73 against 12.09 mmHg"),
     ("no better than the simple guess (-0.06 mmHg, 95% interval -0.18 to 0.05, at rest)", WT, "| A: the 50 teach everything | -0.06 (-0.18 to +0.05)"),
+    # surgery (supporting)
+    ("In 2,287 patients with 8.3 own readings on average the model had an SBP error of 12.24 mmHg, the last reading kept 16.69 and the mean of the last three 18.12", SE, "SUPPORTING GROUP, 2287 people, 114170 judged readings, 8.3 own readings per person",
+     "12.24 against 18.12 mmHg", "12.24 against 16.69 mmHg"),
+    ("It harmed 2.4% of them (12.2% by chance), the linear mixed model 12.7%", SE, "(SBP): 2.4%, by chance alone 12.2%", "| linear mixed model with the signal | 12.90 (+0.66 (+0.55 to +0.78)) | 7.57 (+0.26 (+0.20 to +0.31)) | 12.7% |"),
+    ("Here the pulse was worth 2.49 mmHg (2.39 to 2.59)", SE, "| without the pulse signal | 14.73 (+2.49 (+2.39 to +2.59))"),
+    ("(15.42 against 17.68 mmHg with the average of the place)", SE, "| no own reading | 2278 | 15.42 | - | - | - | 17.68"),
+    ("These readings lay 25 mmHg above the later ones on average", SE, "| 1 at the start | last reading kept | SBP | +25.2, 30.2 |"),
+    ("(17.41 against 15.42 mmHg)", SE, "| 1 at the start | 2278 | 17.41 | 32.10"),
+    ("they helped by 0.40 mmHg in surgery, by 0.03 in intensive care and not on the worn sensor", SE, "| without personal weights | 12.63 (+0.40 (+0.35 to +0.44))"),
+    ("by 0.03 in intensive care and not on the worn sensor", Q1, "| without personal weights | 10.23 (+0.03 (+0.02 to +0.05))"),
+    ("by 0.03 in intensive care and not on the worn sensor", CO, "| without personal weights | 10.22 (-0.09 (-0.17 to -0.02))"),
+    ("and 0.24 mmHg in intensive care (0.21 to 0.27)", Q1, "| without the pulse signal | 10.44 (+0.24 (+0.21 to +0.27))"),
+    ("The pulse was worth 0.24 and 0.52 mmHg, and 2.49 in surgery", CO, "| the method without any signal | 10.83 (+0.52 (+0.43 to +0.62))"),
+    ("The pulse adds 0.24 and 0.52 mmHg", CO, "| the method without any signal | 10.83 (+0.52 (+0.43 to +0.62))"),
     # people
     ("People & 2,632 & 342 & 617 & 2,287", WH, "  people: 2632\n", "  people: 342\n", "  people: 617\n", "  people: 2287\n"),
     ("Age (years) & -- & 46 (9) & 45 (13) & --", WH, "  age, mean (SD): 46 (9)\n  women: 49%\n  body mass index, mean (SD): 30.5 (7.2)\n  known high blood pressure: 46%\n  medicine for the heart or blood pressure: 39%"),

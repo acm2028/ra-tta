@@ -947,6 +947,22 @@ I went through the list of supporting results in the registration (answer 24) an
 - **The paper holds all three answers, the supporting results and the deviation.** IEEE form, 8 pages with the references. It replaces the draft of 13 pages, which had no locked results (it stays in the history of git). Open: the surgery group, and the places of the authors.
 - One more total is in the paper because reviewers will ask for it: 62% (intensive care) and 60% (worn sensor) of the estimates are within 10 mmHg of the cuff. The common standard for new cuff devices asks for 85% (AAMI/ESH/ISO, read in full, doi 10.1097/HJH.0000000000001634). The last reading kept has 60 and 51%.
 
+## 2027-01-01, 11:45 IST: surgery in Seoul, the last locked group (supporting, no rule)
+
+`64_judge_boston.py` with `EXP2_PLACE=Seoul`, `ra-tta-exp2-seoul-judge-locked` v1, 81 minutes, [results/locked_seoul.txt](results/locked_seoul.txt). Opened once. 2,337 people count, 50 teach, **2,287 are judged** with 114,170 readings and 8.3 own readings each. Every estimate was stored before the first error was calculated (`1d56cb97...`).
+
+- **Here the method is far ahead of the simple rules:** 12.24 mmHg against 16.69 with the last reading kept (-4.45, -4.66 to -4.24) and 18.12 with the mean of the last three (-5.88, -6.14 to -5.64; 98.333% intervals). 2.4% of the people get more than 2 mmHg worse than with the last reading kept, by chance alone 12.2%. DBP 7.31 against 9.25 and 9.48.
+- **The pulse is worth 2.49 mmHg here** (2.39 to 2.59), ten times as much as in intensive care, and it helps even without an own reading (15.42 against 17.68 mmHg with the average of the place). **This is the home ground of the network:** it was trained on other patients of the same hospital. It is no proof for a new place.
+- **The linear mixed model:** 12.90 mmHg (+0.66), and 12.7% of the people get worse. The own average pulled to the start level: 16.35 and 31.3%.
+- **Bad result: one reading at the start misleads the method.** With one own reading the error is 17.41 mmHg, with none 15.42. The first readings lie 25 mmHg above the later ones on average. From the second reading on it gets better, but even with three at the start (15.04) it is hardly better than with none.
+- The personal weights bring 0.40 mmHg here, the only place where they bring anything. One expert is a little more accurate (-0.23), but 4.1% instead of 2.4% get worse.
+- The 90% range holds 93.4% of the readings (half width 30 mmHg). Because it is so wide, the device would show a number at only 14% of the moments.
+- No arterial line in this group (that is how it was chosen).
+
+**Every registered test has now been run once. No locked group is left.**
+
+**One number in the paper made clear:** the worth of the pulse on the worn sensor stood there as 0.54 and as 0.52 mmHg. Both are right, they mean two things: 0.54 when the pulse is only switched off in the finished model (10.85 against 10.31), 0.52 (0.43 to 0.62) when the model is built without a pulse. The second is the fair comparison and the same one as in both hospitals (0.24 and 2.49). The paper now uses it everywhere. `75_check_paper_numbers.py` checks 76 sentences and table rows, all agree.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
