@@ -936,6 +936,11 @@ I went through the list of supporting results in the registration (answer 24) an
 - Without an own reading, error of the person's average: in daily life -0.48 mmHg against the simple guess (-0.66 to -0.31), at rest -0.09 (-0.16 to -0.02).
 - **What this means for the paper:** the three registered answers stand, because they compare with simple rules. The paper must not say that our method is better than every other learning method on the worn sensor. It says that they are close, that the mixed model fails in intensive care, and that the personal weights bring nothing. Nothing in the method is changed after the fact.
 
+## 2027-01-01, 10:58 IST: who was tested (description only, asked for after the answers were known)
+
+- The paper needs a short description of the locked people (TRIPOD+AI asks for it). `76_who_was_tested.py` reads the stored files of the locked runs and prints totals: number of readings, usual pressure, spread inside a person, own readings, and for Aurora-BP age, sex, body size, known high blood pressure and medicine. **It calculates no error and compares nothing**, so it cannot change an answer.
+- `75_check_paper_numbers.py` is new: it checks every number of the result sections of the paper against the printed log of its run (57 sentences and table rows so far, all agree).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
