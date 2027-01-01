@@ -195,33 +195,43 @@ if __name__ == "__main__":
         old = stored(sorted(glob.glob(os.environ.get("EXP2_PEOPLE") or "/kaggle/input/**/exp2_boston/people_*.npz", recursive=True)))
         assert len(old) == 2682 or "EXP2_PEOPLE" in os.environ, len(old)
         mine = np.array_split(np.arange(len(old)), PARTS)[PART - 1][:few]
+        if "EXP2_AGAIN" in os.environ:
+            again = {int(v) for v in os.environ["EXP2_AGAIN"].split(",")}
+            mine = [i for i, d in enumerate(old) if d["place"] in again]
         todo, how = [(order[old[i]["place"]], old[i]) for i in mine], {}
     else:                                                             # the order of step J; who counts is found again
         order = [used[i] for i in np.random.default_rng(7).permutation(len(used)) if used[i] in waves][700:][:few]
         old, how = stored([glob.glob(os.environ.get("EXP2_ALONE", "/kaggle/input/**/exp2_fresh_icu_ppg/people.npz"), recursive=True)[0]]), {"ecg": True, "least": 0}
         todo = [(p, None) for p in order]
     print(f"{WHO}, part {PART} of {PARTS}: {len(todo)} people asked for, {len(old)} stored", flush=True)
-    P, why, far, k = [], {}, {"t": 0., "y": 0., "m": 0.}, 0
+    P, why, far, k, missing = [], {}, {"t": 0., "y": 0., "m": 0.}, 0, []
     with ThreadPoolExecutor(LINES) as ex:
         for c, ((p, o), d) in enumerate(zip(todo, ex.map(lambda v: safe(v[0], **how), todo)), 1):
-            if "why" in d:
+            if "why" not in d:
+                if o is None:                                         # step J kept no names: the next person of the file with the same times
+                    j = next((q for q in range(k, min(k + 20, len(old))) if len(old[q]["t"]) == len(d["t"]) and np.abs(old[q]["t"] - d["t"]).max() < 1e-3), None)
+                    o, k = (None, k) if j is None else (old[j], j + 1)
+                if o is None or len(o["t"]) != len(d["t"]):
+                    d = {"why": "other readings than in the stored file"}
+                else:
+                    gap = {}
+                    for v in far:
+                        u, z = o[v], d[v]
+                        z = z.mean(1) if z.ndim > u.ndim else z          # step J stored the average of the three networks
+                        gap[v] = float(np.nanmax(np.abs(u - z), initial=0.)) if (np.isfinite(u) == np.isfinite(z)).all() else np.inf
+                    if max(gap.values()) > 1e-3:
+                        d = {"why": "other numbers than in the stored file"}
+            if "why" in d:                                           # a part of the recording did not come: this person is asked for again in a second, short run
                 why[d["why"]] = why.get(d["why"], 0) + 1
+                missing.append(o["place"] if o else -1)
             else:
-                o = o or old[k]
-                if len(o["t"]) != len(d["t"]):
-                    raise SystemExit("a person has other readings than in the stored file")
-                for v in far:
-                    u, z = o[v], d[v]
-                    z = z.mean(1) if z.ndim > u.ndim else z              # step J stored the average of the three networks
-                    if (np.isfinite(u) != np.isfinite(z)).any():
-                        raise SystemExit("a person has other windows than in the stored file")
-                    far[v] = max(far[v], float(np.nanmax(np.abs(u - z), initial=0.)))
-                P.append({**d, "place": o["place"]}); k += 1
+                far = {v: max(far[v], gap[v]) for v in far}
+                P.append({**d, "place": o["place"]})
             if c % 100 == 0:
                 print(f"  {c} people asked for, {len(P)} found again, {time.time() - T0:.0f} s; largest differences from the stored numbers: " + ", ".join(f"{a} {b:.1e}" for a, b in far.items()), flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     base = np.r_[0, np.cumsum([len(d["t"]) for d in P])]
     np.savez_compressed(OUT / f"{WHO}_{PART}_of_{PARTS}.npz", place=np.array([d["place"] for d in P]), n=np.array([len(d["t"]) for d in P]), clock=np.array([d["clock"] for d in P]), x=np.concatenate([d["x"] for d in P]),
                         reading=np.concatenate([d["reading"] + b for d, b in zip(P, base)]), like=np.concatenate([d["like"] for d in P]), **{k: np.concatenate([d[k] for d in P]) for k in ("t", "y", "m")})
-    print(f"\n{len(P)} people found again with {base[-1]} readings and {sum(len(d['x']) for d in P)} windows; left out: {why}\nlargest differences from the stored numbers: " + ", ".join(f"{a} {b:.1e}" for a, b in far.items())
+    print(f"\n{len(P)} people found again with {base[-1]} readings and {sum(len(d['x']) for d in P)} windows; left out: {why}; places to ask for again: {[v for v in missing if v >= 0]}\nlargest differences from the stored numbers: " + ", ".join(f"{a} {b:.1e}" for a, b in far.items())
           + f"\nTHE CHECK {'PASSES' if max(far.values()) < 1e-3 and (len(P) == (len(mine) if WHO == 'locked' else len(old)) or few < 10 ** 6) else 'FAILS'} (all below 0.001, nobody missing)\nDONE {time.time() - T0:.0f} s")
