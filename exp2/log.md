@@ -1085,6 +1085,15 @@ experiment 1 keeps a copy. `85_surgery_patients.py` reads them for the 2,287 jud
 - **An error in Figure 1 of the paper is corrected.** A dashed arrow said that the 50 volunteers teach the rule "number shown". They do not; the limits 90 and 25 mmHg are fixed. They teach the width of the range, and in hospital and for question 3 the start level. The arrows now say so. The text was right.
 - The result figures are vector files now, in a font that the journal names for figures (Arial-like), and a little lower. No number in them has changed.
 
+## 2027-01-01, 21:13 IST: trial of the networks for the extra comparison. The first one stood still, the second one went through
+
+- `79_boston_networks.py` was tried on 170 patients (60 development patients, 50 volunteers, 60 judged ones; no result about the judged ones is printed) before the real run.
+- **The first trial (`ra-tta-exp2-boston-networks-test`, started 19:08) never got anywhere.** Reason, found on artificial data: torch starts threads of its own when it copies a large table. If the program then divides itself into two processes, one for each graphics
+  card, both wait for these threads for ever. The notebook cannot be stopped from here and ends by itself after 12 hours; it costs graphics time, but no result. Repaired: nothing is copied with torch before the two processes are made.
+- In the same step: both cards now share every part of the work (before, one card had the 449 teachers and the other the 50), and the work can be divided over several notebooks if it takes too long. On artificial patients the new script gives the same file as the old one with one process,
+  and the same numbers to 0.04 mmHg with two or with a divided run (rounding in another order). A second form of the network (one grouped convolution) was tried for speed: the same numbers, but 10% slower on the card, so it was not taken.
+- The second trial (`ra-tta-exp2-boston-networks-try` v1, 8.5 minutes, [results/boston_networks_trial.txt](results/boston_networks_trial.txt)) went through. The features give the stored value of the network again to 0.016 mmHg. The real run will take about 1.5 hours.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
