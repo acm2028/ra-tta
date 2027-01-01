@@ -1,0 +1,20 @@
+commit b2d9f42; 77_boston_windows.py e46360aea5d3; exp2method.py 6e8314fa6b15; exp2lib.py 35a39ce47332; EXP2_WHO=locked; EXP2_PART=2/2
+locked, part 2 of 2: 1341 people asked for, 2682 stored
+  100 people asked for, 100 found again, 745 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  200 people asked for, 200 found again, 1389 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  300 people asked for, 300 found again, 2039 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  400 people asked for, 400 found again, 2740 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  500 people asked for, 500 found again, 3450 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  600 people asked for, 600 found again, 4253 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  700 people asked for, 700 found again, 5045 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  800 people asked for, 800 found again, 5804 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  900 people asked for, 900 found again, 6550 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  1000 people asked for, 1000 found again, 7287 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  1100 people asked for, 1100 found again, 8051 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  1200 people asked for, 1200 found again, 8745 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+  1300 people asked for, 1300 found again, 9399 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+
+1341 people found again with 35609 readings and 91049 windows; left out: {}; places to ask for again: []
+largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 0.0e+00
+THE CHECK PASSES (all below 0.001, nobody missing)
+DONE 9638 s

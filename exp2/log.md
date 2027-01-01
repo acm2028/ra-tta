@@ -1094,6 +1094,11 @@ experiment 1 keeps a copy. `85_surgery_patients.py` reads them for the 2,287 jud
   and the same numbers to 0.04 mmHg with two or with a divided run (rounding in another order). A second form of the network (one grouped convolution) was tried for speed: the same numbers, but 10% slower on the card, so it was not taken.
 - The second trial (`ra-tta-exp2-boston-networks-try` v1, 8.5 minutes, [results/boston_networks_trial.txt](results/boston_networks_trial.txt)) went through. The features give the stored value of the network again to 0.016 mmHg. The real run will take about 1.5 hours.
 
+## 2027-01-01, 21:48 IST: all pulse windows are read again; the networks for the extra comparison run
+
+`77_boston_windows.py`, part 2 of 2 (`ra-tta-exp2-boston-windows-locked-2` v1, 2.7 hours, [results/boston_windows_locked_2.txt](results/boston_windows_locked_2.txt)): the other 1,341 patients found again with 35,609 readings and 91,049 windows, every number exactly the stored one. THE CHECK PASSES.
+So all 2,682 patients of main question 1 have their windows again. `79_boston_networks.py` (`ra-tta-exp2-boston-networks` v1, commit 0d2a959) runs since 21:48 on two graphics cards, about 1.5 hours. Then `80_boston_rivals.py` judges.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
