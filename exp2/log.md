@@ -963,7 +963,7 @@ I went through the list of supporting results in the registration (answer 24) an
 
 **One number in the paper made clear:** the worth of the pulse on the worn sensor stood there as 0.54 and as 0.52 mmHg. Both are right, they mean two things: 0.54 when the pulse is only switched off in the finished model (10.85 against 10.31), 0.52 (0.43 to 0.62) when the model is built without a pulse. The second is the fair comparison and the same one as in both hospitals (0.24 and 2.49). The paper now uses it everywhere. `75_check_paper_numbers.py` checks 76 sentences and table rows, all agree.
 
-## 2027-01-01, 15:00 IST: everything is checked once more; plan of an extra comparison in intensive care (EXPLORATORY, not registered)
+## 2027-01-01, 14:50 IST: everything is checked once more; plan of an extra comparison in intensive care (EXPLORATORY, not registered)
 
 The student asked for a check of the whole experiment, with a review written by ChatGPT as a starting point, and for the extra comparison at the end. Nothing in the method changes, and no stored estimate is made again.
 
@@ -983,7 +983,7 @@ every time, cuff reading and network value must be the stored one.
 5. *What may be written:* everything goes into the paper, whatever comes out, marked as exploratory. "More accurate than every other method tested in intensive care" only if all intervals lie above 0. If a method has a lower error, with an
    interval below 0, the paper says that this method was more accurate. The registered answers do not change in any case.
 
-## 2027-01-01, 15:45 IST: all locked results calculated a second time with separate code
+## 2027-01-01, 15:10 IST: all locked results calculated a second time with separate code
 
 `78_check_results.py` (`ra-tta-exp2-check-results` v1, 12 minutes, [results/check_results.txt](results/check_results.txt)). The script shares nothing with the scripts of the locked runs; the model in it was written from the formulas of the paper.
 
@@ -1002,6 +1002,20 @@ every time, cuff reading and network value must be the stored one.
   The answer "fewer than by chance" holds with each of the three, and at limits of 1, 3 and 5 mmHg too. The registered number stays the main one; the other two go into the paper as an addition after the answers.
 - **New, and less flattering:** measured against the *best simple rule*, 2.6% (question 1) and 5.6% (question 2) get more than 2 mmHg worse. In question 2 this is more than swapped single readings give (2.7%), but fewer than swapped
   blocks give (10.1%). On the other side 21.7% and 23.1% get more than 2 mmHg better. The model has the lower error in 71% and 69% of the people, and against the last reading kept in 82% and 84%. This goes into the paper.
+
+## 2027-01-01, 15:30 IST: plan of a second exploratory check: which 50 volunteers taught the place? (not registered)
+
+**Why.** In all three questions 50 people teach the place, and they are one random draw. The registered intervals come from redrawing the *judged* people, so they do not say how much the answers would have moved with other
+volunteers. For question 3 this matters, because the gain is small (0.17 mmHg) and the three training runs alone gave 11.57, 11.09 and 11.46 against 11.52 of the simple guess. A reviewer will ask.
+
+**Rules, written down before anything of it has run** (`81_other_volunteers.py`; rows "registered volunteers" must give the known numbers again, otherwise the script is wrong):
+
+1. Twenty other random groups of 50 volunteers, one after the other (numpy, seeds 20270101 to 20270120). Question 1: drawn from the 2,632 judged patients; the first 50 take their places among the judged. Question 3: the same with the 617
+   judged people. Question 2: 50 of the 197 development people with a stream; the start level comes from all 197, as before; the same 342 locked people are judged. The networks, the method and the code stay as they are.
+2. Printed for every question: the lowest, middle and highest value of the error, of the gain over the opponents, and of the share of people who get worse; and in how many of the 20 draws the rule of the question holds at 98.333%.
+   For question 3 also each training run alone.
+3. Everything goes into the paper or its supplement, whatever comes out. The registered answers stay the answers. If the rule of a question fails in more than one of the 20 draws, the paper says in its main text and its discussion that the
+   answer depends on the volunteers.
 
 ## Notes on data care
 

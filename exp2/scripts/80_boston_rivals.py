@@ -1,4 +1,4 @@
-"""Experiment 2, AFTER THE ANSWERS, exploratory (not registered; rules in exp2/log.md, 1 January 2027, 15:00): the other learning methods in intensive care, on the 2,632 judged patients of main
+"""Experiment 2, AFTER THE ANSWERS, exploratory (not registered; rules in exp2/log.md, 1 January 2027, 14:50): the other learning methods in intensive care, on the 2,632 judged patients of main
 question 1, with the same own readings at the same moments. The model itself does not run again: its stored estimates are read.
 
 The methods are those of 45_comparison_again.py. Without a clock and without answers the start level is the average of the people who teach, and the best simple rule is the mean of the last three own

@@ -1,4 +1,4 @@
-"""Experiment 2, AFTER THE ANSWERS, exploratory (not registered; rules in exp2/log.md, 1 January 2027, 15:00): what the two comparison methods that change the network need in intensive care.
+"""Experiment 2, AFTER THE ANSWERS, exploratory (not registered; rules in exp2/log.md, 1 January 2027, 14:50): what the two comparison methods that change the network need in intensive care.
 
 1 The inner features of the three frozen networks for every reading, for the method that learns the last layer again on the own readings (80_boston_rivals.py).
 2 The whole network trained on the own readings of each patient, as in personal() of exp2net.py: after every own reading it starts again from the frozen network, whose output is scaled to the place,
