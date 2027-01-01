@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 PAPER = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "paper" / "experiment-2-paper.tex"
-Q1, Q2, Q3, CO, CH, DE, BR, WT, WH, SE, CK, FN = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt", "locked_seoul.txt", "check_results.txt", "frozen_numbers.txt"
+Q1, Q2, Q3, CO, CH, DE, BR, WT, WH, SE, CK, FN, OV = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt", "locked_seoul.txt", "check_results.txt", "frozen_numbers.txt", "other_volunteers.txt"
 CLAIMS = [
     # table of the three answers
     ("the mean of the last three readings & 10.20 & 11.19 & -0.99 (-1.08 to -0.90)", Q1, "against 'mean of the last three': 10.20 against 11.19 mmHg", "98.333% interval -0.99 (-1.08 to -0.90)"),
@@ -42,7 +42,6 @@ CLAIMS = [
     ("In 342 people with 11,158 judged readings and 4.4 own readings on average", Q2, "342 people judged on the schedule, 11158 readings"),
     ("For DBP the model had 7.23 mmHg, the best simple rule 7.96 and the last reading kept 9.81", Q2, "| schedule | 342 | 7.23 | 9.81", "| 7.96 (+0.73 (+0.58 to +0.88)) |"),
     ("the SBP errors were 11.52, 12.86 and 20.08 mmHg", Q2, "| night, 0 to 6 h | 296 | 11.52 | 20.08 (+8.56 (+7.17 to +9.94)) | 12.86"),
-    ("With the pulse switched off the same model had an SBP error of 10.85 mmHg on the schedule", Q2, "The same method without the pulse signal: 10.85 mmHg"),
     # question 3
     ("For DBP it was 7.99 against 8.39 mmHg (-0.39, 95% interval -0.53 to -0.26)", Q3, "DBP 7.99 against 8.39 (-0.39 (-0.53 to -0.26))"),
     ("lowered the error of the average SBP in daily life from 10.80 to 10.29 mmHg (-0.51, 95% interval -0.69 to -0.32)", Q2, "SBP, 342 people: method 10.29, simple guess 10.80: -0.51 (-0.69 to -0.32)"),
@@ -68,7 +67,6 @@ CLAIMS = [
     ("at 35% in intensive care", Q1, "| schedule | and at most 25 to each side | 35% | 1.3% of 23484 | 5% of 5809 | 20% of 1545 |"),
     ("62% of the SBP estimates in intensive care", Q1, "| schedule | the method | SBP | +0.9, 14.0 | 36% / 62% / 78% | 5.4 |", "| schedule | last reading kept | SBP | +0.6, 16.2 | 36% / 60% / 75% | 4.9 |"),
     ("60% on the worn sensor were within 10 mmHg of the cuff (mean difference 0.9 and -0.4 mmHg, SD 14.0 and 13.3 mmHg)", Q2, "| schedule | the method | SBP | -0.4, 13.3 | 33% / 60% / 77% | 5.7 |"),
-    ("The last reading kept had 60 and 51%", Q2, "| schedule | last reading kept | SBP | +1.8, 17.6 | 28% / 51% / 67% | 5.8 |"),
     ("(11.04 against 11.19 mmHg)", Q1, "| linear mixed model with the signal | 11.04", "10.20 against 11.19 mmHg"),
     # question 3, with one own reading at rest
     ("the error of the later resting readings fell from 12.65 mmHg (simple guess) to 6.92 mmHg", Q3, "| SBP | 617 | 6.92 | 6.90 (-0.02 (-0.12 to +0.09))", "| 12.65 (+5.73 (+5.13 to +6.34)) |"),
@@ -108,19 +106,25 @@ CLAIMS = [
     ("Only 1.7 and 4.4% were served clearly worse than with their last reading", Q1, "(SBP): 1.7%, by chance alone 5.6%"),
     ("the pulse gained only 0.17 mmHg (0.04 to 0.31)", Q3, "98.333% interval -0.17 (-0.31 to -0.04)"),
     # training runs, parts, postures, falls
-    ("one alone was not better than the guess (11.57, 11.09 and 11.46 mmHg)", Q3, "run 1 11.57; run 2 11.09; run 3 11.46 mmHg"),
+    ("one of the three alone was not better than the guess (11.57, 11.09 and 11.46 mmHg)", Q3, "run 1 11.57; run 2 11.09; run 3 11.46 mmHg"),
     ("So did the model without the twelve keep experts (5.6 and 2.3%)", CO, "| without the 12 keep experts | 10.25 (-0.06 (-0.16 to +0.03))", "| 5.6% | +1.17 points (+0.29 to +2.34) |"),
     ("(5.6 and 2.3%)", Q1, "| without the 12 keep experts | 10.16 (-0.03 (-0.04 to -0.02)) | 7.79 (-0.04 (-0.05 to -0.03)) | 2.3% |"),
     ("the pulse even made the estimate slightly worse (by 0.24 mmHg, 0.05 to 0.44)", CH, "| standing, arm down | 337, 337 | +2.8 | 8.2 | 8.0 (own average and time of day) | +0.26 (-0.11 to +0.63) | 8.0 | -0.00 (-0.04 to +0.03) | -0.24 (-0.44 to -0.05) |"),
     ("in surgery even a little better (by 0.23 mmHg)", SE, "| one expert, one trust for everybody | 12.01 (-0.23 (-0.27 to -0.19))", "| 4.1% |"),
     ("the value of the network moves by 0.18 mmHg in daily life, 0.21 in intensive care and 0.36 in surgery", FN, "| g_D | 0.38 | 0.21 | 0.18 | 0.01 | 0.36 |"),
-    ("it moves by 0.07 on the worn sensor, and in the hospitals not in the right direction at all", FN, "| g_A | 0.14 | -0.25 | 0.07 | 0.07 | -0.31 |"),
+    ("between two people by 0.07 on the worn sensor, and in the hospitals in the wrong direction", FN, "| g_A | 0.14 | -0.25 | 0.07 | 0.07 | -0.31 |"),
     # the second calculation and the three ways to count chance
     ("It gave every stored estimate again (largest difference 3\\cdot10^{-6} mmHg)", CK, "2632 of 2632 people, 69493 moments calculated again", "342 of 342 people, 11500 moments calculated again from the formulas of the paper; largest difference from the stored estimate 2.9e-06 mmHg"),
     ("Whole blocks swapped give 10.4% by chance in intensive care and 27.1% on the worn sensor, whole people 15.8 and 31.9%", CK, "if single readings change places 5.6%, blocks between two own readings 10.4%, whole people 15.8%", "if single readings change places 10.8%, blocks between two own readings 27.1%, whole people 31.9%"),
     ("2.6 and 5.6% of the people were more than 2 mmHg worse and 21.7 and 23.1% more than 2 mmHg better", CK, "worse than with the mean of the last three: 2.6% (2.1 to 3.3)", "more than 2 mmHg better 21.7%; any gain 71.2%", "worse than with the own average and time of day: 5.6% (3.6 to 8.5)", "more than 2 mmHg better 23.1%; any gain 69.3%"),
-    ("are more than swapped single readings explain (2.7%) and less than swapped blocks (10.1%)", CK, "if single readings change places 2.7%, blocks between two own readings 10.1%"),
+    ("The 5.6% are more than swapped single readings explain (2.7%) and less than swapped blocks (10.1%)", CK, "if single readings change places 2.7%, blocks between two own readings 10.1%"),
     ("The model had the lower error in 71 and 69% of the people", CK, "lower error in 71% of the people", "lower error in 69% of the people"),
+    # other groups of volunteers
+    ("with twenty other groups of volunteers the rule held in 9 (exploratory). The rules of questions 1 and 2 held in all twenty", OV, "the rule holds in 9 of 20 other draws", "+1.47, middle +1.38 mmHg\n    people more than 2 mmHg worse: registered 1.7; other draws 1.6 to 4.8, middle 2.7%\n    all three rules hold in 20 of 20 other draws",
+     "people more than 2 mmHg worse: registered 4.4; other draws 2.6 to 5.0, middle 4.4%\n    all three rules hold in 20 of 20 other draws"),
+    ("With twenty other groups of 50 the rule held in only 9, and the gain lay between -0.42 and 0.36 mmHg", OV, "gain over the simple guess: registered +0.17; other draws -0.42 to +0.36, middle +0.15 mmHg"),
+    ("The gain over the best simple rule was 0.85 to 1.04 mmHg in intensive care and 0.75 to 0.89 mmHg on the worn sensor", OV, "gain over the best simple rule: registered +0.99; other draws +0.85 to +1.04", "gain over the best simple rule: registered +0.82; other draws +0.75 to +0.89"),
+    ("Between 1.6 and 4.8% of the patients were harmed (middle 2.7%) and 2.6 to 5.0% of the wearers", OV, "other draws 1.6 to 4.8, middle 2.7%", "other draws 2.6 to 5.0, middle 4.4%"),
 ]
 
 

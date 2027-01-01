@@ -1,0 +1,957 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage[margin=16mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{array,booktabs,longtable}
+\usepackage[labelfont=bf,font=small,justification=raggedright,singlelinecheck=false]{caption}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt plus 1fill}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\mmHg}{\,mmHg}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\setlength{\tabcolsep}{3.2pt}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\large\textbf{Supplement}}\\[3pt] Adaptive Machine Learning for Non-Stationary Wearable Blood Pressure Monitoring:\\ One Model With or Without a Cuff\end{center}
+
+All tables were made by a script from the saved logs of the runs. Errors are mean absolute errors against the cuff with one value per person, in mmHg. Intervals come from 10,000 bootstrap samples of people. Only the three questions of the paper
+were tested; everything here is supporting. Results that were planned after the answers were known are marked ``added after the answers''. SBP and DBP: systolic and diastolic blood pressure.
+
+\section{What was registered, and where it is reported}
+The registration (osf.io/8yprc) lists the supporting analyses that we report beside the answers, whatever they show. Table~\ref{s:where} says where each one is. The three questions themselves are in Table~III of the paper.
+
+{\footnotesize
+\begin{longtable}{@{}P{90mm}P{82mm}@{}}
+\caption{The registered supporting analyses (field 24 of the registration).}\label{s:where}\\
+\toprule
+\textbf{Registered} & \textbf{Reported in} \\
+\midrule\endfirsthead
+\multicolumn{2}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Registered} & \textbf{Reported in} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{2}{@{}l@{}}{\textbf{Every group}} \\*
+diastolic pressure & paper, results of the questions; Tables~\ref{s:readings:B:DBP}, \ref{s:readings:W:DBP}, \ref{s:readings:S:DBP}, \ref{s:rivals:W:DBP}, \ref{s:change:DBP} \\
+each of the three training runs alone & Table~\ref{s:runs} \\
+coverage and width of the range & Table~\ref{s:range} \\
+no own reading, and several numbers of own readings & Table~IV of the paper; Tables~\ref{s:readings:B:SBP} to \ref{s:readings:S:DBP} \\
+\multicolumn{2}{@{}l@{}}{\textbf{Questions 1 and 2}} \\*
+without the pulse, without personal weights, without the twelve keep experts, with one expert & Tables~\ref{s:rivals:W:SBP} and \ref{s:rivals:B} \\
+harm at limits from 1 to 10 mmHg & Table~\ref{s:harm} \\
+the four numbers on low pressure & Table~\ref{s:show} \\
+the age of the last own reading & Table~\ref{s:age} \\
+\multicolumn{2}{@{}l@{}}{\textbf{Worn sensor}} \\*
+step counter in place of the pulse; other methods with the same signal and readings; update without true readings & Fig.~2 of the paper; Tables~\ref{s:rivals:W:SBP} and \ref{s:rivals:W:DBP} \\
+day and night, posture, exercise & Fig.~3 of the paper; Tables~\ref{s:change:SBP} and \ref{s:change:DBP} \\
+groups by sex, age, skin tone, known high BP and medicine & Table~\ref{s:groups} \\
+\multicolumn{2}{@{}l@{}}{\textbf{Two visits}} \\*
+after one and after three own readings, and with a reading that is a day old & Table~\ref{s:visits} \\
+\multicolumn{2}{@{}l@{}}{\textbf{Boston}} \\*
+a mixed model; 0, 10 and 25 volunteers & Table~\ref{s:rivals:B} \\
+groups by usual pressure & Table~\ref{s:groups} \\
+the arterial line as a second judge & Table~\ref{s:line} \\
+\end{longtable}}
+
+\textbf{From the datasets to the judged people.}
+\emph{Question 1, MIMIC-III:} 8,607 patients had never been used. 5,773 had no hour of PPG together with a cuff and 152 had fewer than four cuff readings; 2,682 count, 50 of them teach and 2,632 are judged.
+\emph{Question 2, Aurora-BP, 24 hours:} 548 people, 200 for development and 348 locked; 342 of the locked people had at least eight valid readings in daily life and are judged.
+\emph{Question 3, Aurora-BP, two visits:} 673 people in the table; those in the public sample of the dataset, whom we had looked at, were taken out; 667 count, 50 teach and 617 are judged.
+\emph{Surgery, VitalDB:} 2,351 patients had never been used and had no arterial line; 8 had less than an hour of PPG and 6 had fewer than four cuff readings; 2,337 count, 50 teach and 2,287 are judged.
+A pulse could be read at 90, 92, 98 and 98\% of the readings. At the other moments the model uses the rest, and the moment counts.
+
+\section{The model in numbers}
+\textbf{Signal.} PPG at 125\,Hz, windows of 10\,s, band-pass 0.5 to 8\,Hz. \textbf{Network.} A residual network with five blocks and 128 features (experiment 1), three training runs averaged. In hospital it is used as it came from the earlier
+experiment. For the forearm all weights were trained on with the readings of the development people (learning rate 0.0003, 4 epochs, both chosen by cross-validation on development people), with the pulse rate as one more input of the last layer.
+\textbf{Personal model.} Table~\ref{s:numbers} gives the 14 numbers of every place, Table~\ref{s:factor} the factor of the range and Table~\ref{s:start} the start level. Each number was learned from 49 or more people. The fit uses the Adam optimizer with
+300 steps and a penalty that holds every number near its start (half the squared distance; for the two averages divided by 20\mmHg{}). In the fit the squared error of one forecast counts at most 25 times its variance, in the weights of the
+experts at most 16 times. The starting weights mix the weights that the volunteers give with an even start that counts as much as ten people; the twelve keep experts together get at least 10\%.
+
+{\footnotesize
+\begin{longtable}{@{}P{34mm}P{26mm}P{24mm}P{24mm}P{24mm}P{26mm}@{}}
+\caption{The 14 numbers of the personal model, symbols as in the paper.}\label{s:numbers}\\
+\toprule
+ & \textbf{start: 266 surgery patients} & \textbf{intensive care} & \textbf{worn, 24 hours} & \textbf{worn, two visits} & \textbf{surgery, arm cuff} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+ & \textbf{start: 266 surgery patients} & \textbf{intensive care} & \textbf{worn, 24 hours} & \textbf{worn, two visits} & \textbf{surgery, arm cuff} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{6}{@{}l@{}}{\textbf{Systolic}} \\*
+average of $b$ (mmHg)$^a$ & 118.6 & 119.4 & 0.0 & 0.0 & 116.9 \\
+average of $m$ (mmHg)$^a$ & 117.9 & 119.1 & 0.0 & 0.0 & 117.5 \\
+$\sigma_A$ (mmHg) & 9.9 & 13.8 & 9.1 & 14.5 & 9.9 \\
+$\sigma_1$ (mmHg) & 15.5 & 7.2 & 5.4 & 5.3 & 15.7 \\
+$\tau_1$ (min) & 5.5 & 18.9 & 5.1 & 14.7 & 8.2 \\
+$\sigma_2$ (mmHg) & 10.7 & 13.6 & 10.5 & 3.8 & 9.0 \\
+$\tau_2$ (min) & 58.9 & 412 & 164 & 27.0 & 48.1 \\
+$g_A$ & 0.14 & $-$0.25 & 0.07 & 0.07 & $-$0.31 \\
+$g_D$ & 0.38 & 0.21 & 0.18 & 0.01 & 0.36 \\
+$\sigma_O$ (mmHg) & 5.1 & 9.2 & 3.3 & 3.5 & 4.0 \\
+$\sigma_E$ (mmHg) & 8.6 & 6.9 & 2.9 & 4.0 & 6.8 \\
+$\tau_E$ (min) & 59.1 & 57.3 & 191 & 23.1 & 9.9 \\
+$\sigma_W$ (mmHg) & 4.4 & 4.4 & 2.9 & 1.1 & 4.3 \\
+$\sigma_R$ (mmHg) & 11.2 & 4.4 & 5.8 & 2.8 & 7.1 \\
+\multicolumn{6}{@{}l@{}}{\textbf{Diastolic}} \\*
+average of $b$ (mmHg)$^a$ & 63.4 & 61.9 & 0.0 & 0.0 & 67.2 \\
+average of $m$ (mmHg)$^a$ & 64.2 & 68.8 & 0.0 & 0.0 & 63.8 \\
+$\sigma_A$ (mmHg) & 6.9 & 10.1 & 7.1 & 8.8 & 7.0 \\
+$\sigma_1$ (mmHg) & 8.0 & 4.0 & 3.3 & 3.2 & 7.5 \\
+$\tau_1$ (min) & 4.4 & 13.2 & 4.4 & 15.3 & 7.0 \\
+$\sigma_2$ (mmHg) & 6.7 & 6.9 & 8.0 & 4.8 & 4.9 \\
+$\tau_2$ (min) & 59.7 & 181 & 101 & 43.7 & 63.1 \\
+$g_A$ & 0.06 & 0.30 & 0.14 & 0.11 & $-$0.08 \\
+$g_D$ & 0.37 & 0.20 & 0.20 & 0.14 & 0.44 \\
+$\sigma_O$ (mmHg) & 3.4 & 5.7 & 2.6 & 2.8 & 3.0 \\
+$\sigma_E$ (mmHg) & 5.1 & 4.7 & 2.7 & 3.0 & 4.7 \\
+$\tau_E$ (min) & 42.7 & 95.3 & 66.2 & 16.1 & 11.7 \\
+$\sigma_W$ (mmHg) & 2.0 & 3.2 & 2.1 & 0.9 & 2.6 \\
+$\sigma_R$ (mmHg) & 9.0 & 5.6 & 4.3 & 2.6 & 4.9 \\
+\end{longtable}}
+\noindent{\footnotesize $^a$ On the worn sensor both are distances from the start level and fixed at zero. $g_A$: how far the network follows the differences between people; $g_D$: how far it follows the changes inside a person. In both hospitals the network does not follow the systolic level of people it has never seen ($g_A$ below zero), but it follows their changes.\par}\medskip
+
+{\footnotesize
+\begin{longtable}{@{}P{34mm}P{20mm}P{20mm}P{20mm}P{20mm}P{22mm}P{20mm}@{}}
+\caption{The factor $f$ of the range: $f=\max\{1,\exp(a+s\ln(1+h))\}$ with $h$ hours since the last own reading. The table gives $a$ by the number of own readings, and $s$.}\label{s:factor}\\
+\toprule
+\textbf{Place} & \textbf{none} & \textbf{1} & \textbf{2} & \textbf{3 or 4} & \textbf{5 or more} & \textbf{$s$} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Place} & \textbf{none} & \textbf{1} & \textbf{2} & \textbf{3 or 4} & \textbf{5 or more} & \textbf{$s$} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{7}{@{}l@{}}{\textbf{Systolic}} \\*
+intensive care & $+$0.063 & $+$0.372 & $+$0.225 & $+$0.145 & $+$0.223 & $-$0.061 \\
+worn, 24 hours & $+$0.105 & $+$0.208 & $+$0.192 & $+$0.151 & $+$0.130 & $-$0.048 \\
+worn, two visits & $+$0.116 & $+$0.221 & $+$0.165 & $+$0.141 & not learned & $-$0.016 \\
+surgery & $+$0.021 & $+$0.320 & $+$0.268 & $+$0.165 & $+$0.064 & $-$0.371 \\
+\multicolumn{7}{@{}l@{}}{\textbf{Diastolic}} \\*
+intensive care & $+$0.051 & $+$0.168 & $+$0.051 & $+$0.179 & $+$0.078 & $+$0.005 \\
+worn, 24 hours & $+$0.119 & $-$0.061 & $+$0.021 & $+$0.039 & $+$0.015 & $+$0.042 \\
+worn, two visits & $+$0.079 & $+$0.203 & $+$0.025 & $+$0.078 & not learned & $-$0.004 \\
+surgery & $+$0.134 & $+$0.314 & $+$0.225 & $+$0.133 & $+$0.111 & $-$0.149 \\
+\end{longtable}}
+\noindent{\footnotesize Not learned: no volunteer of the two-visit group had five own readings; the factor is then 1.\par}\medskip
+
+{\footnotesize
+\begin{longtable}{@{}P{60mm}P{22mm}P{22mm}P{22mm}P{22mm}@{}}
+\caption{The start level, which is also the simple guess: constant, plus for each answer (answer $-$ average) / spread $\times$ weight, plus the time of day ($h$: hour of the day). Weights in mmHg.}\label{s:start}\\
+\toprule
+\textbf{Term} & \textbf{average} & \textbf{spread} & \textbf{SBP} & \textbf{DBP} \\
+\midrule\endfirsthead
+\multicolumn{5}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Term} & \textbf{average} & \textbf{spread} & \textbf{SBP} & \textbf{DBP} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{5}{@{}l@{}}{\textbf{Learned from 197 development people, for question 2}} \\*
+constant &  &  & 122.94 & 75.87 \\
+age & 43.99 & 8.83 & $+$0.36 & $-$0.27 \\
+woman & 0.50 & 0.50 & $-$0.81 & $-$0.89 \\
+body mass index & 30.36 & 7.28 & $+$0.97 & $-$0.31 \\
+known high BP & 0.47 & 0.50 & $+$2.38 & $+$1.70 \\
+medicine for the heart or BP & 0.39 & 0.49 & $+$1.14 & $+$0.66 \\
+$\cos(2\pi h/24)$ &  &  & $-$7.00 & $-$6.76 \\
+$\sin(2\pi h/24)$ &  &  & $-$8.51 & $-$5.83 \\
+$\cos(4\pi h/24)$ &  &  & $+$0.93 & $+$0.66 \\
+$\sin(4\pi h/24)$ &  &  & $-$3.08 & $-$2.59 \\
+at the study visit &  &  & $-$1.32 & $+$2.34 \\
+\multicolumn{5}{@{}l@{}}{\textbf{Learned from the 50 volunteers of the two-visit group, for question 3}} \\*
+constant &  &  & 128.68 & 78.34 \\
+age & 45.34 & 12.25 & $+$2.66 & $+$1.53 \\
+woman & 0.48 & 0.50 & $-$2.93 & $-$1.17 \\
+body mass index & 29.02 & 5.39 & $+$4.23 & $+$2.22 \\
+known high BP & 0.34 & 0.47 & $+$2.71 & $+$1.47 \\
+medicine for the heart or BP & 0.24 & 0.43 & $+$1.10 & $-$0.58 \\
+$\cos(2\pi h/24)$ &  &  & $+$1.29 & $+$0.88 \\
+$\sin(2\pi h/24)$ &  &  & $+$2.38 & $+$0.95 \\
+$\cos(4\pi h/24)$ &  &  & $+$2.80 & $+$2.87 \\
+$\sin(4\pi h/24)$ &  &  & $+$3.73 & $+$1.38 \\
+\end{longtable}}
+\noindent{\footnotesize An answer that is missing counts as average. The same kind of formula, fitted to the network's values, is taken away from these values.\par}\medskip
+
+\section{Settings of the comparison methods}
+Every method got the same network, the same own readings and the same answers at the same moments as the model. Its settings were chosen on the people who taught it, by the SBP error on the schedule.
+
+{\footnotesize
+\begin{longtable}{@{}P{30mm}P{62mm}P{45mm}P{32mm}@{}}
+\caption{Other learning methods: how they work and which settings were tried.}\label{s:settings}\\
+\toprule
+\textbf{Method} & \textbf{How it works} & \textbf{Tried} & \textbf{Chosen, worn sensor} \\
+\midrule\endfirsthead
+\multicolumn{4}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Method} & \textbf{How it works} & \textbf{Tried} & \textbf{Chosen, worn sensor} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+own average pulled to the start level & start level plus the average rest of the own readings; the rest is pulled to zero as if $k$ more readings had shown none & $k$: 0.25, 0.5, 1, 2, 4 & -- \\
+linear mixed model & the same, with the network's value (slope inside people $\times c$) added & $c$: 0.5, 0.75, 1, 1.25; $k$ as above & $c=1$, $k=1$ \\
+last layer fine-tuned & the same, and the last layer of the network is fitted again to the own readings by ridge regression around the general layer & strength: 100, 300, 1000, 3000, 100000; $k$: 0.5, 1, 2 & strength 300 \\
+whole network trained on the own readings & all weights of the network take Adam steps on the changes inside the own readings, again after every new own reading & rate: 0.00001, 0.00003, 0.0001; 5 or 20 steps; $k$: 0.5, 1, 2 & rate 0.00003, 5 steps, $k=1$ \\
+gradient boosting & learns the error of the best simple rule from the network's value, its changes, the last and the average own readings, their number, the age of the last one, pulse rate, answers and clock & six settings: rate 0.03 to 0.1, 60 to 250 trees, 7 or 15 leaves, at least 40 or 100 readings in a leaf & by three folds of people \\
+updated without true readings & the normalization layers of the network move until its features in this person are spread like those of the training people & 1, 3 or 10 steps & 1 step \\
+\end{longtable}}
+
+\section{Errors with no, one or many own readings}
+``Schedule'': every own reading that the schedule allows. 1 to 5: only the first ones teach, and the sixth and later readings judge. 0: no own reading. Small print: difference from the model with its 95\% interval; above zero means worse than the model.
+
+{\footnotesize
+\begin{longtable}{@{}P{15mm}rrP{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}@{}}
+\caption{Intensive care, question 1: mean error in SBP (mmHg), one value per person.}\label{s:readings:B:SBP}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+schedule & 2632 & 10.20 & 11.62\newline{\scriptsize $+$1.42 (1.35 to 1.49)} & 11.19\newline{\scriptsize $+$0.99 (0.92 to 1.06)} & 11.55\newline{\scriptsize $+$1.35 (1.26 to 1.45)} & 18.51\newline{\scriptsize $+$8.31 (7.96 to 8.68)} \\[2.5pt]
+1 & 2590 & 14.55 & 17.39\newline{\scriptsize $+$2.84 (2.58 to 3.09)} & 17.39\newline{\scriptsize $+$2.84 (2.58 to 3.09)} & 17.39\newline{\scriptsize $+$2.84 (2.58 to 3.09)} & 18.36\newline{\scriptsize $+$3.81 (3.42 to 4.19)} \\[2.5pt]
+2 & 2590 & 13.54 & 16.02\newline{\scriptsize $+$2.48 (2.22 to 2.74)} & 15.60\newline{\scriptsize $+$2.06 (1.84 to 2.27)} & 15.60\newline{\scriptsize $+$2.06 (1.84 to 2.27)} & 18.36\newline{\scriptsize $+$4.82 (4.45 to 5.19)} \\[2.5pt]
+3 & 2590 & 13.01 & 15.51\newline{\scriptsize $+$2.50 (2.24 to 2.75)} & 14.72\newline{\scriptsize $+$1.71 (1.51 to 1.91)} & 14.72\newline{\scriptsize $+$1.71 (1.51 to 1.91)} & 18.36\newline{\scriptsize $+$5.35 (4.99 to 5.72)} \\[2.5pt]
+5 & 2590 & 12.19 & 14.60\newline{\scriptsize $+$2.41 (2.17 to 2.65)} & 13.70\newline{\scriptsize $+$1.51 (1.32 to 1.70)} & 13.60\newline{\scriptsize $+$1.41 (1.23 to 1.60)} & 18.36\newline{\scriptsize $+$6.17 (5.81 to 6.54)} \\[2.5pt]
+0 & 2590 & 18.41 & -- & -- & -- & 18.36\newline{\scriptsize $-$0.04 ($-$0.11 to 0.02)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{15mm}rrP{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}@{}}
+\caption{Intensive care, question 1: mean error in DBP (mmHg), one value per person.}\label{s:readings:B:DBP}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+schedule & 2632 & 7.83 & 9.13\newline{\scriptsize $+$1.30 (1.23 to 1.36)} & 8.51\newline{\scriptsize $+$0.68 (0.62 to 0.73)} & 8.59\newline{\scriptsize $+$0.75 (0.69 to 0.82)} & 12.13\newline{\scriptsize $+$4.30 (4.06 to 4.54)} \\[2.5pt]
+1 & 2590 & 10.08 & 12.29\newline{\scriptsize $+$2.20 (2.02 to 2.39)} & 12.29\newline{\scriptsize $+$2.20 (2.02 to 2.39)} & 12.29\newline{\scriptsize $+$2.20 (2.02 to 2.39)} & 12.07\newline{\scriptsize $+$1.98 (1.72 to 2.25)} \\[2.5pt]
+2 & 2590 & 9.58 & 11.53\newline{\scriptsize $+$1.95 (1.76 to 2.15)} & 11.03\newline{\scriptsize $+$1.46 (1.33 to 1.59)} & 11.03\newline{\scriptsize $+$1.46 (1.33 to 1.59)} & 12.07\newline{\scriptsize $+$2.49 (2.24 to 2.74)} \\[2.5pt]
+3 & 2590 & 9.23 & 11.16\newline{\scriptsize $+$1.92 (1.74 to 2.12)} & 10.38\newline{\scriptsize $+$1.14 (1.03 to 1.26)} & 10.38\newline{\scriptsize $+$1.14 (1.03 to 1.26)} & 12.07\newline{\scriptsize $+$2.83 (2.58 to 3.08)} \\[2.5pt]
+5 & 2590 & 8.80 & 10.65\newline{\scriptsize $+$1.86 (1.67 to 2.05)} & 9.64\newline{\scriptsize $+$0.84 (0.74 to 0.95)} & 9.57\newline{\scriptsize $+$0.77 (0.67 to 0.87)} & 12.07\newline{\scriptsize $+$3.27 (3.02 to 3.52)} \\[2.5pt]
+0 & 2590 & 11.41 & -- & -- & -- & 12.07\newline{\scriptsize $+$0.65 (0.58 to 0.73)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{15mm}rrP{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}@{}}
+\caption{Worn sensor in daily life, question 2: mean error in SBP (mmHg), one value per person.}\label{s:readings:W:SBP}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Own average and time of day} & \textbf{Simple guess} \\
+\midrule\endfirsthead
+\multicolumn{8}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Own average and time of day} & \textbf{Simple guess} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+schedule & 342 & 10.31 & 13.43\newline{\scriptsize $+$3.12 (2.75 to 3.51)} & 12.27\newline{\scriptsize $+$1.97 (1.67 to 2.25)} & 12.21\newline{\scriptsize $+$1.91 (1.62 to 2.19)} & 11.13\newline{\scriptsize $+$0.82 (0.60 to 1.03)} & 14.37\newline{\scriptsize $+$4.07 (3.54 to 4.64)} \\[2.5pt]
+1 & 342 & 11.57 & 13.67\newline{\scriptsize $+$2.10 (1.63 to 2.55)} & 13.67\newline{\scriptsize $+$2.10 (1.63 to 2.55)} & 13.67\newline{\scriptsize $+$2.10 (1.63 to 2.55)} & 12.62\newline{\scriptsize $+$1.05 (0.62 to 1.47)} & 14.42\newline{\scriptsize $+$2.85 (2.40 to 3.32)} \\[2.5pt]
+2 & 342 & 11.29 & 15.83\newline{\scriptsize $+$4.55 (3.89 to 5.22)} & 13.75\newline{\scriptsize $+$2.46 (2.04 to 2.88)} & 13.75\newline{\scriptsize $+$2.46 (2.04 to 2.88)} & 12.26\newline{\scriptsize $+$0.98 (0.66 to 1.29)} & 14.42\newline{\scriptsize $+$3.13 (2.61 to 3.67)} \\[2.5pt]
+3 & 342 & 10.85 & 14.90\newline{\scriptsize $+$4.05 (3.50 to 4.64)} & 13.32\newline{\scriptsize $+$2.47 (2.09 to 2.86)} & 13.32\newline{\scriptsize $+$2.47 (2.09 to 2.86)} & 11.73\newline{\scriptsize $+$0.88 (0.61 to 1.15)} & 14.42\newline{\scriptsize $+$3.57 (3.01 to 4.14)} \\[2.5pt]
+5 & 342 & 10.59 & 14.69\newline{\scriptsize $+$4.10 (3.54 to 4.68)} & 13.33\newline{\scriptsize $+$2.74 (2.28 to 3.21)} & 12.85\newline{\scriptsize $+$2.25 (1.85 to 2.66)} & 11.30\newline{\scriptsize $+$0.71 (0.44 to 0.96)} & 14.42\newline{\scriptsize $+$3.83 (3.28 to 4.40)} \\[2.5pt]
+0 & 342 & 13.60 & -- & -- & -- & -- & 14.42\newline{\scriptsize $+$0.82 (0.67 to 0.97)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{15mm}rrP{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}@{}}
+\caption{Worn sensor in daily life, question 2: mean error in DBP (mmHg), one value per person.}\label{s:readings:W:DBP}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Own average and time of day} & \textbf{Simple guess} \\
+\midrule\endfirsthead
+\multicolumn{8}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Own average and time of day} & \textbf{Simple guess} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+schedule & 342 & 7.23 & 9.81\newline{\scriptsize $+$2.57 (2.32 to 2.82)} & 9.26\newline{\scriptsize $+$2.03 (1.79 to 2.27)} & 9.15\newline{\scriptsize $+$1.92 (1.69 to 2.16)} & 7.96\newline{\scriptsize $+$0.73 (0.58 to 0.88)} & 10.14\newline{\scriptsize $+$2.91 (2.54 to 3.30)} \\[2.5pt]
+1 & 342 & 8.05 & 11.25\newline{\scriptsize $+$3.20 (2.71 to 3.69)} & 11.25\newline{\scriptsize $+$3.20 (2.71 to 3.69)} & 11.25\newline{\scriptsize $+$3.20 (2.71 to 3.69)} & 9.22\newline{\scriptsize $+$1.17 (0.83 to 1.51)} & 10.22\newline{\scriptsize $+$2.18 (1.88 to 2.49)} \\[2.5pt]
+2 & 342 & 7.79 & 11.45\newline{\scriptsize $+$3.66 (3.20 to 4.14)} & 10.86\newline{\scriptsize $+$3.07 (2.70 to 3.46)} & 10.86\newline{\scriptsize $+$3.07 (2.70 to 3.46)} & 8.77\newline{\scriptsize $+$0.98 (0.75 to 1.22)} & 10.22\newline{\scriptsize $+$2.44 (2.07 to 2.81)} \\[2.5pt]
+3 & 342 & 7.55 & 10.98\newline{\scriptsize $+$3.43 (3.00 to 3.89)} & 10.37\newline{\scriptsize $+$2.82 (2.46 to 3.19)} & 10.37\newline{\scriptsize $+$2.82 (2.46 to 3.19)} & 8.46\newline{\scriptsize $+$0.91 (0.70 to 1.13)} & 10.22\newline{\scriptsize $+$2.67 (2.29 to 3.07)} \\[2.5pt]
+5 & 342 & 7.35 & 10.37\newline{\scriptsize $+$3.02 (2.66 to 3.38)} & 9.67\newline{\scriptsize $+$2.32 (2.00 to 2.64)} & 9.67\newline{\scriptsize $+$2.32 (2.00 to 2.64)} & 8.05\newline{\scriptsize $+$0.70 (0.52 to 0.89)} & 10.22\newline{\scriptsize $+$2.87 (2.50 to 3.27)} \\[2.5pt]
+0 & 342 & 9.26 & -- & -- & -- & -- & 10.22\newline{\scriptsize $+$0.96 (0.81 to 1.12)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{15mm}rrP{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}@{}}
+\caption{Surgery: mean error in SBP (mmHg), one value per person.}\label{s:readings:S:SBP}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+schedule & 2287 & 12.24 & 16.69\newline{\scriptsize $+$4.45 (4.28 to 4.62)} & 18.12\newline{\scriptsize $+$5.88 (5.68 to 6.10)} & 18.54\newline{\scriptsize $+$6.31 (6.09 to 6.53)} & 18.19\newline{\scriptsize $+$5.96 (5.68 to 6.23)} \\[2.5pt]
+1 & 2278 & 17.41 & 32.10\newline{\scriptsize $+$14.69 (14.09 to 15.30)} & 32.10\newline{\scriptsize $+$14.69 (14.09 to 15.30)} & 32.10\newline{\scriptsize $+$14.69 (14.09 to 15.30)} & 17.68\newline{\scriptsize $+$0.27 ($-$0.07 to 0.61)} \\[2.5pt]
+2 & 2278 & 15.96 & 26.54\newline{\scriptsize $+$10.58 (10.07 to 11.09)} & 27.95\newline{\scriptsize $+$12.00 (11.47 to 12.53)} & 27.95\newline{\scriptsize $+$12.00 (11.47 to 12.53)} & 17.68\newline{\scriptsize $+$1.72 (1.38 to 2.06)} \\[2.5pt]
+3 & 2278 & 15.04 & 24.26\newline{\scriptsize $+$9.22 (8.74 to 9.72)} & 25.06\newline{\scriptsize $+$10.02 (9.56 to 10.50)} & 25.06\newline{\scriptsize $+$10.02 (9.56 to 10.50)} & 17.68\newline{\scriptsize $+$2.64 (2.31 to 2.97)} \\[2.5pt]
+5 & 2278 & 14.22 & 22.91\newline{\scriptsize $+$8.69 (8.21 to 9.18)} & 21.07\newline{\scriptsize $+$6.85 (6.48 to 7.23)} & 21.93\newline{\scriptsize $+$7.72 (7.34 to 8.10)} & 17.68\newline{\scriptsize $+$3.47 (3.16 to 3.77)} \\[2.5pt]
+0 & 2278 & 15.42 & -- & -- & -- & 17.68\newline{\scriptsize $+$2.26 (2.15 to 2.38)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{15mm}rrP{25.5mm}P{25.5mm}P{25.5mm}P{25.5mm}@{}}
+\caption{Surgery: mean error in DBP (mmHg), one value per person.}\label{s:readings:S:DBP}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Average of the place} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+schedule & 2287 & 7.31 & 9.25\newline{\scriptsize $+$1.94 (1.85 to 2.02)} & 9.48\newline{\scriptsize $+$2.17 (2.09 to 2.25)} & 9.61\newline{\scriptsize $+$2.30 (2.22 to 2.38)} & 11.12\newline{\scriptsize $+$3.81 (3.65 to 3.98)} \\[2.5pt]
+1 & 2278 & 9.88 & 14.22\newline{\scriptsize $+$4.33 (4.12 to 4.55)} & 14.22\newline{\scriptsize $+$4.33 (4.12 to 4.55)} & 14.22\newline{\scriptsize $+$4.33 (4.12 to 4.55)} & 11.06\newline{\scriptsize $+$1.18 (1.00 to 1.35)} \\[2.5pt]
+2 & 2278 & 9.44 & 13.06\newline{\scriptsize $+$3.63 (3.42 to 3.83)} & 12.86\newline{\scriptsize $+$3.43 (3.25 to 3.61)} & 12.86\newline{\scriptsize $+$3.43 (3.25 to 3.61)} & 11.06\newline{\scriptsize $+$1.62 (1.45 to 1.80)} \\[2.5pt]
+3 & 2278 & 9.17 & 13.13\newline{\scriptsize $+$3.95 (3.72 to 4.19)} & 12.03\newline{\scriptsize $+$2.86 (2.70 to 3.02)} & 12.03\newline{\scriptsize $+$2.86 (2.70 to 3.02)} & 11.06\newline{\scriptsize $+$1.89 (1.70 to 2.07)} \\[2.5pt]
+5 & 2278 & 8.80 & 13.00\newline{\scriptsize $+$4.20 (3.95 to 4.45)} & 11.55\newline{\scriptsize $+$2.75 (2.60 to 2.91)} & 11.17\newline{\scriptsize $+$2.37 (2.24 to 2.51)} & 11.06\newline{\scriptsize $+$2.26 (2.08 to 2.45)} \\[2.5pt]
+0 & 2278 & 9.83 & -- & -- & -- & 11.06\newline{\scriptsize $+$1.23 (1.17 to 1.28)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{44mm}P{12mm}P{16mm}P{16mm}P{34mm}P{44mm}@{}}
+\caption{Without an own reading: error of the person's average (mmHg).}\label{s:average}\\
+\toprule
+\textbf{Group} &  & \textbf{People} & \textbf{Model} & \textbf{Simple guess or average of the place} & \textbf{Model minus the other (95\% interval)} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Group} &  & \textbf{People} & \textbf{Model} & \textbf{Simple guess or average of the place} & \textbf{Model minus the other (95\% interval)} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Intensive care & SBP & 2590 & 15.90 & 15.70 & $+$0.20 (0.12 to 0.28) \\
+Intensive care & DBP & 2590 & 8.93 & 9.61 & $-$0.68 ($-$0.78 to $-$0.59) \\
+Worn sensor in daily life & SBP & 342 & 10.29 & 10.80 & $-$0.51 ($-$0.69 to $-$0.32) \\
+Worn sensor in daily life & DBP & 342 & 6.63 & 7.39 & $-$0.75 ($-$0.97 to $-$0.54) \\
+Surgery & SBP & 2278 & 11.17 & 11.80 & $-$0.63 ($-$0.76 to $-$0.50) \\
+Surgery & DBP & 2278 & 7.26 & 7.85 & $-$0.59 ($-$0.65 to $-$0.52) \\
+\end{longtable}}
+
+\section{Other methods, and the model with one part changed}
+``Harmed'': people with a mean SBP error more than 2\mmHg{} above that of the last reading kept. Small print as before. On the worn sensor the table was made by another script than the answer of question 2, with networks trained again on the
+same people; its errors differ from the registered ones by 0.01\mmHg{} or less on the schedule.
+
+{\footnotesize
+\begin{longtable}{@{}P{38mm}P{25mm}P{25mm}P{25mm}P{25mm}P{28mm}@{}}
+\caption{Worn sensor, 342 people: other methods and versions, SBP error (mmHg) by the own readings.}\label{s:rivals:W:SBP}\\
+\toprule
+\textbf{Version} & \textbf{Schedule} & \textbf{1 own reading} & \textbf{3 own readings} & \textbf{None} & \textbf{Harmed (schedule), minus the model} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Version} & \textbf{Schedule} & \textbf{1 own reading} & \textbf{3 own readings} & \textbf{None} & \textbf{Harmed (schedule), minus the model} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 10.31 & 11.58 & 10.86 & 13.59 & 4.4\% \\
+\multicolumn{6}{@{}l@{}}{\textbf{Simple rules}} \\*
+last reading kept & 13.43\newline{\scriptsize $+$3.12 (2.74 to 3.51)} & 13.67\newline{\scriptsize $+$2.09 (1.62 to 2.55)} & 14.90\newline{\scriptsize $+$4.04 (3.50 to 4.63)} & -- & -- \\[2.5pt]
+mean of the last three & 12.27\newline{\scriptsize $+$1.96 (1.67 to 2.25)} & 13.67\newline{\scriptsize $+$2.09 (1.62 to 2.55)} & 13.32\newline{\scriptsize $+$2.47 (2.08 to 2.85)} & -- & 7.3\%\newline{\scriptsize $+$2.92 ($-$0.29 to 6.43)} \\[2.5pt]
+own average & 12.21\newline{\scriptsize $+$1.91 (1.61 to 2.19)} & 13.67\newline{\scriptsize $+$2.09 (1.62 to 2.55)} & 13.32\newline{\scriptsize $+$2.47 (2.08 to 2.85)} & -- & 6.7\%\newline{\scriptsize $+$2.34 ($-$0.88 to 5.85)} \\[2.5pt]
+own average and time of day & 11.13\newline{\scriptsize $+$0.82 (0.60 to 1.03)} & 12.62\newline{\scriptsize $+$1.04 (0.61 to 1.46)} & 11.73\newline{\scriptsize $+$0.88 (0.61 to 1.15)} & -- & 9.9\%\newline{\scriptsize $+$5.56 (2.34 to 8.77)} \\[2.5pt]
+simple guess & 14.37\newline{\scriptsize $+$4.06 (3.54 to 4.64)} & 14.42\newline{\scriptsize $+$2.84 (2.40 to 3.31)} & 14.42\newline{\scriptsize $+$3.56 (3.01 to 4.13)} & 14.42\newline{\scriptsize $+$0.83 (0.68 to 0.98)} & -- \\[2.5pt]
+\multicolumn{6}{@{}l@{}}{\textbf{Other learning methods}} \\*
+own average pulled to the start level & 10.99\newline{\scriptsize $+$0.68 (0.53 to 0.83)} & 12.12\newline{\scriptsize $+$0.54 (0.41 to 0.69)} & 11.60\newline{\scriptsize $+$0.75 (0.57 to 0.92)} & 14.42\newline{\scriptsize $+$0.83 (0.68 to 0.98)} & 10.2\%\newline{\scriptsize $+$5.85 (3.22 to 8.77)} \\[2.5pt]
+linear mixed model & 10.41\newline{\scriptsize $+$0.10 ($-$0.02 to 0.21)} & 11.45\newline{\scriptsize $-$0.12 ($-$0.20 to $-$0.05)} & 10.75\newline{\scriptsize $-$0.10 ($-$0.23 to 0.02)} & 13.40\newline{\scriptsize $-$0.19 ($-$0.28 to $-$0.10)} & 6.4\%\newline{\scriptsize $+$2.05 (0.58 to 3.80)} \\[2.5pt]
+last layer fine-tuned & 10.50\newline{\scriptsize $+$0.19 (0.07 to 0.31)} & 11.58\newline{\scriptsize $+$0.00 ($-$0.12 to 0.12)} & 10.79\newline{\scriptsize $-$0.07 ($-$0.22 to 0.08)} & 13.47\newline{\scriptsize $-$0.13 ($-$0.29 to 0.03)} & 7.6\%\newline{\scriptsize $+$3.22 (1.17 to 5.26)} \\[2.5pt]
+whole network trained on the own readings & 10.40\newline{\scriptsize $+$0.09 ($-$0.03 to 0.20)} & -- & 10.74\newline{\scriptsize $-$0.11 ($-$0.24 to 0.01)} & -- & 5.8\%\newline{\scriptsize $+$1.46 ($-$0.29 to 3.22)} \\[2.5pt]
+gradient boosting & 10.43\newline{\scriptsize $+$0.12 ($-$0.01 to 0.24)} & 11.64\newline{\scriptsize $+$0.06 ($-$0.15 to 0.27)} & 10.96\newline{\scriptsize $+$0.10 ($-$0.08 to 0.28)} & 13.65\newline{\scriptsize $+$0.06 ($-$0.16 to 0.29)} & 5.6\%\newline{\scriptsize $+$1.17 (0.00 to 2.63)} \\[2.5pt]
+last own reading, moved by the network & 12.07\newline{\scriptsize $+$1.76 (1.47 to 2.05)} & 12.44\newline{\scriptsize $+$0.87 (0.41 to 1.32)} & 12.94\newline{\scriptsize $+$2.08 (1.58 to 2.61)} & -- & 10.2\%\newline{\scriptsize $+$5.85 (2.63 to 9.06)} \\[2.5pt]
+\multicolumn{6}{@{}l@{}}{\textbf{The model with one part changed}} \\*
+the model with the surgery network and a new last layer & 10.48\newline{\scriptsize $+$0.17 (0.12 to 0.24)} & 11.82\newline{\scriptsize $+$0.24 (0.15 to 0.33)} & 11.11\newline{\scriptsize $+$0.26 (0.17 to 0.35)} & 14.05\newline{\scriptsize $+$0.46 (0.36 to 0.57)} & 4.1\%\newline{\scriptsize $-$0.29 ($-$1.46 to 0.88)} \\[2.5pt]
+built without the pulse & 10.83\newline{\scriptsize $+$0.52 (0.43 to 0.62)} & 12.23\newline{\scriptsize $+$0.65 (0.52 to 0.79)} & 11.58\newline{\scriptsize $+$0.72 (0.59 to 0.86)} & 14.42\newline{\scriptsize $+$0.83 (0.68 to 0.98)} & 6.1\%\newline{\scriptsize $+$1.75 (0.00 to 3.80)} \\[2.5pt]
+arm position, movement and steps in place of the pulse & 10.39\newline{\scriptsize $+$0.09 ($-$0.00 to 0.18)} & 11.78\newline{\scriptsize $+$0.20 (0.08 to 0.33)} & 11.01\newline{\scriptsize $+$0.16 (0.04 to 0.27)} & 14.18\newline{\scriptsize $+$0.59 (0.43 to 0.75)} & 4.4\%\newline{\scriptsize $+$0.00 ($-$1.46 to 1.46)} \\[2.5pt]
+updated without true readings, 1 step (chosen) & 10.37\newline{\scriptsize $+$0.06 (0.02 to 0.10)} & 11.62\newline{\scriptsize $+$0.04 ($-$0.04 to 0.13)} & 11.08\newline{\scriptsize $+$0.22 (0.12 to 0.32)} & 13.55\newline{\scriptsize $-$0.04 ($-$0.16 to 0.09)} & 3.5\%\newline{\scriptsize $-$0.88 ($-$2.05 to 0.00)} \\[2.5pt]
+updated without true readings, 3 steps & 10.46\newline{\scriptsize $+$0.15 (0.09 to 0.21)} & 11.77\newline{\scriptsize $+$0.19 (0.08 to 0.30)} & 11.27\newline{\scriptsize $+$0.41 (0.29 to 0.54)} & 13.72\newline{\scriptsize $+$0.13 ($-$0.01 to 0.26)} & 3.8\%\newline{\scriptsize $-$0.58 ($-$1.75 to 0.58)} \\[2.5pt]
+updated without true readings, 10 steps & 10.60\newline{\scriptsize $+$0.29 (0.21 to 0.37)} & 12.00\newline{\scriptsize $+$0.43 (0.27 to 0.59)} & 11.49\newline{\scriptsize $+$0.64 (0.48 to 0.79)} & 14.03\newline{\scriptsize $+$0.44 (0.24 to 0.63)} & 4.1\%\newline{\scriptsize $-$0.29 ($-$1.75 to 1.17)} \\[2.5pt]
+without personal weights & 10.22\newline{\scriptsize $-$0.09 ($-$0.17 to $-$0.02)} & 11.50\newline{\scriptsize $-$0.08 ($-$0.12 to $-$0.04)} & 10.79\newline{\scriptsize $-$0.07 ($-$0.17 to 0.02)} & 13.59\newline{\scriptsize $+$0.00 (0.00 to 0.00)} & 5.0\%\newline{\scriptsize $+$0.58 (0.00 to 1.46)} \\[2.5pt]
+without the 12 keep experts & 10.25\newline{\scriptsize $-$0.06 ($-$0.16 to 0.03)} & 11.69\newline{\scriptsize $+$0.12 (0.05 to 0.18)} & 10.90\newline{\scriptsize $+$0.05 ($-$0.10 to 0.19)} & 13.59\newline{\scriptsize $-$0.00 ($-$0.00 to 0.00)} & 5.6\%\newline{\scriptsize $+$1.17 (0.29 to 2.34)} \\[2.5pt]
+one expert instead of 120 & 10.23\newline{\scriptsize $-$0.08 ($-$0.19 to 0.02)} & 11.67\newline{\scriptsize $+$0.10 ($-$0.00 to 0.20)} & 10.88\newline{\scriptsize $+$0.02 ($-$0.13 to 0.17)} & 13.46\newline{\scriptsize $-$0.13 ($-$0.18 to $-$0.08)} & 5.8\%\newline{\scriptsize $+$1.46 (0.29 to 2.92)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{60mm}P{27mm}P{27mm}P{27mm}P{27mm}@{}}
+\caption{Worn sensor, 342 people: DBP error (mmHg).}\label{s:rivals:W:DBP}\\
+\toprule
+\textbf{Version} & \textbf{Schedule} & \textbf{1 own reading} & \textbf{3 own readings} & \textbf{None} \\
+\midrule\endfirsthead
+\multicolumn{5}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Version} & \textbf{Schedule} & \textbf{1 own reading} & \textbf{3 own readings} & \textbf{None} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 7.24 & 8.07 & 7.57 & 9.33 \\
+the model with the surgery network and a new last layer & 7.38\newline{\scriptsize $+$0.13 (0.09 to 0.18)} & 8.22\newline{\scriptsize $+$0.15 (0.06 to 0.23)} & 7.73\newline{\scriptsize $+$0.16 (0.09 to 0.23)} & 9.51\newline{\scriptsize $+$0.18 (0.02 to 0.34)} \\[2.5pt]
+built without the pulse & 7.79\newline{\scriptsize $+$0.55 (0.47 to 0.63)} & 8.76\newline{\scriptsize $+$0.69 (0.58 to 0.80)} & 8.25\newline{\scriptsize $+$0.69 (0.59 to 0.79)} & 10.22\newline{\scriptsize $+$0.90 (0.75 to 1.05)} \\[2.5pt]
+arm position, movement and steps in place of the pulse & 7.30\newline{\scriptsize $+$0.06 ($-$0.02 to 0.13)} & 8.27\newline{\scriptsize $+$0.19 (0.09 to 0.30)} & 7.73\newline{\scriptsize $+$0.16 (0.06 to 0.25)} & 9.84\newline{\scriptsize $+$0.51 (0.36 to 0.66)} \\[2.5pt]
+updated without true readings & 7.30\newline{\scriptsize $+$0.06 (0.03 to 0.09)} & 8.13\newline{\scriptsize $+$0.05 ($-$0.01 to 0.11)} & 7.65\newline{\scriptsize $+$0.08 (0.03 to 0.13)} & 9.29\newline{\scriptsize $-$0.04 ($-$0.15 to 0.07)} \\[2.5pt]
+last reading kept & 9.81\newline{\scriptsize $+$2.56 (2.31 to 2.81)} & 11.25\newline{\scriptsize $+$3.18 (2.68 to 3.66)} & 10.98\newline{\scriptsize $+$3.42 (2.98 to 3.87)} & -- \\[2.5pt]
+mean of the last three & 9.26\newline{\scriptsize $+$2.02 (1.78 to 2.26)} & 11.25\newline{\scriptsize $+$3.18 (2.68 to 3.66)} & 10.37\newline{\scriptsize $+$2.81 (2.44 to 3.18)} & -- \\[2.5pt]
+own average & 9.15\newline{\scriptsize $+$1.91 (1.67 to 2.15)} & 11.25\newline{\scriptsize $+$3.18 (2.68 to 3.66)} & 10.37\newline{\scriptsize $+$2.81 (2.44 to 3.18)} & -- \\[2.5pt]
+own average and time of day & 7.96\newline{\scriptsize $+$0.72 (0.57 to 0.87)} & 9.22\newline{\scriptsize $+$1.14 (0.81 to 1.48)} & 8.46\newline{\scriptsize $+$0.90 (0.68 to 1.11)} & -- \\[2.5pt]
+simple guess & 10.14\newline{\scriptsize $+$2.90 (2.53 to 3.29)} & 10.22\newline{\scriptsize $+$2.15 (1.85 to 2.46)} & 10.22\newline{\scriptsize $+$2.66 (2.28 to 3.05)} & 10.22\newline{\scriptsize $+$0.90 (0.75 to 1.05)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{80mm}P{32mm}P{32mm}P{20mm}@{}}
+\caption{Intensive care, 2,632 patients: other methods and versions on the schedule (mmHg).}\label{s:rivals:B}\\
+\toprule
+\textbf{Version} & \textbf{SBP} & \textbf{DBP} & \textbf{Harmed} \\
+\midrule\endfirsthead
+\multicolumn{4}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Version} & \textbf{SBP} & \textbf{DBP} & \textbf{Harmed} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 10.20 & 7.83 & 1.7\% \\
+built without the pulse & 10.44\newline{\scriptsize $+$0.24 (0.21 to 0.27)} & 7.96\newline{\scriptsize $+$0.13 (0.11 to 0.14)} & 1.7\% \\[2.5pt]
+without personal weights & 10.23\newline{\scriptsize $+$0.03 (0.02 to 0.05)} & 7.86\newline{\scriptsize $+$0.03 (0.01 to 0.04)} & 1.8\% \\[2.5pt]
+without the 12 keep experts & 10.16\newline{\scriptsize $-$0.03 ($-$0.04 to $-$0.02)} & 7.79\newline{\scriptsize $-$0.04 ($-$0.05 to $-$0.03)} & 2.3\% \\[2.5pt]
+one expert instead of 120 & 10.19\newline{\scriptsize $-$0.00 ($-$0.02 to 0.01)} & 7.80\newline{\scriptsize $-$0.04 ($-$0.05 to $-$0.02)} & 3.2\% \\[2.5pt]
+10 volunteers instead of 50 & 10.51\newline{\scriptsize $+$0.32 (0.28 to 0.35)} & 7.97\newline{\scriptsize $+$0.13 (0.12 to 0.15)} & 1.0\% \\[2.5pt]
+25 volunteers instead of 50 & 10.25\newline{\scriptsize $+$0.05 (0.03 to 0.06)} & 7.89\newline{\scriptsize $+$0.05 (0.04 to 0.07)} & 1.6\% \\[2.5pt]
+no volunteers of the new place & 10.86\newline{\scriptsize $+$0.67 (0.58 to 0.75)} & 8.08\newline{\scriptsize $+$0.25 (0.20 to 0.29)} & 15.7\% \\[2.5pt]
+own average pulled to the start level & 11.30\newline{\scriptsize $+$1.11 (1.02 to 1.19)} & 8.34\newline{\scriptsize $+$0.50 (0.45 to 0.56)} & 19.4\% \\[2.5pt]
+linear mixed model & 11.04\newline{\scriptsize $+$0.84 (0.77 to 0.92)} & 8.15\newline{\scriptsize $+$0.31 (0.27 to 0.36)} & 17.5\% \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{80mm}P{32mm}P{32mm}P{20mm}@{}}
+\caption{Surgery, 2,287 patients: other methods and versions on the schedule (mmHg).}\label{s:rivals:S}\\
+\toprule
+\textbf{Version} & \textbf{SBP} & \textbf{DBP} & \textbf{Harmed} \\
+\midrule\endfirsthead
+\multicolumn{4}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Version} & \textbf{SBP} & \textbf{DBP} & \textbf{Harmed} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 12.24 & 7.31 & 2.4\% \\
+built without the pulse & 14.73\newline{\scriptsize $+$2.49 (2.39 to 2.59)} & 8.42\newline{\scriptsize $+$1.10 (1.06 to 1.15)} & 4.8\% \\[2.5pt]
+without personal weights & 12.63\newline{\scriptsize $+$0.40 (0.35 to 0.44)} & 7.42\newline{\scriptsize $+$0.10 (0.09 to 0.12)} & 2.4\% \\[2.5pt]
+without the 12 keep experts & 12.08\newline{\scriptsize $-$0.15 ($-$0.17 to $-$0.14)} & 7.25\newline{\scriptsize $-$0.06 ($-$0.07 to $-$0.05)} & 2.7\% \\[2.5pt]
+one expert instead of 120 & 12.01\newline{\scriptsize $-$0.23 ($-$0.27 to $-$0.19)} & 7.16\newline{\scriptsize $-$0.16 ($-$0.18 to $-$0.14)} & 4.1\% \\[2.5pt]
+10 volunteers instead of 50 & 12.17\newline{\scriptsize $-$0.06 ($-$0.11 to $-$0.01)} & 7.50\newline{\scriptsize $+$0.18 (0.15 to 0.22)} & 3.5\% \\[2.5pt]
+25 volunteers instead of 50 & 12.16\newline{\scriptsize $-$0.08 ($-$0.11 to $-$0.04)} & 7.42\newline{\scriptsize $+$0.11 (0.10 to 0.12)} & 2.9\% \\[2.5pt]
+no volunteers of the new place & 12.57\newline{\scriptsize $+$0.34 (0.30 to 0.38)} & 7.32\newline{\scriptsize $+$0.01 ($-$0.02 to 0.04)} & 3.8\% \\[2.5pt]
+own average pulled to the start level & 16.35\newline{\scriptsize $+$4.11 (3.95 to 4.26)} & 9.22\newline{\scriptsize $+$1.91 (1.84 to 1.97)} & 31.3\% \\[2.5pt]
+linear mixed model & 12.90\newline{\scriptsize $+$0.66 (0.55 to 0.78)} & 7.57\newline{\scriptsize $+$0.26 (0.20 to 0.31)} & 12.7\% \\[2.5pt]
+\end{longtable}}
+
+\section{People who get worse}
+Table~\ref{s:harm} gives the registered numbers at several limits. Chance: the two errors of every reading change places at random (200 rounds; the draws are not those of the rule in Table~III of the paper, so the share at 2\mmHg{} can differ
+in the last digit). Table~\ref{s:chance} was added after the answers. It asks how chance has to be counted, since neighboring errors of a person go together: they are judged with the same own readings.
+
+{\footnotesize
+\begin{longtable}{@{}P{43mm}P{24mm}P{24mm}P{24mm}P{24mm}P{24mm}@{}}
+\caption{Share of people with an SBP error more than a limit above that of the last reading kept, on the schedule; after the comma: share by chance alone.}\label{s:harm}\\
+\toprule
+ & \textbf{1 mmHg} & \textbf{2 mmHg} & \textbf{3 mmHg} & \textbf{5 mmHg} & \textbf{10 mmHg} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+ & \textbf{1 mmHg} & \textbf{2 mmHg} & \textbf{3 mmHg} & \textbf{5 mmHg} & \textbf{10 mmHg} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{6}{@{}l@{}}{\textbf{Intensive care, question 1}} \\*
+the model & 5.1\%, 17.2\% & 1.7\%, 5.6\% & 0.6\%, 2.0\% & 0.0\%, 0.3\% & 0.0\%, 0.0\% \\
+mean of the last three & 23.0\%, 22.8\% & 12.3\%, 9.7\% & 6.6\%, 4.2\% & 2.0\%, 0.9\% & 0.1\%, 0.1\% \\
+own average & 30.1\%, 25.6\% & 20.3\%, 12.1\% & 13.3\%, 5.7\% & 6.0\%, 1.4\% & 0.6\%, 0.1\% \\
+\multicolumn{6}{@{}l@{}}{\textbf{Worn sensor in daily life, question 2}} \\*
+the model & 7.6\%, 25.9\% & 4.4\%, 11.0\% & 1.5\%, 4.3\% & 0.6\%, 0.8\% & 0.0\%, 0.1\% \\
+mean of the last three & 17.0\%, 17.6\% & 7.3\%, 5.9\% & 3.2\%, 2.0\% & 0.3\%, 0.3\% & 0.0\%, 0.0\% \\
+own average & 15.5\%, 17.8\% & 6.7\%, 6.0\% & 2.6\%, 2.1\% & 0.0\%, 0.3\% & 0.0\%, 0.0\% \\
+own average and time of day & 14.9\%, 25.8\% & 9.9\%, 11.0\% & 4.4\%, 4.4\% & 0.3\%, 0.7\% & 0.0\%, 0.0\% \\
+\multicolumn{6}{@{}l@{}}{\textbf{Surgery}} \\*
+the model & 4.2\%, 25.0\% & 2.4\%, 12.2\% & 1.3\%, 6.3\% & 0.3\%, 1.9\% & 0.0\%, 0.2\% \\
+mean of the last three & 51.9\%, 24.0\% & 38.0\%, 10.9\% & 26.7\%, 5.1\% & 14.6\%, 1.3\% & 3.0\%, 0.1\% \\
+own average & 53.6\%, 25.5\% & 41.6\%, 12.2\% & 31.9\%, 6.0\% & 18.8\%, 1.6\% & 5.4\%, 0.1\% \\
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{39mm}P{30mm}P{18mm}P{18mm}P{20mm}P{20mm}P{15mm}@{}}
+\caption{Three ways to count chance (added after the answers). Share of people whose SBP error is more than the limit above that of the last reading kept, or of the best simple rule; on the schedule.}\label{s:chance}\\
+\toprule
+\textbf{Limit (mmHg), against} & \textbf{Found (95\% interval)} & \textbf{Chance: single readings} & \textbf{Chance: blocks} & \textbf{Chance: whole people} & \textbf{More than 2 mmHg better} & \textbf{Any gain} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Limit (mmHg), against} & \textbf{Found (95\% interval)} & \textbf{Chance: single readings} & \textbf{Chance: blocks} & \textbf{Chance: whole people} & \textbf{More than 2 mmHg better} & \textbf{Any gain} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{7}{@{}l@{}}{\textbf{Intensive care, 2,632 people}} \\*
+1, last reading kept & 5.1\% (4.3 to 6.0) & 17.2\% & 24.1\% & 29.7\% &  &  \\
+2, last reading kept & 1.7\% (1.2 to 2.2) & 5.6\% & 10.4\% & 15.8\% & 30.0\% & 81.9\% \\
+3, last reading kept & 0.6\% (0.3 to 0.9) & 2.0\% & 4.6\% & 8.2\% &  &  \\
+5, last reading kept & 0.0\% (0.0 to 0.2) & 0.3\% & 1.0\% & 2.2\% &  &  \\
+2, best simple rule & 2.6\% (2.1 to 3.3) & 4.7\% & 8.5\% & 12.2\% & 21.7\% & 71.2\% \\
+\multicolumn{7}{@{}l@{}}{\textbf{Worn sensor, 342 people}} \\*
+1, last reading kept & 7.6\% (5.2 to 10.9) & 25.4\% & 37.3\% & 39.5\% &  &  \\
+2, last reading kept & 4.4\% (2.7 to 7.1) & 10.8\% & 27.1\% & 31.9\% & 59.4\% & 84.2\% \\
+3, last reading kept & 1.5\% (0.6 to 3.4) & 4.3\% & 19.4\% & 24.6\% &  &  \\
+5, last reading kept & 0.6\% (0.2 to 2.1) & 0.8\% & 8.7\% & 11.8\% &  &  \\
+2, best simple rule & 5.6\% (3.6 to 8.5) & 2.7\% & 10.1\% & 14.3\% & 23.1\% & 69.3\% \\
+\multicolumn{7}{@{}l@{}}{\textbf{Surgery, 2,287 people}} \\*
+1, last reading kept & 4.2\% (3.4 to 5.1) & 25.0\% & 36.8\% & 43.4\% &  &  \\
+2, last reading kept & 2.4\% (1.8 to 3.1) & 12.1\% & 26.4\% & 37.0\% & 71.7\% & 91.3\% \\
+3, last reading kept & 1.3\% (0.9 to 1.8) & 6.3\% & 18.8\% & 30.2\% &  &  \\
+5, last reading kept & 0.3\% (0.1 to 0.6) & 1.9\% & 9.7\% & 18.0\% &  &  \\
+2, best simple rule & 1.4\% (1.0 to 2.0) & 12.3\% & 25.9\% & 40.9\% & 80.5\% & 94.3\% \\
+\end{longtable}}
+\noindent{\footnotesize Single readings: the two errors of each reading change places (registered). Blocks: all readings between two own readings change places together. Whole people: all readings of a person change places together. The model passes the registered rule with each of the three. Against the best simple rule on the worn sensor more people are harmed than single readings explain, and fewer than blocks explain.\par}\medskip
+
+\section{Training runs and volunteers}
+The model averages three training runs of the network. Table~\ref{s:runs} shows what one run gives in place of the average, with all other numbers unchanged.
+
+{\footnotesize
+\begin{longtable}{@{}P{50mm}P{18mm}P{18mm}P{18mm}P{18mm}P{40mm}@{}}
+\caption{SBP error (mmHg) with one training run in place of the average of three.}\label{s:runs}\\
+\toprule
+\textbf{Group} & \textbf{Model} & \textbf{Run 1} & \textbf{Run 2} & \textbf{Run 3} & \textbf{Best simple rule or simple guess} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Group} & \textbf{Model} & \textbf{Run 1} & \textbf{Run 2} & \textbf{Run 3} & \textbf{Best simple rule or simple guess} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Question 1, intensive care & 10.20 & 10.21 & 10.20 & 10.19 & 11.19 \\
+Question 2, worn sensor & 10.31 & 10.34 & 10.35 & 10.38 & 11.13 \\
+Question 3, no own reading & 11.35 & 11.57 & 11.09 & 11.46 & 11.52 \\
+Surgery & 12.24 & 12.28 & 12.31 & 12.18 & 18.12 \\
+\end{longtable}}
+\noindent{\footnotesize Question 3: one of the three runs alone is not better than the simple guess.\par}\medskip
+
+Fifty volunteers teach every place, and they are one random draw. After the answers we asked how much they matter (exploratory): twenty other random groups of 50 took their place, one after the other. For questions 1 and 3 they were
+drawn from the judged people, and the registered volunteers were judged in their stead; for question 2 they were drawn from the 197 development people, and the same 342 locked people were judged. All else stayed the same.
+
+{\footnotesize
+\begin{longtable}{@{}P{74mm}P{26mm}P{24mm}P{20mm}P{20mm}@{}}
+\caption{Other groups of 50 volunteers (added after the answers), SBP.}\label{s:draws}\\
+\toprule
+ & \textbf{Registered volunteers} & \textbf{Others: lowest} & \textbf{middle} & \textbf{highest} \\
+\midrule\endfirsthead
+\multicolumn{5}{@{}l}{Table \thetable{} goes on} \\ \toprule
+ & \textbf{Registered volunteers} & \textbf{Others: lowest} & \textbf{middle} & \textbf{highest} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{5}{@{}l@{}}{\textbf{Question 1, intensive care}} \\*
+error of the model (mmHg) & 10.20 & 10.13 & 10.22 & 10.34 \\
+gain over the best simple rule (mmHg) & $+$0.99 & $+$0.85 & $+$0.95 & $+$1.04 \\
+gain over the last reading kept (mmHg) & $+$1.42 & $+$1.28 & $+$1.38 & $+$1.47 \\
+harmed (\%) & 1.7 & 1.6 & 2.7 & 4.8 \\
+all three parts of the rule hold at 98.33\%, draws & yes & \multicolumn{3}{l}{in 20 of 20} \\
+\multicolumn{5}{@{}l@{}}{\textbf{Question 2, worn sensor}} \\*
+error of the model (mmHg) & 10.31 & 10.24 & 10.29 & 10.37 \\
+gain over the best simple rule (mmHg) & $+$0.82 & $+$0.75 & $+$0.83 & $+$0.89 \\
+gain over the last reading kept (mmHg) & $+$3.12 & $+$3.05 & $+$3.13 & $+$3.19 \\
+harmed (\%) & 4.4 & 2.6 & 4.4 & 5.0 \\
+all three parts of the rule hold at 98.33\%, draws & yes & \multicolumn{3}{l}{in 20 of 20} \\
+\multicolumn{5}{@{}l@{}}{\textbf{Question 3, no own reading}} \\*
+error of the model (mmHg) & 11.35 & 10.95 & 11.25 & 12.50 \\
+simple guess (mmHg) & 11.52 & 11.12 & 11.34 & 12.56 \\
+gain over the simple guess (mmHg) & $+$0.17 & $-$0.42 & $+$0.15 & $+$0.36 \\
+gain with training run 1 alone (mmHg) & $-$0.05 & $-$0.38 & $+$0.07 & $+$0.26 \\
+gain with training run 2 alone (mmHg) & $+$0.43 & $-$0.88 & $+$0.21 & $+$0.48 \\
+gain with training run 3 alone (mmHg) & $+$0.06 & $-$0.44 & $+$0.04 & $+$0.20 \\
+the rule holds at 98.33\%, draws & yes & \multicolumn{3}{l}{in 9 of 20} \\
+\end{longtable}}
+
+\section{The 90\% range}
+
+{\footnotesize
+\begin{longtable}{@{}P{56mm}rP{25mm}P{25mm}P{25mm}P{25mm}@{}}
+\caption{Share of the readings inside the 90\% range, and its half width (mmHg), before and after the factor $f$.}\label{s:range}\\
+\toprule
+\textbf{Own readings} & \textbf{People} & \textbf{SBP, before} & \textbf{SBP, after} & \textbf{DBP, before} & \textbf{DBP, after} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{People} & \textbf{SBP, before} & \textbf{SBP, after} & \textbf{DBP, before} & \textbf{DBP, after} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{6}{@{}l@{}}{\textbf{Intensive care, question 1}} \\*
+schedule & 2632 & 87.2\%, 20 & 92.0\%, 24 & 87.7\%, 15 & 90.3\%, 17 \\
+1 & 2590 & 86.2\%, 27 & 93.2\%, 35 & 86.2\%, 19 & 91.4\%, 22 \\
+2 & 2590 & 88.3\%, 27 & 91.3\%, 30 & 87.0\%, 18 & 89.0\%, 19 \\
+3 & 2590 & 88.7\%, 26 & 89.7\%, 27 & 87.4\%, 18 & 92.6\%, 21 \\
+5 & 2590 & 89.0\%, 25 & 92.2\%, 28 & 87.7\%, 17 & 90.2\%, 19 \\
+0 & 2590 & 87.6\%, 34 & 89.9\%, 37 & 88.4\%, 22 & 90.0\%, 23 \\
+last own reading under 1 h & 2626 & 87.1\%, 19 & 92.0\%, 23 & 87.8\%, 15 & 90.2\%, 16 \\
+last own reading 1 to 2 h & 2614 & 87.2\%, 22 & 91.7\%, 26 & 87.6\%, 16 & 90.5\%, 18 \\
+last own reading 2 to 4 h & 2568 & 88.0\%, 25 & 91.8\%, 29 & 87.4\%, 17 & 90.6\%, 20 \\
+last own reading 4 to 8 h & 2510 & 88.4\%, 27 & 91.9\%, 31 & 87.4\%, 18 & 91.0\%, 21 \\
+last own reading over 8 h & 2265 & 89.7\%, 29 & 92.7\%, 32 & 87.2\%, 19 & 91.3\%, 21 \\
+schedule, moments without a pulse & 1406 & 83.2\%, 20 & 88.9\%, 24 & 83.4\%, 15 & 86.1\%, 17 \\
+\multicolumn{6}{@{}l@{}}{\textbf{Worn sensor in daily life, question 2}} \\*
+schedule & 342 & 88.8\%, 21 & 91.9\%, 23 & 90.8\%, 16 & 92.8\%, 17 \\
+1 & 342 & 88.9\%, 23 & 91.3\%, 25 & 90.7\%, 17 & 91.9\%, 18 \\
+2 & 342 & 89.1\%, 23 & 91.3\%, 24 & 90.8\%, 17 & 93.6\%, 19 \\
+3 & 342 & 89.6\%, 23 & 90.6\%, 23 & 91.2\%, 17 & 94.3\%, 19 \\
+5 & 342 & 90.3\%, 22 & 91.0\%, 23 & 90.4\%, 16 & 93.3\%, 18 \\
+0 & 342 & 86.1\%, 25 & 89.5\%, 27 & 88.9\%, 18 & 92.4\%, 21 \\
+last own reading under 1 h & 338 & 90.3\%, 18 & 93.7\%, 21 & 91.3\%, 13 & 92.4\%, 14 \\
+last own reading 1 to 2 h & 342 & 89.7\%, 20 & 92.7\%, 22 & 91.6\%, 15 & 92.7\%, 16 \\
+last own reading 2 to 4 h & 342 & 88.9\%, 21 & 91.6\%, 24 & 91.6\%, 16 & 93.4\%, 17 \\
+last own reading 4 to 8 h & 342 & 88.6\%, 22 & 91.1\%, 24 & 90.1\%, 17 & 92.2\%, 18 \\
+last own reading over 8 h & 337 & 89.9\%, 23 & 91.0\%, 24 & 90.6\%, 17 & 93.6\%, 19 \\
+schedule, moments without a pulse & 198 & 85.1\%, 21 & 87.9\%, 24 & 89.5\%, 16 & 92.5\%, 17 \\
+\multicolumn{6}{@{}l@{}}{\textbf{Surgery}} \\*
+schedule & 2287 & 89.3\%, 26 & 93.4\%, 30 & 87.3\%, 14 & 92.1\%, 17 \\
+1 & 2278 & 88.7\%, 33 & 92.7\%, 36 & 83.6\%, 17 & 92.3\%, 21 \\
+2 & 2278 & 90.2\%, 33 & 92.6\%, 35 & 85.1\%, 17 & 90.1\%, 19 \\
+3 & 2278 & 91.6\%, 33 & 92.4\%, 34 & 86.5\%, 17 & 88.3\%, 18 \\
+5 & 2278 & 92.9\%, 33 & 93.1\%, 33 & 88.0\%, 17 & 89.2\%, 18 \\
+0 & 2278 & 92.0\%, 33 & 92.5\%, 34 & 87.9\%, 18 & 92.4\%, 21 \\
+last own reading under 5 min & 2282 & 85.8\%, 22 & 90.1\%, 26 & 85.0\%, 13 & 89.9\%, 15 \\
+last own reading 5 to 10 min & 2267 & 87.0\%, 27 & 91.9\%, 31 & 85.5\%, 14 & 90.8\%, 17 \\
+last own reading 10 to 15 min & 2258 & 88.7\%, 29 & 93.2\%, 33 & 85.9\%, 15 & 91.4\%, 18 \\
+last own reading 15 to 30 min & 2263 & 89.8\%, 32 & 93.5\%, 35 & 85.4\%, 16 & 91.2\%, 19 \\
+last own reading 30 to 60 min & 2276 & 92.2\%, 34 & 93.6\%, 35 & 85.7\%, 17 & 90.3\%, 19 \\
+last own reading 1 to 2 h & 1982 & 92.4\%, 34 & 92.6\%, 34 & 86.2\%, 17 & 89.6\%, 19 \\
+last own reading over 2 h & 906 & 90.7\%, 34 & 90.7\%, 34 & 85.4\%, 17 & 87.1\%, 18 \\
+schedule, moments without a pulse & 620 & 79.8\%, 26 & 85.5\%, 31 & 79.1\%, 14 & 84.9\%, 17 \\
+\end{longtable}}
+
+\section{Numbers shown, and low pressure}
+Low: a reading below 90\mmHg{}. Fall: a low reading after a last own reading of 100\mmHg{} or more. Needless request: the lower end of the range is below 90\mmHg{}, but the reading is not low. These rules are not an alarm.
+
+{\footnotesize
+\begin{longtable}{@{}P{14mm}P{28mm}P{15mm}P{22mm}P{19mm}P{18mm}P{18mm}P{24mm}@{}}
+\caption{What the device would show by the rules for the display (SBP).}\label{s:show}\\
+\toprule
+\textbf{Own readings} & \textbf{Rule} & \textbf{Moments with a number} & \textbf{Numbers followed by a low reading} & \textbf{Low readings while a number was shown} & \textbf{Falls while a number was shown} & \textbf{Needless requests} & \textbf{Error at the numbers shown (mmHg)} \\
+\midrule\endfirsthead
+\multicolumn{8}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{Rule} & \textbf{Moments with a number} & \textbf{Numbers followed by a low reading} & \textbf{Low readings while a number was shown} & \textbf{Falls while a number was shown} & \textbf{Needless requests} & \textbf{Error at the numbers shown (mmHg)} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{8}{@{}l@{}}{\textbf{Intensive care, question 1}} \\*
+schedule & lower end at least 90 & 60\% & 1.5\% of 38737 & 10\% of 5809 & 36\% of 1545 & 81\% of 28124 & 10.8, last kept 12.1 \\
+schedule & also at most 25 to each side & 35\% & 1.3\% of 23484 & 5\% of 5809 & 20\% of 1545 & 81\% of 28124 & 9.3, last kept 10.0 \\
+1 & lower end at least 90 & 45\% & 3.1\% of 25075 & 16\% of 4937 & 27\% of 2866 & 87\% of 31280 & 17.1, last kept 21.7 \\
+1 & also at most 25 to each side & 0\% & fewer than 10 numbers & 0\% of 4937 & 0\% of 2866 & 87\% of 31280 & 19.7, last kept 20.3 \\
+3 & lower end at least 90 & 57\% & 2.4\% of 30792 & 15\% of 4937 & 33\% of 2194 & 84\% of 25563 & 14.0, last kept 16.5 \\
+3 & also at most 25 to each side & 22\% & 3.1\% of 11493 & 7\% of 4937 & 16\% of 2194 & 84\% of 25563 & 12.1, last kept 12.7 \\
+\multicolumn{8}{@{}l@{}}{\textbf{Worn sensor in daily life, question 2}} \\*
+schedule & lower end at least 90 & 82\% & 0.5\% of 9013 & 18\% of 264 & 23\% of 209 & 90\% of 2145 & 10.4, last kept 13.0 \\
+schedule & also at most 25 to each side & 67\% & 0.5\% of 7365 & 15\% of 264 & 19\% of 209 & 90\% of 2145 & 9.8, last kept 11.5 \\
+1 & lower end at least 90 & 81\% & 0.9\% of 7816 & 26\% of 257 & 30\% of 214 & 90\% of 1974 & 11.9, last kept 13.3 \\
+1 & also at most 25 to each side & 55\% & 0.8\% of 5378 & 17\% of 257 & 20\% of 214 & 90\% of 1974 & 11.1, last kept 12.1 \\
+3 & lower end at least 90 & 83\% & 0.7\% of 8046 & 21\% of 257 & 23\% of 234 & 88\% of 1744 & 11.0, last kept 14.3 \\
+3 & also at most 25 to each side & 66\% & 0.6\% of 6419 & 16\% of 257 & 17\% of 234 & 88\% of 1744 & 10.4, last kept 12.8 \\
+\multicolumn{8}{@{}l@{}}{\textbf{Surgery}} \\*
+schedule & lower end at least 90 & 45\% & 1.2\% of 52559 & 6\% of 10416 & 14\% of 4274 & 84\% of 61611 & 12.5, last kept 16.8 \\
+schedule & also at most 25 to each side & 14\% & 0.4\% of 21404 & 1\% of 10416 & 2\% of 4274 & 84\% of 61611 & 8.4, last kept 9.7 \\
+1 & lower end at least 90 & 45\% & 2.7\% of 49474 & 14\% of 9549 & 15\% of 8814 & 85\% of 55550 & 18.3, last kept 31.7 \\
+1 & also at most 25 to each side & 0\% & -- & 0\% of 9549 & 0\% of 8814 & 85\% of 55550 & -- \\
+3 & lower end at least 90 & 36\% & 2.9\% of 36947 & 11\% of 9549 & 16\% of 6767 & 88\% of 68077 & 17.4, last kept 27.4 \\
+3 & also at most 25 to each side & 1\% & 4.6\% of 606 & 0\% of 9549 & 0\% of 6767 & 88\% of 68077 & 15.2, last kept 16.5 \\
+\end{longtable}}
+
+\section{The age of the last own reading, day and night}
+
+{\footnotesize
+\begin{longtable}{@{}P{20mm}P{42mm}rP{16mm}P{38mm}P{38mm}@{}}
+\caption{SBP error (mmHg) by the age of the last own reading, and by the time of day.}\label{s:age}\\
+\toprule
+\textbf{Own readings} & \textbf{Age or time of day} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Best simple rule} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} & \textbf{Age or time of day} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Best simple rule} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{6}{@{}l@{}}{\textbf{Intensive care, question 1; best simple rule: mean of the last three}} \\*
+schedule & under 1 h & 2626 & 9.69 & 10.96\newline{\scriptsize $+$1.27 (1.20 to 1.35)} & 10.68\newline{\scriptsize $+$0.99 (0.91 to 1.08)} \\[2.5pt]
+schedule & 1 to 2 h & 2614 & 10.93 & 12.61\newline{\scriptsize $+$1.68 (1.58 to 1.78)} & 11.85\newline{\scriptsize $+$0.92 (0.84 to 1.02)} \\[2.5pt]
+schedule & 2 to 4 h & 952 & 11.32 & 13.00\newline{\scriptsize $+$1.68 (1.29 to 2.08)} & 12.33\newline{\scriptsize $+$1.01 (0.69 to 1.33)} \\[2.5pt]
+schedule & 4 to 8 h & 64 & 13.66 & 15.50\newline{\scriptsize $+$1.84 ($-$0.13 to 3.79)} & 15.52\newline{\scriptsize $+$1.86 (0.16 to 3.57)} \\[2.5pt]
+1 & under 1 h & 301 & 17.04 & 19.07\newline{\scriptsize $+$2.04 (1.49 to 2.61)} & 19.07\newline{\scriptsize $+$2.04 (1.49 to 2.61)} \\[2.5pt]
+1 & 1 to 2 h & 1018 & 14.75 & 16.60\newline{\scriptsize $+$1.85 (1.53 to 2.17)} & 16.60\newline{\scriptsize $+$1.85 (1.53 to 2.17)} \\[2.5pt]
+1 & 2 to 4 h & 1853 & 14.14 & 16.50\newline{\scriptsize $+$2.36 (2.07 to 2.64)} & 16.50\newline{\scriptsize $+$2.36 (2.07 to 2.64)} \\[2.5pt]
+1 & 4 to 8 h & 2475 & 14.43 & 17.41\newline{\scriptsize $+$2.99 (2.71 to 3.27)} & 17.41\newline{\scriptsize $+$2.99 (2.71 to 3.27)} \\[2.5pt]
+1 & over 8 h & 2264 & 14.46 & 17.69\newline{\scriptsize $+$3.23 (2.91 to 3.56)} & 17.69\newline{\scriptsize $+$3.23 (2.91 to 3.56)} \\[2.5pt]
+\multicolumn{6}{@{}l@{}}{\textbf{Worn sensor in daily life, question 2; best simple rule: own average and time of day}} \\*
+schedule & under 1 h & 337 & 8.70 & 9.89\newline{\scriptsize $+$1.18 (0.88 to 1.49)} & 9.64\newline{\scriptsize $+$0.93 (0.62 to 1.24)} \\[2.5pt]
+schedule & 1 to 2 h & 341 & 9.44 & 10.94\newline{\scriptsize $+$1.50 (1.15 to 1.86)} & 10.03\newline{\scriptsize $+$0.59 (0.32 to 0.88)} \\[2.5pt]
+schedule & 2 to 4 h & 342 & 10.41 & 12.52\newline{\scriptsize $+$2.12 (1.75 to 2.48)} & 11.00\newline{\scriptsize $+$0.60 (0.32 to 0.87)} \\[2.5pt]
+schedule & 4 to 8 h & 342 & 11.46 & 15.85\newline{\scriptsize $+$4.39 (3.69 to 5.13)} & 12.46\newline{\scriptsize $+$1.00 (0.63 to 1.38)} \\[2.5pt]
+schedule & over 8 h & 329 & 11.19 & 18.53\newline{\scriptsize $+$7.34 (6.18 to 8.50)} & 12.56\newline{\scriptsize $+$1.37 (0.93 to 1.80)} \\[2.5pt]
+1 & 2 to 4 h & 261 & 11.42 & 11.69\newline{\scriptsize $+$0.27 ($-$0.49 to 0.97)} & 11.77\newline{\scriptsize $+$0.35 ($-$0.42 to 1.06)} \\[2.5pt]
+1 & 4 to 8 h & 335 & 11.52 & 12.77\newline{\scriptsize $+$1.25 (0.71 to 1.79)} & 12.71\newline{\scriptsize $+$1.19 (0.65 to 1.73)} \\[2.5pt]
+1 & over 8 h & 337 & 11.58 & 14.09\newline{\scriptsize $+$2.51 (1.98 to 3.06)} & 12.63\newline{\scriptsize $+$1.05 (0.61 to 1.53)} \\[2.5pt]
+\multicolumn{6}{@{}l@{}}{\textbf{Surgery; best simple rule: mean of the last three}} \\*
+schedule & under 5 min & 2280 & 11.04 & 12.60\newline{\scriptsize $+$1.56 (1.44 to 1.68)} & 15.94\newline{\scriptsize $+$4.90 (4.72 to 5.08)} \\[2.5pt]
+schedule & 5 to 10 min & 2265 & 12.29 & 16.44\newline{\scriptsize $+$4.14 (3.94 to 4.35)} & 17.80\newline{\scriptsize $+$5.51 (5.28 to 5.74)} \\[2.5pt]
+schedule & 10 to 15 min & 2257 & 12.88 & 19.20\newline{\scriptsize $+$6.32 (6.05 to 6.58)} & 19.60\newline{\scriptsize $+$6.72 (6.46 to 6.99)} \\[2.5pt]
+schedule & 15 to 30 min & 2263 & 12.96 & 20.03\newline{\scriptsize $+$7.06 (6.77 to 7.36)} & 19.97\newline{\scriptsize $+$7.00 (6.72 to 7.29)} \\[2.5pt]
+schedule & 30 to 60 min & 45 & 10.99 & 19.16\newline{\scriptsize $+$8.17 (4.94 to 11.36)} & 18.10\newline{\scriptsize $+$7.11 (3.99 to 10.38)} \\[2.5pt]
+schedule & 1 to 2 h & 43 & 15.79 & 17.42\newline{\scriptsize $+$1.63 ($-$0.93 to 4.09)} & 20.57\newline{\scriptsize $+$4.78 (2.34 to 7.17)} \\[2.5pt]
+1 & 5 to 10 min & 1395 & 22.22 & 33.37\newline{\scriptsize $+$11.15 (10.45 to 11.84)} & 33.37\newline{\scriptsize $+$11.15 (10.45 to 11.84)} \\[2.5pt]
+1 & 10 to 15 min & 2048 & 21.50 & 36.83\newline{\scriptsize $+$15.34 (14.68 to 16.00)} & 36.83\newline{\scriptsize $+$15.34 (14.68 to 16.00)} \\[2.5pt]
+1 & 15 to 30 min & 2239 & 19.29 & 35.42\newline{\scriptsize $+$16.13 (15.48 to 16.78)} & 35.42\newline{\scriptsize $+$16.13 (15.48 to 16.78)} \\[2.5pt]
+1 & 30 to 60 min & 2245 & 17.04 & 32.20\newline{\scriptsize $+$15.16 (14.49 to 15.84)} & 32.20\newline{\scriptsize $+$15.16 (14.49 to 15.84)} \\[2.5pt]
+1 & 1 to 2 h & 1968 & 16.38 & 30.20\newline{\scriptsize $+$13.82 (13.12 to 14.53)} & 30.20\newline{\scriptsize $+$13.82 (13.12 to 14.53)} \\[2.5pt]
+1 & over 2 h & 906 & 16.68 & 29.29\newline{\scriptsize $+$12.61 (11.67 to 13.54)} & 29.29\newline{\scriptsize $+$12.61 (11.67 to 13.54)} \\[2.5pt]
+\multicolumn{6}{@{}l@{}}{\textbf{Worn sensor, by the time of day; best simple rule: own average and time of day}} \\*
+schedule & day, 8 to 22 h & 342 & 9.93 & 11.90\newline{\scriptsize $+$1.98 (1.70 to 2.26)} & 10.60\newline{\scriptsize $+$0.67 (0.45 to 0.89)} \\[2.5pt]
+schedule & night, 0 to 6 h & 296 & 11.52 & 20.08\newline{\scriptsize $+$8.56 (7.17 to 9.94)} & 12.86\newline{\scriptsize $+$1.33 (0.88 to 1.78)} \\[2.5pt]
+schedule & early morning, 6 to 8 h & 280 & 11.67 & 18.30\newline{\scriptsize $+$6.64 (5.26 to 8.04)} & 12.96\newline{\scriptsize $+$1.29 (0.70 to 1.88)} \\[2.5pt]
+\end{longtable}}
+
+\section{When things change}
+Worn sensor, people of question 2. ``One reading'', posture and exercise: one own reading, taken while sitting with the arm in the lap at the first visit, teaches. ``Schedule'': the own readings of the schedule. ``BP moved by'': average
+distance from the last own reading. Negative differences mean that the model is better. While people stood, the pulse made the systolic estimate slightly worse.
+
+{\scriptsize
+\begin{longtable}{@{}P{36mm}P{16mm}P{12mm}P{10mm}P{12mm}P{27mm}P{11mm}P{26mm}P{10mm}@{}}
+\caption{SBP error (mmHg) in 16 situations.}\label{s:change:SBP}\\
+\toprule
+\textbf{Situation} & \textbf{People / readings} & \textbf{BP moved by} & \textbf{Model} & \textbf{Best simple rule} & \textbf{Model minus best rule} & \textbf{Last reading kept} & \textbf{Without the pulse minus the model} & \textbf{Inside the range} \\
+\midrule\endfirsthead
+\multicolumn{9}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Situation} & \textbf{People / readings} & \textbf{BP moved by} & \textbf{Model} & \textbf{Best simple rule} & \textbf{Model minus best rule} & \textbf{Last reading kept} & \textbf{Without the pulse minus the model} & \textbf{Inside the range} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+one reading, under 4 hours old & 339 / 1837 & $+$2.6 & 10.7 & 11.4 & $-$0.68 ($-$1.13 to $-$0.23) & 11.6 & $+$0.37 (0.19 to 0.55) & 92\% \\
+one reading, 4 to 8 hours old & 339 / 2168 & $+$1.0 & 11.5 & 12.7 & $-$1.19 ($-$1.72 to $-$0.68) & 12.8 & $+$0.56 (0.35 to 0.77) & 92\% \\
+one reading, 8 to 12 hours old & 328 / 1420 & $-$3.6 & 11.9 & 13.3 & $-$1.32 ($-$1.99 to $-$0.69) & 13.9 & $+$0.98 (0.72 to 1.25) & 92\% \\
+one reading, 12 to 18 hours old & 305 / 1595 & $-$12.8 & 12.6 & 14.4 & $-$1.80 ($-$2.40 to $-$1.21) & 18.3 & $+$0.80 (0.54 to 1.07) & 89\% \\
+one reading, over 18 hours old & 328 / 4138 & $-$0.9 & 11.1 & 11.8 & $-$0.65 ($-$1.19 to $-$0.10) & 12.6 & $+$0.53 (0.36 to 0.71) & 92\% \\
+schedule, day (8 to 22 h) & 342 / 8498 & $+$1.5 & 9.9 & 10.6 & $-$0.67 ($-$0.89 to $-$0.45) & 11.9 & $+$0.41 (0.32 to 0.51) & 93\% \\
+schedule, night (0 to 6 h) & 296 / 1480 & $-$15.6 & 11.5 & 12.9 & $-$1.32 ($-$1.76 to $-$0.86) & 20.1 & $+$0.82 (0.54 to 1.11) & 88\% \\
+schedule, early morning (6 to 8 h) & 280 / 504 & $-$10.9 & 11.7 & 13.0 & $-$1.27 ($-$1.86 to $-$0.67) & 18.3 & $+$1.01 (0.64 to 1.37) & 89\% \\
+sitting, arm with the sensor held up & 337 / 337 & $+$3.0 & 5.9 & 5.9 & $-$0.03 ($-$0.24 to 0.18) & 5.9 & $-$0.07 ($-$0.15 to 0.01) & 97\% \\
+lying & 337 / 672 & $-$1.9 & 7.5 & 7.6 & $-$0.15 ($-$0.60 to 0.29) & 7.6 & $-$0.07 ($-$0.49 to 0.34) & 95\% \\
+standing, arm down & 337 / 337 & $+$2.8 & 8.2 & 8.0 & $+$0.26 ($-$0.11 to 0.63) & 8.0 & $-$0.24 ($-$0.44 to $-$0.05) & 93\% \\
+standing, arm with the sensor held up & 336 / 336 & $+$4.8 & 8.6 & 8.5 & $+$0.11 ($-$0.28 to 0.52) & 8.7 & $-$0.23 ($-$0.44 to $-$0.04) & 93\% \\
+right after slow cycling & 327 / 327 & $+$15.0 & 15.7 & 15.7 & $-$0.02 ($-$0.47 to 0.46) & 16.1 & $+$0.12 ($-$0.10 to 0.34) & 72\% \\
+right after fast cycling & 330 / 330 & $+$29.0 & 28.0 & 28.9 & $-$0.98 ($-$1.48 to $-$0.48) & 29.4 & $+$1.06 (0.79 to 1.33) & 42\% \\
+after 3 minutes of rest & 330 / 330 & $+$8.6 & 10.6 & 11.3 & $-$0.63 ($-$1.09 to $-$0.15) & 11.6 & $+$0.37 (0.10 to 0.64) & 90\% \\
+after 6 minutes of rest & 332 / 332 & $+$5.4 & 8.7 & 9.1 & $-$0.39 ($-$0.85 to 0.08) & 9.3 & $+$0.18 ($-$0.11 to 0.46) & 95\% \\
+\end{longtable}}
+
+{\scriptsize
+\begin{longtable}{@{}P{36mm}P{16mm}P{12mm}P{10mm}P{12mm}P{27mm}P{11mm}P{26mm}P{10mm}@{}}
+\caption{DBP error (mmHg) in 16 situations.}\label{s:change:DBP}\\
+\toprule
+\textbf{Situation} & \textbf{People / readings} & \textbf{BP moved by} & \textbf{Model} & \textbf{Best simple rule} & \textbf{Model minus best rule} & \textbf{Last reading kept} & \textbf{Without the pulse minus the model} & \textbf{Inside the range} \\
+\midrule\endfirsthead
+\multicolumn{9}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Situation} & \textbf{People / readings} & \textbf{BP moved by} & \textbf{Model} & \textbf{Best simple rule} & \textbf{Model minus best rule} & \textbf{Last reading kept} & \textbf{Without the pulse minus the model} & \textbf{Inside the range} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+one reading, under 4 hours old & 339 / 1837 & $-$2.8 & 7.1 & 8.0 & $-$0.86 ($-$1.19 to $-$0.54) & 8.1 & $+$0.36 (0.22 to 0.50) & 92\% \\
+one reading, 4 to 8 hours old & 339 / 2168 & $-$4.9 & 7.8 & 9.0 & $-$1.20 ($-$1.61 to $-$0.79) & 9.5 & $+$0.57 (0.40 to 0.74) & 92\% \\
+one reading, 8 to 12 hours old & 328 / 1420 & $-$8.6 & 8.8 & 10.0 & $-$1.21 ($-$1.74 to $-$0.69) & 12.4 & $+$0.97 (0.76 to 1.18) & 91\% \\
+one reading, 12 to 18 hours old & 305 / 1595 & $-$15.7 & 9.0 & 10.5 & $-$1.53 ($-$1.98 to $-$1.09) & 17.3 & $+$0.68 (0.48 to 0.88) & 90\% \\
+one reading, over 18 hours old & 328 / 4138 & $-$5.3 & 7.6 & 8.6 & $-$1.02 ($-$1.45 to $-$0.61) & 9.8 & $+$0.64 (0.49 to 0.79) & 95\% \\
+schedule, day (8 to 22 h) & 342 / 8498 & $-$0.2 & 6.9 & 7.5 & $-$0.60 ($-$0.77 to $-$0.43) & 8.6 & $+$0.45 (0.36 to 0.53) & 93\% \\
+schedule, night (0 to 6 h) & 296 / 1480 & $-$11.8 & 8.5 & 9.6 & $-$1.07 ($-$1.36 to $-$0.78) & 15.0 & $+$0.76 (0.56 to 0.97) & 91\% \\
+schedule, early morning (6 to 8 h) & 280 / 504 & $-$7.4 & 8.2 & 9.6 & $-$1.46 ($-$1.86 to $-$1.08) & 12.8 & $+$1.16 (0.89 to 1.43) & 93\% \\
+sitting, arm with the sensor held up & 337 / 337 & $+$2.3 & 4.2 & 4.2 & $-$0.01 ($-$0.15 to 0.13) & 4.2 & $-$0.13 ($-$0.20 to $-$0.06) & 93\% \\
+lying & 337 / 672 & $-$7.2 & 5.9 & 8.3 & $-$2.46 ($-$2.77 to $-$2.16) & 8.3 & $+$2.19 (1.91 to 2.47) & 91\% \\
+standing, arm down & 337 / 337 & $+$1.3 & 4.9 & 5.0 & $-$0.03 ($-$0.30 to 0.25) & 5.0 & $-$0.35 ($-$0.51 to $-$0.19) & 94\% \\
+standing, arm with the sensor held up & 336 / 336 & $+$2.8 & 5.3 & 5.4 & $-$0.07 ($-$0.35 to 0.20) & 5.5 & $-$0.36 ($-$0.51 to $-$0.21) & 93\% \\
+right after slow cycling & 327 / 327 & $+$0.8 & 4.6 & 5.0 & $-$0.39 ($-$0.69 to $-$0.10) & 5.0 & $-$0.03 ($-$0.18 to 0.13) & 96\% \\
+right after fast cycling & 330 / 330 & $+$0.4 & 5.4 & 6.1 & $-$0.68 ($-$1.00 to $-$0.36) & 6.1 & $+$0.03 ($-$0.15 to 0.21) & 93\% \\
+after 3 minutes of rest & 330 / 330 & $-$0.2 & 5.4 & 5.6 & $-$0.26 ($-$0.58 to 0.05) & 5.6 & $-$0.13 ($-$0.30 to 0.03) & 95\% \\
+after 6 minutes of rest & 332 / 332 & $+$0.7 & 5.1 & 5.3 & $-$0.21 ($-$0.53 to 0.11) & 5.4 & $-$0.12 ($-$0.29 to 0.05) & 95\% \\
+\end{longtable}}
+
+\section{Groups of people}
+Shown without claims; groups with fewer than 20 people were not calculated.
+
+{\footnotesize
+\begin{longtable}{@{}P{56mm}rP{16mm}P{40mm}P{44mm}@{}}
+\caption{SBP error (mmHg) in groups of people.}\label{s:groups}\\
+\toprule
+\textbf{Group} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Best simple rule} \\
+\midrule\endfirsthead
+\multicolumn{5}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Group} & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Best simple rule} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{5}{@{}l@{}}{\textbf{Intensive care, question 1, schedule; best simple rule: mean of the last three}} \\*
+usual pressure below 100 & 414 & 9.00 & 9.75\newline{\scriptsize $+$0.75 (0.60 to 0.91)} & 9.40\newline{\scriptsize $+$0.40 (0.25 to 0.55)} \\[2.5pt]
+100 to 120 & 1044 & 9.87 & 11.26\newline{\scriptsize $+$1.39 (1.29 to 1.49)} & 10.85\newline{\scriptsize $+$0.97 (0.86 to 1.09)} \\[2.5pt]
+120 to 130 & 455 & 10.19 & 12.03\newline{\scriptsize $+$1.84 (1.68 to 2.01)} & 11.49\newline{\scriptsize $+$1.30 (1.14 to 1.46)} \\[2.5pt]
+130 and higher & 719 & 11.36 & 12.94\newline{\scriptsize $+$1.58 (1.43 to 1.74)} & 12.52\newline{\scriptsize $+$1.16 (1.00 to 1.33)} \\[2.5pt]
+\multicolumn{5}{@{}l@{}}{\textbf{Worn sensor in daily life, question 2, schedule; best simple rule: own average and time of day}} \\*
+women & 168 & 10.06 & 13.59\newline{\scriptsize $+$3.53 (2.99 to 4.12)} & 11.07\newline{\scriptsize $+$1.01 (0.75 to 1.28)} \\[2.5pt]
+men & 174 & 10.54 & 13.28\newline{\scriptsize $+$2.73 (2.23 to 3.23)} & 11.18\newline{\scriptsize $+$0.64 (0.30 to 0.96)} \\[2.5pt]
+age under 45 & 146 & 9.72 & 12.97\newline{\scriptsize $+$3.26 (2.62 to 3.94)} & 10.50\newline{\scriptsize $+$0.78 (0.45 to 1.12)} \\[2.5pt]
+45 to 64 & 196 & 10.74 & 13.77\newline{\scriptsize $+$3.02 (2.58 to 3.47)} & 11.60\newline{\scriptsize $+$0.85 (0.57 to 1.13)} \\[2.5pt]
+known high BP & 157 & 11.17 & 14.14\newline{\scriptsize $+$2.97 (2.43 to 3.54)} & 11.87\newline{\scriptsize $+$0.70 (0.36 to 1.03)} \\[2.5pt]
+no known high BP & 185 & 9.57 & 12.82\newline{\scriptsize $+$3.25 (2.73 to 3.79)} & 10.50\newline{\scriptsize $+$0.93 (0.65 to 1.20)} \\[2.5pt]
+medicine for the heart or BP & 132 & 11.20 & 13.94\newline{\scriptsize $+$2.74 (2.20 to 3.30)} & 11.94\newline{\scriptsize $+$0.75 (0.38 to 1.09)} \\[2.5pt]
+no such medicine & 210 & 9.75 & 13.11\newline{\scriptsize $+$3.36 (2.85 to 3.88)} & 10.62\newline{\scriptsize $+$0.87 (0.60 to 1.14)} \\[2.5pt]
+skin tone 1 to 3 (light) & 76 & 10.07 & 13.62\newline{\scriptsize $+$3.55 (2.69 to 4.50)} & 11.13\newline{\scriptsize $+$1.06 (0.64 to 1.51)} \\[2.5pt]
+skin tone 4 to 7 (dark) & 20 & 10.70 & 13.32\newline{\scriptsize $+$2.61 (1.20 to 4.01)} & 11.55\newline{\scriptsize $+$0.84 ($-$0.11 to 2.01)} \\[2.5pt]
+\multicolumn{5}{@{}l@{}}{\textbf{Surgery, schedule; best simple rule: mean of the last three}} \\*
+usual pressure below 100 & 233 & 11.61 & 13.66\newline{\scriptsize $+$2.04 (1.70 to 2.39)} & 14.78\newline{\scriptsize $+$3.17 (2.71 to 3.67)} \\[2.5pt]
+100 to 120 & 1281 & 11.72 & 15.87\newline{\scriptsize $+$4.15 (3.96 to 4.35)} & 17.44\newline{\scriptsize $+$5.73 (5.49 to 5.98)} \\[2.5pt]
+120 to 130 & 408 & 12.72 & 18.62\newline{\scriptsize $+$5.90 (5.47 to 6.33)} & 19.93\newline{\scriptsize $+$7.21 (6.68 to 7.76)} \\[2.5pt]
+130 and higher & 365 & 13.91 & 19.32\newline{\scriptsize $+$5.42 (4.88 to 5.97)} & 20.60\newline{\scriptsize $+$6.69 (6.07 to 7.31)} \\[2.5pt]
+\multicolumn{5}{@{}l@{}}{\textbf{Worn sensor without an own reading, question 3; best simple rule: the simple guess}} \\*
+women & 305 & 11.44 & -- & 11.51\newline{\scriptsize model minus guess $-$0.07 ($-$0.22 to 0.08)} \\[2.5pt]
+men & 312 & 11.25 & -- & 11.53\newline{\scriptsize model minus guess $-$0.27 ($-$0.43 to $-$0.11)} \\[2.5pt]
+age under 45 & 306 & 10.43 & -- & 10.59\newline{\scriptsize model minus guess $-$0.16 ($-$0.31 to $-$0.01)} \\[2.5pt]
+45 to 64 & 263 & 12.08 & -- & 12.23\newline{\scriptsize model minus guess $-$0.15 ($-$0.32 to 0.02)} \\[2.5pt]
+65 and older & 48 & 13.16 & -- & 13.53\newline{\scriptsize model minus guess $-$0.37 ($-$0.80 to 0.06)} \\[2.5pt]
+known high BP & 219 & 12.63 & -- & 12.79\newline{\scriptsize model minus guess $-$0.16 ($-$0.37 to 0.04)} \\[2.5pt]
+no known high BP & 398 & 10.64 & -- & 10.82\newline{\scriptsize model minus guess $-$0.18 ($-$0.30 to $-$0.05)} \\[2.5pt]
+medicine for the heart or BP & 148 & 12.60 & -- & 12.77\newline{\scriptsize model minus guess $-$0.17 ($-$0.43 to 0.09)} \\[2.5pt]
+no such medicine & 469 & 10.95 & -- & 11.12\newline{\scriptsize model minus guess $-$0.17 ($-$0.29 to $-$0.05)} \\[2.5pt]
+skin tone 1 to 3 (light) & 568 & 11.40 & -- & 11.61\newline{\scriptsize model minus guess $-$0.21 ($-$0.32 to $-$0.09)} \\[2.5pt]
+skin tone 4 to 7 (dark) & 49 & 10.74 & -- & 10.49\newline{\scriptsize model minus guess $+$0.25 ($-$0.13 to 0.65)} \\[2.5pt]
+\end{longtable}}
+
+\section{Two visits: with one or three own readings at rest}
+
+{\footnotesize
+\begin{longtable}{@{}P{46mm}P{9mm}rP{13mm}P{27mm}P{27mm}P{27mm}@{}}
+\caption{Worn sensor, two visits a day apart, people at rest: mean error of single readings (mmHg).}\label{s:visits}\\
+\toprule
+\textbf{Own readings} &  & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Own average and time of day} & \textbf{Simple guess} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} &  & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Own average and time of day} & \textbf{Simple guess} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+none & SBP & 617 & 12.42 & -- & -- & 12.57\newline{\scriptsize $+$0.15 (0.06 to 0.24)} \\[2.5pt]
+none & DBP & 617 & 8.77 & -- & -- & 9.14\newline{\scriptsize $+$0.37 (0.26 to 0.48)} \\[2.5pt]
+the first one; the later ones of both visits judge & SBP & 617 & 6.92 & 6.90\newline{\scriptsize $-$0.02 ($-$0.12 to 0.09)} & 7.00\newline{\scriptsize $+$0.08 ($-$0.01 to 0.17)} & 12.65\newline{\scriptsize $+$5.73 (5.13 to 6.34)} \\[2.5pt]
+the first one; the later ones of both visits judge & DBP & 617 & 5.04 & 5.24\newline{\scriptsize $+$0.20 (0.07 to 0.32)} & 5.27\newline{\scriptsize $+$0.23 (0.11 to 0.35)} & 9.14\newline{\scriptsize $+$4.10 (3.66 to 4.54)} \\[2.5pt]
+the first three; the later ones of both visits judge & SBP & 617 & 6.58 & 6.77\newline{\scriptsize $+$0.19 (0.04 to 0.35)} & 6.70\newline{\scriptsize $+$0.12 (0.05 to 0.20)} & 12.76\newline{\scriptsize $+$6.18 (5.56 to 6.82)} \\[2.5pt]
+the first three; the later ones of both visits judge & DBP & 617 & 4.83 & 5.18\newline{\scriptsize $+$0.35 (0.20 to 0.49)} & 4.96\newline{\scriptsize $+$0.12 (0.02 to 0.23)} & 9.18\newline{\scriptsize $+$4.35 (3.90 to 4.80)} \\[2.5pt]
+a reading that is a day old (average of the first three); visit 2 judges & SBP & 614 & 8.22 & 8.18\newline{\scriptsize $-$0.04 ($-$0.24 to 0.16)} & 8.49\newline{\scriptsize $+$0.27 (0.12 to 0.42)} & 12.59\newline{\scriptsize $+$4.37 (3.69 to 5.05)} \\[2.5pt]
+a reading that is a day old (average of the first three); visit 2 judges & DBP & 614 & 6.19 & 6.35\newline{\scriptsize $+$0.16 ($-$0.07 to 0.38)} & 6.39\newline{\scriptsize $+$0.20 ($-$0.00 to 0.40)} & 9.27\newline{\scriptsize $+$3.08 (2.64 to 3.55)} \\[2.5pt]
+\end{longtable}}
+
+\section{All readings together, and the arterial line}
+This is not a validation by a standard: the reference is one cuff reading, and the people were not chosen for such a test.
+
+{\footnotesize
+\begin{longtable}{@{}P{18mm}P{48mm}P{10mm}P{22mm}P{40mm}P{28mm}@{}}
+\caption{Estimate minus cuff reading over all judged readings (mmHg).}\label{s:all}\\
+\toprule
+\textbf{Own readings} &  &  & \textbf{Mean, SD} & \textbf{Within 5 / 10 / 15 mmHg} & \textbf{SD of the people's averages} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Own readings} &  &  & \textbf{Mean, SD} & \textbf{Within 5 / 10 / 15 mmHg} & \textbf{SD of the people's averages} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{6}{@{}l@{}}{\textbf{Intensive care, question 1}} \\*
+schedule & the model & SBP & $+$0.9, 14.0 & 36\% / 62\% / 78\% & 5.4 \\
+schedule & the model & DBP & $+$0.5, 11.0 & 46\% / 74\% / 87\% & 4.0 \\
+schedule & last reading kept & SBP & $+$0.6, 16.2 & 36\% / 60\% / 75\% & 4.9 \\
+schedule & last reading kept & DBP & $+$0.3, 13.1 & 46\% / 71\% / 83\% & 3.8 \\
+schedule & mean of the last three & SBP & $+$1.3, 15.3 & 34\% / 59\% / 75\% & 6.4 \\
+schedule & mean of the last three & DBP & $+$0.8, 11.9 & 45\% / 71\% / 85\% & 4.7 \\
+1 & the model & SBP & $+$4.0, 19.0 & 23\% / 44\% / 60\% & 14.3 \\
+1 & the model & DBP & $+$2.2, 13.4 & 33\% / 60\% / 78\% & 9.4 \\
+1 & last reading kept & SBP & $+$6.7, 22.6 & 22\% / 40\% / 55\% & 18.4 \\
+1 & last reading kept & DBP & $+$4.6, 16.4 & 32\% / 55\% / 71\% & 13.1 \\
+1 & mean of the last three & SBP & $+$6.7, 22.6 & 22\% / 40\% / 55\% & 18.4 \\
+1 & mean of the last three & DBP & $+$4.6, 16.4 & 32\% / 55\% / 71\% & 13.1 \\
+\multicolumn{6}{@{}l@{}}{\textbf{Worn sensor in daily life, question 2}} \\*
+schedule & the model & SBP & $-$0.4, 13.3 & 33\% / 60\% / 77\% & 5.7 \\
+schedule & the model & DBP & $-$0.3, 9.2 & 45\% / 75\% / 90\% & 3.9 \\
+schedule & last reading kept & SBP & $+$1.8, 17.6 & 28\% / 51\% / 67\% & 5.8 \\
+schedule & last reading kept & DBP & $+$2.4, 12.7 & 39\% / 64\% / 79\% & 4.0 \\
+schedule & own average and time of day & SBP & $-$0.6, 14.3 & 30\% / 56\% / 74\% & 6.6 \\
+schedule & own average and time of day & DBP & $-$0.0, 10.2 & 41\% / 71\% / 87\% & 4.5 \\
+1 & the model & SBP & $-$0.3, 14.8 & 28\% / 53\% / 71\% & 9.6 \\
+1 & the model & DBP & $-$0.1, 10.3 & 40\% / 69\% / 86\% & 6.3 \\
+1 & last reading kept & SBP & $+$2.5, 17.5 & 27\% / 48\% / 65\% & 11.0 \\
+1 & last reading kept & DBP & $+$7.3, 12.8 & 34\% / 58\% / 74\% & 7.9 \\
+1 & own average and time of day & SBP & $-$0.1, 16.3 & 27\% / 50\% / 68\% & 11.0 \\
+1 & own average and time of day & DBP & $+$0.8, 11.8 & 36\% / 64\% / 81\% & 7.9 \\
+\multicolumn{6}{@{}l@{}}{\textbf{Surgery}} \\*
+schedule & the model & SBP & $+$3.0, 15.7 & 33\% / 58\% / 74\% & 6.4 \\
+schedule & the model & DBP & $+$0.7, 9.5 & 49\% / 77\% / 90\% & 3.8 \\
+schedule & last reading kept & SBP & $+$2.6, 22.7 & 32\% / 52\% / 66\% & 6.5 \\
+schedule & last reading kept & DBP & $+$0.7, 12.3 & 47\% / 70\% / 83\% & 3.3 \\
+schedule & mean of the last three & SBP & $+$5.2, 22.8 & 24\% / 44\% / 59\% & 9.6 \\
+schedule & mean of the last three & DBP & $+$1.5, 12.1 & 40\% / 67\% / 82\% & 4.7 \\
+1 & the model & SBP & $+$10.0, 18.7 & 17\% / 34\% / 50\% & 13.4 \\
+1 & the model & DBP & $+$2.9, 11.8 & 31\% / 58\% / 78\% & 8.3 \\
+1 & last reading kept & SBP & $+$25.2, 30.2 & 10\% / 20\% / 29\% & 25.4 \\
+1 & last reading kept & DBP & $+$7.8, 15.6 & 24\% / 44\% / 62\% & 12.2 \\
+1 & mean of the last three & SBP & $+$25.2, 30.2 & 10\% / 20\% / 29\% & 25.4 \\
+1 & mean of the last three & DBP & $+$7.8, 15.6 & 24\% / 44\% / 62\% & 12.2 \\
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{70mm}P{40mm}P{40mm}@{}}
+\caption{Intensive care, 128 patients with an arterial line at three or more judged readings: error of the same stored estimates against the line (mmHg).}\label{s:line}\\
+\toprule
+ & \textbf{SBP} & \textbf{DBP} \\
+\midrule\endfirsthead
+\multicolumn{3}{@{}l}{Table \thetable{} goes on} \\ \toprule
+ & \textbf{SBP} & \textbf{DBP} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 16.91 & 9.85 \\
+last reading kept & 17.78\newline{\scriptsize $+$0.88 (0.31 to 1.46)} & 10.75\newline{\scriptsize $+$0.90 (0.47 to 1.31)} \\[2.5pt]
+mean of the last three & 17.39\newline{\scriptsize $+$0.48 ($-$0.15 to 1.12)} & 10.92\newline{\scriptsize $+$1.06 (0.61 to 1.58)} \\[2.5pt]
+the cuff reading of the same moment & 15.19\newline{\scriptsize $-$1.72 ($-$2.84 to $-$0.53)} & 9.64\newline{\scriptsize $-$0.22 ($-$0.98 to 0.54)} \\[2.5pt]
+\end{longtable}}
+
+\section{TRIPOD+AI checklist}
+Items of the TRIPOD+AI statement (Collins et al., BMJ 2024;385:e078378). Roman numbers: sections of the paper. S: sections of this supplement.
+
+{\footnotesize
+\begin{longtable}{@{}P{13mm}P{48mm}P{110mm}@{}}
+\caption{TRIPOD+AI checklist.}\label{s:tripod}\\
+\toprule
+\textbf{Item} & \textbf{Topic} & \textbf{Where, or why not} \\
+\midrule\endfirsthead
+\multicolumn{3}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Item} & \textbf{Topic} & \textbf{Where, or why not} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{3}{@{}l@{}}{\textbf{Title and abstract}} \\*
+1 & Title & The title names the method, the outcome and the setting. That the model is developed and evaluated stands in the abstract. \\
+2 & Abstract & Abstract, with the number of the registration and intervals. \\
+\multicolumn{3}{@{}l@{}}{\textbf{Introduction}} \\*
+3a & Healthcare context & I. \\
+3b & Target population, purpose, users & I and IV. People who wear a cuffless device between their cuff readings, and patients at a bedside monitor. The estimate does not replace a cuff reading and is no alarm. \\
+3c & Known health inequalities & Not discussed in the paper. Results by sex, age, skin tone, known high BP and medicine: S12. \\
+4 & Objectives & I and II-A: development and evaluation. \\
+\multicolumn{3}{@{}l@{}}{\textbf{Methods}} \\*
+5a & Sources of data & II-B, Table~I. Open data, or data under an agreement, with PPG and true cuff readings. How far they stand for other people: IV, limitations. \\
+5b & Dates & MIMIC-III: admissions 2001 to 2012 (doi 10.1038/sdata.2016.35). VitalDB: August 2016 to June 2017 (doi 10.1038/s41597-022-01411-5). Aurora-BP: not given in the public files. People were followed for hours to a day. \\
+6a & Setting & II-B. Intensive care units of one hospital in Boston, surgery in one hospital in Seoul, volunteers in the United States at a study site and in daily life. \\
+6b & Eligibility & II-B and S1. \\
+6c & Treatments & Not in the files that we used, except the answer on medicine for the heart or BP (worn sensor). \\
+7 & Data preparation & II-B, II-C and S2; the same for everybody. \\
+8a & Outcome & II-A and II-B: SBP (main) and DBP of the cuff at the moment of the reading. \\
+8b & Assessors & Question 3: two trained observers with a stethoscope. All other cuff readings are automatic. \\
+8c & Blinding & II-B: every estimate is stored before the reading is opened. The readings were taken by others before this study. \\
+9a & Choice of predictors & II-C and II-D: the pulse, the clock, and five answers that a person can give. \\
+9b & Definition of predictors & II-C, II-D and S2. \\
+9c & Assessors of predictors & None needed; the answers are those of the volunteers. \\
+10 & Sample size & All people who count were used. Expected precision: registration, field 21. \\
+11 & Missing data & II-C, II-D and S1. Without a readable pulse the model uses the rest and the moment counts; a missing answer counts as average; nobody was left out for poor signals. \\
+12a & Use of the data & II-A, II-B and Table~I. \\
+12b & Handling of predictors & II-C to II-E and S2. \\
+12c & Model, tuning, internal validation & II-C to II-E, III-A, S2 and S3; cross-validation by person on the development people. \\
+12d & Differences between places & Every place has its own 14 numbers, learned from 50 volunteers; results for each place. One hospital for each hospital group. \\
+12e & Measures of performance & II-G: absolute error with one value per person, people harmed, share inside the range; S14: mean and SD of the difference. \\
+12f & Model updating & II-E: volunteers teach a new place. No other update. \\
+12g & How estimates were calculated & II-E, S2 and the code. \\
+13 & Class imbalance & Not relevant: the outcome is a number. \\
+14 & Fairness & No special method. Results in groups: S12. \\
+15 & Output & II-E: SBP and DBP with a 90\% range, and a rule that decides whether the number is shown. \\
+16 & Training against evaluation & Table~I and II-B. The development people of the worn sensor were on average 44 years old (SD 9), half of them women, BMI 30 (7), 47\% with known high BP and 39\% with medicine; for the judged people see Table~II. \\
+17 & Ethics & Section on data, code and ethics. \\
+\multicolumn{3}{@{}l@{}}{\textbf{Open science}} \\*
+18a, b & Funding, conflicts of interest & Acknowledgment. \\
+18c, d & Protocol, registration & Open Science Framework, osf.io/8yprc, 31 December 2026, update of 1 January 2027. \\
+18e, f & Data, code & Section on data, code and ethics. \\
+19 & Patients and public & Not involved in design, conduct or report. \\
+\multicolumn{3}{@{}l@{}}{\textbf{Results}} \\*
+20a & Flow of people & S1, Table~I. \\
+20b & Characteristics & Table~II. \\
+20c & Comparison with the development data & See item 16. \\
+21 & People in each analysis & Table~I and every table of results. \\
+22 & Full model & II-E, S2 and the code. Networks that learned from Aurora-BP cannot be passed on because of its agreement. \\
+23a & Performance with intervals & Tables~III and IV, Figs.~2 and 3, S4 to S14. \\
+23b & Differences between places & III-B to III-E. \\
+24 & Results of updating & III-E, parts of the model; S5 and S7. \\
+\multicolumn{3}{@{}l@{}}{\textbf{Discussion}} \\*
+25 & Interpretation & IV. \\
+26 & Limitations & IV. \\
+27a & Poor or missing input & II-C and II-E: no readable pulse, no answers, no own reading. \\
+27b & What users have to do & Answer five questions once and take a correct cuff reading when the device asks for one. No other skill is needed. \\
+27c & Next steps & IV, end of the limitations. \\
+\end{longtable}}
+
+\end{document}
