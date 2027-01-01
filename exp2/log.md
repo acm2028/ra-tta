@@ -1003,7 +1003,9 @@ every time, cuff reading and network value must be the stored one.
 - **New, and less flattering:** measured against the *best simple rule*, 2.6% (question 1) and 5.6% (question 2) get more than 2 mmHg worse. In question 2 this is more than swapped single readings give (2.7%), but fewer than swapped
   blocks give (10.1%). On the other side 21.7% and 23.1% get more than 2 mmHg better. The model has the lower error in 71% and 69% of the people, and against the last reading kept in 82% and 84%. This goes into the paper.
 
-## 2027-01-01, 15:30 IST: plan of a second exploratory check: which 50 volunteers taught the place? (not registered)
+## 2027-01-01, 15:20 IST: plan of a second exploratory check: which 50 volunteers taught the place? (not registered)
+
+(The first lines of the script call this entry 15:30. It was committed before the run started at 15:24.)
 
 **Why.** In all three questions 50 people teach the place, and they are one random draw. The registered intervals come from redrawing the *judged* people, so they do not say how much the answers would have moved with other
 volunteers. For question 3 this matters, because the gain is small (0.17 mmHg) and the three training runs alone gave 11.57, 11.09 and 11.46 against 11.52 of the simple guess. A reviewer will ask.
