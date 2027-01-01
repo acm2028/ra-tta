@@ -915,6 +915,15 @@ I went through the list of supporting results in the registration (answer 24) an
 - Arm position and steps of the locked people of question 2 are read (`ra-tta-exp2-steps-locked` v1, 12 min, [results/locked_steps.txt](results/locked_steps.txt)): there for 94% of the readings of daily life.
 - After the three answers the judge of the surgery group was started (`ra-tta-exp2-seoul-judge-locked` v1, 10:09 IST), as registered.
 
+## 2027-01-01, 10:35 IST: when things change, on the locked people of question 2 (for information only)
+
+`48_when_things_change.py` with `EXP2_GIVEN=1`, `ra-tta-exp2-change-locked` v1, 7 minutes, [results/locked_when_things_change.txt](results/locked_when_things_change.txt); networks from `65` (`ra-tta-exp2-rivals-locked` v1, 30 minutes on the graphics card, [results/locked_rivals.txt](results/locked_rivals.txt)).
+
+- **In none of the 16 situations is the error more than 0.5 mmHg above the best simple rule.** Highest: +0.26 mmHg standing with the arm down (-0.11 to +0.63). Best: 12 to 18 hours after the only own reading (-1.80, -2.40 to -1.21), at night (-1.32) and in the early morning (-1.27). The same picture as on the development people.
+- **The personal weights help nowhere.** With fixed weights the error is the same or up to 0.2 mmHg lower. What adapts is the calculation with the own readings, not the weights of the experts. This goes into the paper in plain words.
+- **Right after exercise the 90% range is wrong:** it holds 72% of the readings after slow cycling and 42% after fast cycling (pressure had risen by 15 and 29 mmHg), and 90 and 95% after 3 and 6 minutes of rest. In all other situations 88 to 97%.
+- New in `70_paper_figures.py`: `draw_changes_narrow`, the same figure in the width of one column.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

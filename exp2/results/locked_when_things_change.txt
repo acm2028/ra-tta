@@ -1,0 +1,54 @@
+commit c01d9bc; 48_when_things_change.py 6a83c4fb644f; exp2method.py 6e8314fa6b15; exp2lib.py 35a39ce47332; EXP2_GIVEN=1; EXP2_SMALL=1,1,49
+LOCKED PEOPLE, FOR INFORMATION ONLY. The rules below were those of the development; here they decide nothing.
+RULES, written down before the networks were trained (exp2/log.md, commit 1f2a1e5; section 10 of the plan). Development people, repeats 1 and 2 of the five folds. SBP, one value per person.
+A Age of the reading: one own reading at the start, judged at all later readings of daily life. B Day and night: the schedule. C Posture and arm, D Exercise: one own reading while sitting
+with the arm in the lap, judged at the later readings of the first visit.
+PASSED if in no row the error of the method is more than 0.5 mmHg above that of the best simple rule (the lowest of the four in this row).
+ADAPTS only where the same model with fixed weights has a higher error, interval above 0.
+Reported: the method without the pulse, the last reading kept, the share of readings inside the repaired 90% range, and how far pressure moved from the last own reading.
+
+  1 of 1 folds done, 411 s
+
+SBP, mean error in mmHg
+| change | people, readings | pressure moved by | the method | best simple rule | the method minus the best simple rule (95% interval) | last reading kept | fixed weights minus the method | without the pulse minus the method | inside the 90% range |
+|---|---|---|---|---|---|---|---|---|---|
+| A. one reading, under 4 hours old | 339, 1837 | +2.6 | 10.7 | 11.4 (own average and time of day) | -0.68 (-1.13 to -0.23) | 11.6 | -0.06 (-0.11 to -0.02) | +0.37 (+0.19 to +0.55) | 92% |
+| 4 to 8 hours | 339, 2168 | +1.0 | 11.5 | 12.7 (own average and time of day) | -1.19 (-1.72 to -0.68) | 12.8 | -0.06 (-0.10 to -0.02) | +0.56 (+0.35 to +0.77) | 92% |
+| 8 to 12 hours | 328, 1420 | -3.6 | 11.9 | 13.3 (own average and time of day) | -1.32 (-1.99 to -0.69) | 13.9 | -0.05 (-0.13 to +0.03) | +0.98 (+0.72 to +1.25) | 92% |
+| 12 to 18 hours | 305, 1595 | -12.8 | 12.6 | 14.4 (own average and time of day) | -1.80 (-2.40 to -1.21) | 18.3 | -0.07 (-0.13 to -0.02) | +0.80 (+0.54 to +1.07) | 89% |
+| over 18 hours | 328, 4138 | -0.9 | 11.1 | 11.8 (own average and time of day) | -0.65 (-1.19 to -0.10) | 12.6 | -0.07 (-0.14 to -0.01) | +0.53 (+0.36 to +0.71) | 92% |
+| B. schedule, day (8 to 22 h) | 342, 8498 | +1.5 | 9.9 | 10.6 (own average and time of day) | -0.67 (-0.89 to -0.45) | 11.9 | -0.07 (-0.12 to -0.02) | +0.41 (+0.32 to +0.51) | 93% |
+| night (0 to 6 h) | 296, 1480 | -15.6 | 11.5 | 12.9 (own average and time of day) | -1.32 (-1.76 to -0.86) | 20.1 | -0.17 (-0.46 to +0.06) | +0.82 (+0.54 to +1.11) | 88% |
+| early morning (6 to 8 h) | 280, 504 | -10.9 | 11.7 | 13.0 (own average and time of day) | -1.27 (-1.86 to -0.67) | 18.3 | -0.21 (-0.51 to +0.03) | +1.01 (+0.64 to +1.37) | 89% |
+| C. sitting, arm with the sensor held up | 337, 337 | +3.0 | 5.9 | 5.9 (own average and time of day) | -0.03 (-0.24 to +0.18) | 5.9 | +0.02 (+0.00 to +0.03) | -0.07 (-0.15 to +0.01) | 97% |
+| lying | 337, 672 | -1.9 | 7.5 | 7.6 (last reading kept) | -0.15 (-0.60 to +0.29) | 7.6 | -0.04 (-0.08 to +0.00) | -0.07 (-0.49 to +0.34) | 95% |
+| standing, arm down | 337, 337 | +2.8 | 8.2 | 8.0 (own average and time of day) | +0.26 (-0.11 to +0.63) | 8.0 | -0.00 (-0.04 to +0.03) | -0.24 (-0.44 to -0.05) | 93% |
+| standing, arm with the sensor held up | 336, 336 | +4.8 | 8.6 | 8.5 (own average and time of day) | +0.11 (-0.28 to +0.52) | 8.7 | +0.01 (-0.03 to +0.04) | -0.23 (-0.44 to -0.04) | 93% |
+| D. walking | 327, 327 | +15.0 | 15.7 | 15.7 (own average and time of day) | -0.02 (-0.47 to +0.46) | 16.1 | +0.01 (-0.02 to +0.04) | +0.12 (-0.10 to +0.34) | 72% |
+| running | 330, 330 | +29.0 | 28.0 | 28.9 (own average and time of day) | -0.98 (-1.48 to -0.48) | 29.4 | -0.02 (-0.05 to +0.02) | +1.06 (+0.79 to +1.33) | 42% |
+| cool down 1 | 330, 330 | +8.6 | 10.6 | 11.3 (own average and time of day) | -0.63 (-1.09 to -0.15) | 11.6 | -0.01 (-0.04 to +0.03) | +0.37 (+0.10 to +0.64) | 90% |
+| cool down 2 | 332, 332 | +5.4 | 8.7 | 9.1 (own average and time of day) | -0.39 (-0.85 to +0.08) | 9.3 | -0.01 (-0.05 to +0.02) | +0.18 (-0.11 to +0.46) | 95% |
+
+DBP, mean error in mmHg
+| change | people, readings | pressure moved by | the method | best simple rule | the method minus the best simple rule (95% interval) | last reading kept | fixed weights minus the method | without the pulse minus the method | inside the 90% range |
+|---|---|---|---|---|---|---|---|---|---|
+| A. one reading, under 4 hours old | 339, 1837 | -2.8 | 7.1 | 8.0 (own average and time of day) | -0.86 (-1.19 to -0.54) | 8.1 | -0.04 (-0.08 to +0.00) | +0.36 (+0.22 to +0.50) | 92% |
+| 4 to 8 hours | 339, 2168 | -4.9 | 7.8 | 9.0 (own average and time of day) | -1.20 (-1.61 to -0.79) | 9.5 | -0.08 (-0.14 to -0.02) | +0.57 (+0.40 to +0.74) | 92% |
+| 8 to 12 hours | 328, 1420 | -8.6 | 8.8 | 10.0 (own average and time of day) | -1.21 (-1.74 to -0.69) | 12.4 | -0.05 (-0.13 to +0.03) | +0.97 (+0.76 to +1.18) | 91% |
+| 12 to 18 hours | 305, 1595 | -15.7 | 9.0 | 10.5 (own average and time of day) | -1.53 (-1.98 to -1.09) | 17.3 | -0.02 (-0.06 to +0.02) | +0.68 (+0.48 to +0.88) | 90% |
+| over 18 hours | 328, 4138 | -5.3 | 7.6 | 8.6 (own average and time of day) | -1.02 (-1.45 to -0.61) | 9.8 | -0.01 (-0.06 to +0.05) | +0.64 (+0.49 to +0.79) | 95% |
+| B. schedule, day (8 to 22 h) | 342, 8498 | -0.2 | 6.9 | 7.5 (own average and time of day) | -0.60 (-0.77 to -0.43) | 8.6 | -0.01 (-0.05 to +0.02) | +0.45 (+0.36 to +0.53) | 93% |
+| night (0 to 6 h) | 296, 1480 | -11.8 | 8.5 | 9.6 (own average and time of day) | -1.07 (-1.36 to -0.78) | 15.0 | +0.05 (-0.05 to +0.15) | +0.76 (+0.56 to +0.97) | 91% |
+| early morning (6 to 8 h) | 280, 504 | -7.4 | 8.2 | 9.6 (own average and time of day) | -1.46 (-1.86 to -1.08) | 12.8 | -0.03 (-0.16 to +0.09) | +1.16 (+0.89 to +1.43) | 93% |
+| C. sitting, arm with the sensor held up | 337, 337 | +2.3 | 4.2 | 4.2 (own average and time of day) | -0.01 (-0.15 to +0.13) | 4.2 | +0.01 (+0.00 to +0.02) | -0.13 (-0.20 to -0.06) | 93% |
+| lying | 337, 672 | -7.2 | 5.9 | 8.3 (last reading kept) | -2.46 (-2.77 to -2.16) | 8.3 | -0.04 (-0.08 to +0.00) | +2.19 (+1.91 to +2.47) | 91% |
+| standing, arm down | 337, 337 | +1.3 | 4.9 | 5.0 (own average and time of day) | -0.03 (-0.30 to +0.25) | 5.0 | +0.00 (-0.03 to +0.03) | -0.35 (-0.51 to -0.19) | 94% |
+| standing, arm with the sensor held up | 336, 336 | +2.8 | 5.3 | 5.4 (own average and time of day) | -0.07 (-0.35 to +0.20) | 5.5 | +0.01 (-0.02 to +0.04) | -0.36 (-0.51 to -0.21) | 93% |
+| D. walking | 327, 327 | +0.8 | 4.6 | 5.0 (own average and time of day) | -0.39 (-0.69 to -0.10) | 5.0 | +0.02 (-0.01 to +0.04) | -0.03 (-0.18 to +0.13) | 96% |
+| running | 330, 330 | +0.4 | 5.4 | 6.1 (last reading kept) | -0.68 (-1.00 to -0.36) | 6.1 | -0.00 (-0.03 to +0.03) | +0.03 (-0.15 to +0.21) | 93% |
+| cool down 1 | 330, 330 | -0.2 | 5.4 | 5.6 (last reading kept) | -0.26 (-0.58 to +0.05) | 5.6 | +0.01 (-0.02 to +0.04) | -0.13 (-0.30 to +0.03) | 95% |
+| cool down 2 | 332, 332 | +0.7 | 5.1 | 5.3 (own average and time of day) | -0.21 (-0.53 to +0.11) | 5.4 | -0.01 (-0.04 to +0.02) | -0.12 (-0.29 to +0.05) | 95% |
+
+RULE: PASSED: in no row more than 0.5 mmHg above the best simple rule; highest row +0.26 mmHg
+ADAPTS (fixed weights are worse, interval above 0) in: C. sitting, arm with the sensor held up
+DONE 413 s

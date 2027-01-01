@@ -3,7 +3,8 @@
 draw_methods(LOG of 45_comparison_again.py, PNG): every other method against the model, average error and people who get worse, with 95% intervals.
 draw_changes(LOG of 48_when_things_change.py, PNG): the model against the best simple rule in 16 situations, and the share of readings inside its 90% range.
 The locked runs of 45 and 48 (EXP2_GIVEN=1) print the same tables, so the same code draws them.
-draw_two_groups(LOG of 45, LOG of 64_judge_boston.py): the figure of the journal version, both groups side by side, with the share of people who get worse in numbers."""
+draw_two_groups(LOG of 45, LOG of 64_judge_boston.py): the figure of the journal version, both groups side by side, with the share of people who get worse in numbers.
+draw_changes_narrow(LOG of 48): the 16 situations again, in the width of one column of the journal, with the share inside the range in numbers."""
 import re
 
 import matplotlib.pyplot as plt
@@ -166,4 +167,29 @@ def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
         ax.text(1.115, 0, own, transform=side, ha="right", va="center", fontsize=8, fontweight="bold")
         ax.plot(0, 0, "o", ms=4.2, color=INK, zorder=3)
         ax.set_xlim(-.6, 4.6); ax.set_xticks([0, 1, 2, 3, 4])
+    return fig
+
+
+def draw_changes_narrow(log, width=3.5, height=4.05):
+    """Dots: mean error of the model minus that of the best simple rule in this situation, with 95% intervals; numbers: how far BP had moved, and the share of readings inside the 90% range."""
+    T = {r[0]: r for r in table(log, "SBP, mean error in mmHg")}
+    heads, rows, low = places([(n, k) for n, k, _ in CHANGES], room=1.1)
+    fig, ax = plt.subplots(figsize=(width, height), gridspec_kw={"left": .51, "right": .87, "top": .915, "bottom": .105})
+    left, side, top = across(fig.transFigure, ax.transData), across(ax.transAxes, ax.transData), across(fig.transFigure, ax.transAxes)
+    ax.text(.49, 1.045, "BP moved\n(mmHg)", transform=top, ha="right", va="center", fontsize=7, color=SOFT, linespacing=1.05)
+    ax.text(.995, 1.045, "inside\nrange", transform=top, ha="right", va="center", fontsize=7, color=SOFT, linespacing=1.05)
+    ax.text(.69, 1.045, "error of the model\nminus simple rule", transform=top, ha="center", va="center", fontsize=7, color=SOFT, linespacing=1.05)
+    for (y0, name), ys, (_, keys, labels) in zip(heads, rows, CHANGES):
+        ax.text(.004, y0, name, transform=left, ha="left", va="center", fontweight="bold", fontsize=7.5)
+        for y, key, label in zip(ys, keys, labels):
+            r = T[key]
+            ax.text(.02, y, label, transform=left, ha="left", va="center", fontsize=7.5)
+            ax.text(.49, y, r[2].replace("-", "\u2212"), transform=left, ha="right", va="center", fontsize=7.5)
+            bars(ax, y, gap(r[5]))
+            ax.text(1.33, y, r[9], transform=side, ha="right", va="center", fontsize=7.5)
+    quiet(ax, heads, rows, low)
+    ax.axvline(0, color=INK, lw=.9, zorder=1)
+    ax.set_xlabel("mmHg", fontsize=7.5)
+    ax.tick_params(labelsize=7)
+    ax.set_xlim(-2.6, .95); ax.set_xticks([-2, -1, 0])
     return fig

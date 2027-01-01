@@ -1,11 +1,26 @@
 # Experiment 2: how long can a wearable trust its last cuff reading?
 
 It began as "when should the device ask for a new cuff reading?". A first look on patients already used showed that the moment hardly matters,
-and that the trust in each reading matters a lot (see [log.md](log.md)). **Status (30 December 2026, night): the plan
-(version 3) is approved, development on 200 people is finished, the method is frozen, and every script of the final run has been rehearsed. Nobody who is locked has been opened. Next: the public registration
-([REGISTRATION.md](REGISTRATION.md)), made by the student, and a second yes of student and guide. The first draft of the paper is in [paper/](paper/).**
+and that the trust in each reading matters a lot (see [log.md](log.md)). **Status (1 January 2027): the rules were registered on 31 December 2026 (osf.io/8yprc, under embargo), each locked group was opened once, and
+all three main questions are answered with yes.** The results go into the paper now ([paper/](paper/)).
 
-## First results on the worn sensor (30 December 2026, development people, nothing proven yet)
+## The locked tests (1 January 2027)
+
+Systolic, mmHg, one value per person; intervals of 98.333%, the strictest level of Holm's correction over the three questions ([results/three_answers.txt](results/three_answers.txt)).
+
+| Main question, tested once | People judged | Model | Compared with | Difference | Answer |
+|---|---|---|---|---|---|
+| 1 In hospital, with cuff readings (Boston) | 2,632 | **10.20** | mean of the last three readings, 11.19 | -0.99 (-1.08 to -0.90) | **yes** |
+| | | | last reading kept, 11.62 | -1.42 (-1.51 to -1.33) | |
+| | | 1.7% worse by more than 2 mmHg | by chance alone 5.6% | | |
+| 2 Worn in daily life, with cuff readings (Aurora-BP) | 342 | **10.31** | own average and time of day, 11.13 | -0.82 (-1.08 to -0.56) | **yes** |
+| | | | last reading kept, 13.43 | -3.12 (-3.61 to -2.66) | |
+| | | 4.4% worse by more than 2 mmHg | by chance alone 10.8% | | |
+| 3 Worn, without any own cuff reading (Aurora-BP, error of the person's average) | 617 | **11.35** | guess from five answers and the clock, 11.52 | -0.17 (-0.31 to -0.04) | **yes,** too small to be useful |
+
+**Deviation from the registration:** the first locked run of question 2 stopped for a technical reason before any estimate; lines without a time stamp are now taken out first ([CHANGES.md](CHANGES.md), last row, and [registration-update-1.txt](registration-update-1.txt)).
+
+## Development on the worn sensor (30 December 2026, 194 development people, used to choose the method)
 
 194 people, 24 hours, about four own cuff readings each; error of the systolic value in mmHg, one value per person ([results](results/), [log.md](log.md)).
 
@@ -31,7 +46,7 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | **The plan** (questions, method, people, statistics, stop rules) | [PLAN.md](PLAN.md) |
 | **Changes of the plan** since the approval, with reasons | [CHANGES.md](CHANGES.md) |
 | **The text of the public registration,** with fingerprints | [REGISTRATION.md](REGISTRATION.md) |
-| The same answers as plain text, one block for each field of the form | [registration-answers.txt](registration-answers.txt) |
+| The same answers as plain text, one block for each field of the form; the update of 1 January 2027 | [registration-answers.txt](registration-answers.txt), [registration-update-1.txt](registration-update-1.txt) |
 | Draft of the paper; places for the locked results are marked. Its two result figures: `scripts/70_paper_figures.py` | [paper/](paper/) |
 | Diary with dates, decisions and results | [log.md](log.md) |
 | The method as code: schedule, start level, experts, range, simple rules, statistics | [scripts/lib/exp2method.py](scripts/lib/exp2method.py) |
@@ -122,6 +137,21 @@ The final run, rehearsed on people whom we may use (none of these has opened a l
 | `ra-tta-exp2-question-3-rehearsal` | `62_locked_two_visits.py`: main question 3 | Aurora-BP, two visits | 3 min |
 | `ra-tta-exp2-boston-rehearsal`, `ra-tta-exp2-boston-judge-rehearsal` | `63_boston_data.py`, `64_judge_boston.py`: main question 1 | Boston | 16 and 7 min |
 | `ra-tta-exp2-seoul-rehearsal`, `ra-tta-exp2-seoul-judge-rehearsal` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting question on fast changes | Seoul | 6 and 2 min |
+
+The locked runs (each once, after the registration and the second yes):
+
+| Notebook | Script | Locked group | Time |
+|---|---|---|---|
+| `ra-tta-exp2-question-3-locked` v1 | `62_locked_two_visits.py`: main question 3 | Aurora-BP, two visits, 667 people | 13 min |
+| `ra-tta-exp2-question-2-locked` v3 (v2 stopped after 15 s, before any estimate) | `72_take_out_lines_without_time.py` in front of `61_locked_24_hours.py`: main question 2 | Aurora-BP, 24 hours, 348 people | 12 min |
+| `ra-tta-exp2-lines-without-time`, `ra-tta-exp2-question-2-repair-check`, `ra-tta-exp2-question-2-trial` | `71_lines_without_time.py`, `73_stop_before_the_errors.py`: how many lines, does the repair change anything, does the run get through | counts and fingerprints only, no error was calculated | up to 10 min each |
+| `ra-tta-exp2-boston-locked-1` to `-4` | `63_boston_data.py`: the signals of the never-used patients | Boston, 2,682 people count | 7.6 h together |
+| `ra-tta-exp2-boston-judge-locked` v1 | `64_judge_boston.py`: main question 1 | the same | 25 min |
+| `ra-tta-exp2-seoul-locked`, `ra-tta-exp2-seoul-judge-locked` | `66_seoul_data.py`, `64_judge_boston.py` with `EXP2_PLACE=Seoul`: supporting | Seoul, 2,337 people count | |
+| `ra-tta-exp2-rivals-locked` (graphics card), `ra-tta-exp2-steps-locked` | `65_locked_24_hours_networks.py`, `67_locked_steps.py`: comparison methods, arm position and steps | the 348 | 30 and 12 min |
+| `ra-tta-exp2-comparison-locked`, `ra-tta-exp2-change-locked` | `45_comparison_again.py`, `48_when_things_change.py`: they judge them | the 348 | |
+
+`74_three_answers.py` joins the three main answers by Holm's correction; `70_paper_figures.py` draws the figures of the paper from the printed totals.
 
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.
