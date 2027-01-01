@@ -233,6 +233,25 @@ drawn from the judged people, and the registered volunteers were judged in their
                 lines.append([("all three parts of the rule hold at 98.33\\%" if m[1].startswith("all") else "the rule holds at 98.33\\%") + ", draws", "yes", rf"\multicolumn{{3}}{{l}}{{in {m[2]} of {m[3]}}}"])
     add(table("s:draws", "Other groups of 50 volunteers (added after the answers), SBP.", ["", "Registered volunteers", "Others: lowest", "middle", "highest"], lines, [74, 26, 24, 20, 20]))
 
+if (HERE / "results" / "how_many_volunteers.txt").exists():
+    add(r"""Would more volunteers make the answer to question 3 stable (exploratory)? Twenty random groups of 100, of 200 and of 300 of the 667 people of the two-visit group taught the place, and all others were judged. Before the run we had fixed that
+200 volunteers may be called enough only if the 98.33\% interval lies on the right side of zero in at least 18 of the 20 groups with 200 and with 300 volunteers. It did in 8 and in 6. The gain was above zero in every group from 100 volunteers on, but it
+did not grow beyond 0.3\mmHg{}. (With more teachers fewer people are left to be judged, so the intervals get wider.) The last rows belong to the 342 people of question 2, in daily life and before any own reading. This gain is stable by the same rule.
+""")
+    L, lines = LOG("how_many_volunteers"), ["At rest, two visits (question 3)"]
+    life = next(i for i, v in enumerate(L) if v.startswith("DAILY LIFE"))
+    judged = [{m[1]: m[2] for v in part if (m := re.match(r"\| (\d+) \| group 1 \| (\d+) \|", v))} for part in (L[:life], L[life:])]
+    for i, v in enumerate(L):
+        m = re.match(r"    (\d+) volunteers: gain over the simple guess ([+-][\d.]+) to ([+-][\d.]+), middle ([+-][\d.]+) mmHg; above 0 in (\d+) of (\d+) groups, interval below 0 in (\d+), ", v)
+        if m:
+            if i > life:
+                lines.append("In daily life, before any own reading")
+            lines.append([m[1], judged[i > life][m[1]], *[tex(m[k]) for k in (2, 4, 3)], f"{m[5]} of {m[6]}", f"{m[7]} of {m[6]}"])
+    every = next(re.match(r"\| (\d+) \| all \| (\d+) \| [\d.]+ \| [\d.]+ \| -([\d.]+) \(-([\d.]+) to -([\d.]+)\)", v) for v in L if "| all |" in v)
+    lines.append([f"{every[1]} (all)", every[2], rf"\multicolumn{{5}}{{l}}{{{tex('+' + every[3])} ({every[5]} to {every[4]})}}"])
+    add(table("s:many", "How many volunteers without an own reading? Gain of the model over the simple guess in 20 random groups (mmHg), error of the person's average SBP (added after the answers).",
+              ["Volunteers", "People judged", "Gain: lowest", "middle", "highest", "Gain above 0", "98.33\\% interval above 0"], lines, [24, 24, 22, 20, 20, 24, 28]))
+
 # ------------------------------------------------------------------ S8 range
 add(r"""\section{The 90\% range}
 """)

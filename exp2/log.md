@@ -1052,7 +1052,7 @@ The paper also names a supporting gain of 0.51 mmHg in daily life before any own
 3. *What may be written:* "fifty volunteers are too few, 200 are enough" only if with 200 volunteers and with 300 the interval of 98.333% lies below 0 in at least 18 of 20 groups. Otherwise the paper says that the gain is not stable with more volunteers either.
    The gain in daily life is called stable only if its interval lies below 0 in at least 18 of 20 groups. No further check on question 3 follows.
 
-## 2027-01-01, 19:05 IST: more volunteers do not make question 3 stable; the gain in daily life is stable
+## 2027-01-01, 18:57 IST: more volunteers do not make question 3 stable; the gain in daily life is stable
 
 `84_how_many_volunteers.py` (`ra-tta-exp2-how-many-volunteers` v1, 82 minutes, [results/how_many_volunteers.txt](results/how_many_volunteers.txt)). The registered rows give the known numbers again (11.35 against 11.52, and 10.29 against 10.80).
 
@@ -1070,6 +1070,11 @@ The paper also names a supporting gain of 0.51 mmHg in daily life before any own
   of them miss the zero. Both together mean: the pulse of a stranger says a little about the usual pressure, and this little is too small to be of use. Too few teachers are not the cause.
 - **In daily life: stable by the rule** (19 of 20 groups, at least 18 were asked for). The pulse lowers the error of the average SBP before any own reading by about half a mmHg with any group of volunteers.
 - No further check on question 3 follows, as written down before.
+
+## 2027-01-01, 18:59 IST: age and sex of the surgery patients can be told after all (description only)
+
+Table II of the paper leaves age, sex, body mass index and known high blood pressure open for both hospital groups, because only the waveform files were used. The reporting rules (TRIPOD+AI) ask for them. For VitalDB they stand in its open clinical table, of which
+experiment 1 keeps a copy. `85_surgery_patients.py` reads them for the 2,287 judged patients and for the patients of experiment 1. No error is calculated and nothing is compared. For MIMIC-III they stand only in the restricted clinical tables, which this project does not use; this stays a limitation.
 
 ## Notes on data care
 
