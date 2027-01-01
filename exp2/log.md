@@ -1052,6 +1052,25 @@ The paper also names a supporting gain of 0.51 mmHg in daily life before any own
 3. *What may be written:* "fifty volunteers are too few, 200 are enough" only if with 200 volunteers and with 300 the interval of 98.333% lies below 0 in at least 18 of 20 groups. Otherwise the paper says that the gain is not stable with more volunteers either.
    The gain in daily life is called stable only if its interval lies below 0 in at least 18 of 20 groups. No further check on question 3 follows.
 
+## 2027-01-01, 19:05 IST: more volunteers do not make question 3 stable; the gain in daily life is stable
+
+`84_how_many_volunteers.py` (`ra-tta-exp2-how-many-volunteers` v1, 82 minutes, [results/how_many_volunteers.txt](results/how_many_volunteers.txt)). The registered rows give the known numbers again (11.35 against 11.52, and 10.29 against 10.80).
+
+| No own reading, error of the person's average SBP | People judged | Gain over the simple guess in 20 groups: lowest, middle, highest | Above 0 | 98.333% interval on the right side of 0 |
+|---|---|---|---|---|
+| At rest, 50 volunteers | 617 | -0.42, 0.15, 0.36 mmHg | 16 of 20 | 9 of 20 |
+| At rest, 100 volunteers | 567 | 0.04, 0.18, 0.29 mmHg | 20 of 20 | 14 of 20 |
+| At rest, 200 volunteers | 467 | 0.08, 0.20, 0.27 mmHg | 20 of 20 | 8 of 20 |
+| At rest, 300 volunteers | 367 | 0.01, 0.19, 0.29 mmHg | 20 of 20 | 6 of 20 |
+| Daily life, 50 development people | 342 | 0.11, 0.49, 0.74 mmHg | 20 of 20 | 19 of 20 |
+| Daily life, all 197 development people | 342 | 0.56 mmHg (0.30 to 0.81) | | |
+
+- **At rest: by the rule written down before, "200 are enough" may not be written** (8 and 6 of 20 groups, at least 18 were asked for). The paper says that the gain is not stable with more volunteers either.
+  What else can be seen, and is said beside it: from 100 volunteers on the gain is above 0 in every group, but it does not grow. It stays near 0.2 mmHg. With more teachers fewer people are left to be judged, so the intervals get wider; that is one reason why fewer
+  of them miss the zero. Both together mean: the pulse of a stranger says a little about the usual pressure, and this little is too small to be of use. Too few teachers are not the cause.
+- **In daily life: stable by the rule** (19 of 20 groups, at least 18 were asked for). The pulse lowers the error of the average SBP before any own reading by about half a mmHg with any group of volunteers.
+- No further check on question 3 follows, as written down before.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
