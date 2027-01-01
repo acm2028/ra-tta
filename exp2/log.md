@@ -963,6 +963,26 @@ I went through the list of supporting results in the registration (answer 24) an
 
 **One number in the paper made clear:** the worth of the pulse on the worn sensor stood there as 0.54 and as 0.52 mmHg. Both are right, they mean two things: 0.54 when the pulse is only switched off in the finished model (10.85 against 10.31), 0.52 (0.43 to 0.62) when the model is built without a pulse. The second is the fair comparison and the same one as in both hospitals (0.24 and 2.49). The paper now uses it everywhere. `75_check_paper_numbers.py` checks 76 sentences and table rows, all agree.
 
+## 2027-01-01, 15:00 IST: everything is checked once more; plan of an extra comparison in intensive care (EXPLORATORY, not registered)
+
+The student asked for a check of the whole experiment, with a review written by ChatGPT as a starting point, and for the extra comparison at the end. Nothing in the method changes, and no stored estimate is made again.
+
+**Why the extra comparison.** On the worn sensor the model was compared with four other learning methods, in intensive care only with the linear mixed model. Fig. 2b says "not tested" for the other three. Only the values of the
+network were saved for the Boston patients, not the pulse windows. Two of the three methods need the windows, so the same recordings are read again (`77_boston_windows.py`). The script asks only for people who already count, and
+every time, cuff reading and network value must be the stored one.
+
+**Rules, written down before anything of it has run:**
+
+1. *People and readings:* the 2,632 judged patients of main question 1, the same teaching and judging readings (fingerprint `00b917ed...`), and the stored estimates of the model (`9515f2c9...`). The model does not run again.
+2. *Methods, as on the worn sensor (`45_comparison_again.py`, `exp2net.py`), SBP:* (a) gradient boosting that learns the error of the best simple rule and knows the last three own readings and their ages, the averages, the number of
+   readings and the network's value now and at the own readings; (b) the last layer of the network fine-tuned on the own readings; (c) the whole network trained on the own readings; (d) the linear mixed model again.
+   All four start from the same frozen networks, whose output is scaled to the place (one slope for changes inside people).
+3. *Who teaches them:* the 399 development patients of step J together with the 50 volunteers, 449 people. This is more than the model got (50). All settings are chosen on these people by the SBP error on the schedule, with the grids of the
+   worn sensor. As a second table each method is taught by the 50 volunteers alone, the same people as the model.
+4. *What is calculated:* mean SBP error, one value per person, minus that of the model, with a 95% interval from 10,000 redraws of people; and the share of people who get more than 2 mmHg worse than with the last reading kept.
+5. *What may be written:* everything goes into the paper, whatever comes out, marked as exploratory. "More accurate than every other method tested in intensive care" only if all intervals lie above 0. If a method has a lower error, with an
+   interval below 0, the paper says that this method was more accurate. The registered answers do not change in any case.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
