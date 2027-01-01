@@ -168,6 +168,15 @@ for log, label, title in ((B, "B", "Intensive care, 2,632 patients"), (SE, "S", 
     h, r = rows(log, "Other versions on the schedule")
     add(table(f"s:rivals:{label}", f"{title}: other methods and versions on the schedule (mmHg).", ["Version", "SBP", "DBP", "Harmed"], cells([v for v in r if not v[0].startswith("training run")]), [80, 32, 32, 20]))
 
+if (HERE / "results" / "boston_rivals.txt").exists():
+    add(r"""\textbf{Three more learning methods in intensive care (added after the answers, exploratory).} They need the pulse windows, which the locked run had not saved; the same recordings were read again, and every time, pressure and network
+value had to be the stored one. The people and readings are those of question 1, and the estimates of the model are the stored ones. Each method was taught twice: by the 399 development patients together with the 50 volunteers, which is more
+than the model got, and by the 50 volunteers alone.
+""")
+    for start, label, who in (("Other versions on the schedule, taught by", "many", "the 399 development patients and the 50 volunteers"), ("The same, taught by", "few", "the 50 volunteers alone")):
+        h, r = rows("boston_rivals", start)
+        add(table(f"s:added:{label}", f"Intensive care, 2,632 patients: learning methods taught by {who}, SBP error on the schedule (mmHg).", ["Method", "SBP", "Harmed, minus the model"], [[tex(v[0]), tex(v[1]), tex(f"{v[3]} ({v[4].replace(' points', '')})") if v[4] else tex(v[3])] for v in r], [80, 40, 44]))
+
 # ------------------------------------------------------------------ S6 people who get worse
 add(r"""\section{People who get worse}
 Table~\ref{s:harm} gives the registered numbers at several limits. Chance: the two errors of every reading change places at random (200 rounds; the draws are not those of the rule in Table~III of the paper, so the share at 2\mmHg{} can differ
@@ -204,7 +213,25 @@ add(table("s:runs", "SBP error (mmHg) with one training run in place of the aver
     ["Question 1, intensive care", first(B), *pick(B), "11.19"], ["Question 2, worn sensor", tex(number(W, r"own average and time of day': ([\d.]+) against")[0]), *a, "11.13"],
     ["Question 3, no own reading", tex(number(Q3, r"simple guess: SBP ([\d.]+) against")[0]), *b, tex(number(Q3, r"simple guess: SBP [\d.]+ against ([\d.]+)")[0])], ["Surgery", first(SE), *pick(SE), "18.12"]], [50, 18, 18, 18, 18, 40],
     "Question 3: one of the three runs alone is not better than the simple guess."))
-add("%VOLUNTEERS%\n")
+if (HERE / "results" / "other_volunteers.txt").exists():
+    add(r"""Fifty volunteers teach every place, and they are one random draw. After the answers we asked how much they matter (exploratory): twenty other random groups of 50 took their place, one after the other. For questions 1 and 3 they were
+drawn from the judged people, and the registered volunteers were judged in their stead; for question 2 they were drawn from the 197 development people, and the same 342 locked people were judged. All else stayed the same.
+""")
+    L, lines = LOG("other_volunteers"), []
+    for start, name in (("QUESTION 1", "Question 1, intensive care"), ("QUESTION 2", "Question 2, worn sensor"), ("QUESTION 3", "Question 3, no own reading")):
+        at = next(i for i, v in enumerate(L) if v.startswith(start))
+        lines.append(name)
+        for v in L[at + 1:]:
+            if v.startswith("QUESTION") or "DONE" in v:
+                break
+            m = re.match(r"    (.+?): registered ([+-]?[\d.]+); other draws ([+-]?[\d.]+) to ([+-]?[\d.]+), middle ([+-]?[\d.]+)(%| mmHg)", v)
+            if m:
+                u = " (\\%)" if m[6] == "%" else " (mmHg)"
+                lines.append([m[1].replace("people more than 2 mmHg worse", "harmed").replace("error", "error of the model", 1 if m[1] == "error" else 0) + u, *[tex(m[k]) for k in (2, 3, 5, 4)]])
+            m = re.match(r"    (all three rules hold|the rule holds) in (\d+) of (\d+) other draws", v)
+            if m:
+                lines.append([("all three parts of the rule hold at 98.33\\%" if m[1].startswith("all") else "the rule holds at 98.33\\%") + ", draws", "yes", rf"\multicolumn{{3}}{{l}}{{in {m[2]} of {m[3]}}}"])
+    add(table("s:draws", "Other groups of 50 volunteers (added after the answers), SBP.", ["", "Registered volunteers", "Others: lowest", "middle", "highest"], lines, [74, 26, 24, 20, 20]))
 
 # ------------------------------------------------------------------ S8 range
 add(r"""\section{The 90\% range}
@@ -333,5 +360,5 @@ were tested; everything here is supporting. Results that were planned after the 
 
 """
 if __name__ == "__main__":
-    OUT.write_text(HEAD + "\n".join(S).replace("%VOLUNTEERS%\n", "") + "\n\\end{document}\n", encoding="utf-8")
+    OUT.write_text(HEAD + "\n".join(S) + "\n\\end{document}\n", encoding="utf-8")
     print(OUT, len(S))
