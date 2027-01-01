@@ -856,6 +856,10 @@ I went through the list of supporting results in the registration (answer 24) an
 
 - `ra-tta-exp2-boston-locked-2` v1, 2 h 30 min, `results/locked_boston_data_2.txt`: 2,152 people asked for, **672 count** with 17,797 cuff readings (median 26 each), 90% with a usable pulse just before, 35 people with an arterial line at three or more readings. Parts 1 and 2 together: 1,363 people. Part 3 was started at 05:45.
 
+## 2027-01-01, 08:17 IST: Boston part 3 of 4 is read (counts only)
+
+- `ra-tta-exp2-boston-locked-3` v1, 1 h 29 min, `results/locked_boston_data_3.txt`: 2,152 people asked for, **702 count** with 18,704 cuff readings (median 27 each), 91% with a usable pulse just before, 29 people with an arterial line at three or more readings. Parts 1 to 3 together: 2,065 people. Part 4 was started at 08:17.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
