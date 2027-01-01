@@ -2,12 +2,12 @@
 
 1 January 2027 · Chandra Manikanta
 
-> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 137), kept here so that the history of the plan stands in git.
+> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 140), kept here so that the history of the plan stands in git.
 > Changes since the approval: [CHANGES.md](CHANGES.md). Diary: [log.md](log.md).
 
 **One model follows blood pressure on a worn sensor for people with no, one or many cuff readings of their own, and says when it should not show a number.**
 
-**State on 1 January 2027: all three main questions are answered with yes.** Each locked group was opened once, after the public registration and the second yes. With own cuff readings the model follows systolic pressure better than the best simple rule, in hospital and on the worn sensor. Fewer people get worse than chance alone would give. Without an own reading the pulse helps too, but by 0.17 mmHg only. This is of no practical use, and it does not hold with every group of volunteers. The supporting test in surgery is done as well, so no locked group is left. More results are in the tab Evidence so far.
+**State on 1 January 2027: all three main questions are answered with yes.** Each locked group was opened once, after the public registration and the second yes. With own cuff readings the model follows systolic pressure better than the best simple rule, in hospital and on the worn sensor. Fewer people get worse than chance alone would give. Without an own reading the pulse helps too, but by 0.17 mmHg only. This is of no practical use, and it does not hold with every group of volunteers. The supporting test in surgery is done as well, so no locked group is left. In intensive care the model is also more accurate than every other learning method we tested and than the usual offset calibration (exploratory). More results are in the tab Evidence so far.
 
 | Main question, tested once | People judged | Model | Best simple rule | Last cuff reading kept | Worse by more than 2 mmHg (by chance) | Answer |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -439,7 +439,7 @@ Two things stay fixed from today: who is locked, and that every version we try s
 
 The answer to question 3, yes or no, is part of each of these papers.
 
-**Both drafts are complete, and all tests are done since 1 January 2027.** Still missing are the names, the ethics and funding statements, and your guide’s approval. You and your guide can now choose. **Two papers** give two publications: experiment 2 fills the 8 pages that cost nothing at the IEEE journal, and experiment 1 (10 pages) goes online as a preprint before it, because experiment 2 cites it. **One joint paper** is the stronger single paper, because it shows the problem and the answer. It needs 12 to 14 pages, so a journal without this limit. Experiment 1 alone has the smallest chance, because between hospitals its models were no better than one fixed value.
+**Both drafts are complete, and all tests are done since 1 January 2027.** Still missing are the names, the funding statements, a public address for the code, the ethics statement of experiment 1, and your guide’s approval. You and your guide can now choose. **Two papers** give two publications: experiment 2 fills the 8 pages that cost nothing at the IEEE journal, and experiment 1 (10 pages) goes online as a preprint before it, because experiment 2 cites it. **One joint paper** is the stronger single paper, because it shows the problem and the answer. It needs 12 to 14 pages, so a journal without this limit. Experiment 1 alone has the smallest chance, because between hospitals its models were no better than one fixed value.
 
 **Of two routes, the usual one was chosen on 31 December 2026.** Once the locked data are open, the other route is closed, because most journals that review the plan first ask that the authors have not had access to the data.
 
