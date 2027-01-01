@@ -103,10 +103,10 @@ Question & 1 & 2 & 3 & -- \\
  & int.\ care & worn, 24 h & worn, rest & surgery \\
 \midrule
 People & 2,632 & 342 & 617 & 2,287 \\
-Age (years) & -- & 46 (9) & 45 (13) & -- \\
-Women & -- & 49\% & 49\% & -- \\
-Body mass index & -- & 30.5 (7.2) & 28.6 (6.7) & -- \\
-Known high BP & -- & 46\% & 35\% & -- \\
+Age (years) & -- & 46 (9) & 45 (13) & 56 (14) \\
+Women & -- & 49\% & 49\% & 58\% \\
+Body mass index & -- & 30.5 (7.2) & 28.6 (6.7) & 23.6 (3.6) \\
+Known high BP & -- & 46\% & 35\% & 27\% \\
 Medicine (heart, BP) & -- & 39\% & 24\% & -- \\
 Usual SBP (mmHg) & 119 (19) & 127 (15) & 127 (18) & 116 (15) \\
 Usual DBP (mmHg) & 63 (12) & 78 (10) & 77 (12) & 66 (9) \\
@@ -119,7 +119,7 @@ Own readings, mean & 9.7 & 4.4 & 0 & 8.3 \\
 
 Table~\ref{tab:people} lists the groups. \textbf{Aurora-BP} was collected by Microsoft Research with volunteers in the United States~\cite{mieloszyk2022,auroradata}. The sensor is worn on the forearm, the cuff on the other arm. The 24-hour group and the two-visit group are different people. The public files hold a short piece of PPG for each cuff reading: 15 seconds in daily life and 15 to 30 seconds during the visits. So we can judge BP only at the moments of the cuff readings, not in between. A random draw divided the 548 people of the 24-hour group into 200 for development and 348 locked. The 348 are not unseen: an earlier experiment of ours ran another method on them once. No choice of the present study was made on them. Table~\ref{tab:tested} describes the people who were judged.
 
-\textbf{Intensive care and surgery.} We used the waveform records of MIMIC-III (Boston)~\cite{johnson2016mimic,moody2020,goldberger2000} and VitalDB (Seoul)~\cite{lee2022vitaldb}. The development patients and those who trained the network come from our earlier experiment. All its patients were left out of the locked groups. The coded numbers of all others were put into random order; the first 50 who count teach the place, all others are judged. A person counts with at least one hour of PPG and four valid cuff readings, at least 5 minutes apart (surgery: 1 minute). Newborns were left out. The model gets the 30 seconds of PPG that end 90 seconds before a cuff value appears on the monitor, so that the inflating cuff cannot disturb them. We used only the waveform files, so age and sex are not reported for the two hospital groups.
+\textbf{Intensive care and surgery.} We used the waveform records of MIMIC-III (Boston)~\cite{johnson2016mimic,moody2020,goldberger2000} and VitalDB (Seoul)~\cite{lee2022vitaldb}. The development patients and those who trained the network come from our earlier experiment. All its patients were left out of the locked groups. The coded numbers of all others were put into random order; the first 50 who count teach the place, all others are judged. A person counts with at least one hour of PPG and four valid cuff readings, at least 5 minutes apart (surgery: 1 minute). Newborns were left out. The model gets the 30 seconds of PPG that end 90 seconds before a cuff value appears on the monitor, so that the inflating cuff cannot disturb them. Age and sex of the intensive care patients stand only in restricted tables, which we did not use.
 
 No reading judges an estimate that it helped to make. For every judged reading the estimate is stored first; then the reading is opened and compared; only then may it teach, if the schedule of Table~\ref{tab:people} allows it. Readings between two teaching readings are withheld for good, to imitate rarer cuffs. One piece of code makes this schedule for the model and for all comparison methods.
 
@@ -184,7 +184,7 @@ A person is \emph{harmed} if the mean error is more than 2\mmHg{} above that of 
 
 The first run for question 2 stopped while the measurement table was read, before any estimate was made. Fewer than 10 of the 17,601 lines of the 348 people have no time stamp; the development people had no such line. We took these lines out, left the registered scripts unchanged, and updated the registration on 1 January 2027, before any error of question 2 was calculated.
 
-After the answers were known we added checks; results from them are marked \emph{exploratory}. Their rules were written down before they ran. (1)~Separate code, written from the formulas of this paper, calculated questions 1 and 2 a second time. It gave every stored estimate again (largest difference $3\cdot10^{-6}$\mmHg{}). (2)~Chance was counted in two more ways, and people who get worse also against the best simple rule. (3)~Twenty other random groups of 50 volunteers taught the model. \locked{Still running: larger groups for question 3; three more learning methods in intensive care, for Fig.~2b.}
+After the answers were known we added checks; results from them are marked \emph{exploratory}. Their rules were written down before they ran. (1)~Separate code, written from the formulas of this paper, calculated questions 1 and 2 a second time. It gave every stored estimate again (largest difference $3\cdot10^{-6}$\mmHg{}). (2)~Chance was counted in two more ways, and people who get worse also against the best simple rule. (3)~Twenty other random groups of 50 volunteers taught the model, and for question 3 also groups of 100, 200 and 300. \locked{Still running: three more learning methods in intensive care, for Fig.~2b.}
 
 \section{Results}
 
@@ -207,6 +207,7 @@ Rule & Model & Compared with & Difference (98.33\% interval) & Asked for & Met \
 \textbf{Question 3:} worn sensor, no own reading, 617 people &&&&& \\
 \quad the simple guess & 11.35 & 11.52 & $-0.17$ ($-0.31$ to $-0.04$) & below 0 & yes\rlap{$^a$} \\
 \bottomrule
+\addlinespace[2pt]
 \multicolumn{6}{@{}l@{}}{$^a$ Not stable: with twenty other groups of volunteers the rule held in 9 (exploratory). The rules of questions 1 and 2 held in all twenty.}
 \end{tabular}
 \end{table*}
@@ -234,6 +235,7 @@ readings & model & rule & kept & range && model & rule & kept & range \\
 5 & 12.19 & 13.70 & 14.60 & 28 && 10.59 & 11.30 & 14.69 & 23 \\
 schedule & 10.20 & 11.19 & 11.62 & 24 && 10.31 & 11.13 & 13.43 & 23 \\
 \bottomrule
+\addlinespace[2pt]
 \multicolumn{10}{@{}l@{}}{$^a$ The simple guess. Intensive care: 2,590 people, last row 2,632.}
 \end{tabular}
 \end{table}
@@ -248,22 +250,22 @@ schedule & 10.20 & 11.19 & 11.62 & 24 && 10.31 & 11.13 & 13.43 & 23 \\
 
 \subsection{Question 3: The Worn Sensor, Without an Own Reading}
 
-\textbf{The answer is yes, but the gain is small and not stable.} In 617 people the error of the person's average SBP was 11.35\mmHg{} with the model and 11.52\mmHg{} with the simple guess ($-0.17$, 98.33\% interval $-0.31$ to $-0.04$). For DBP it was 7.99 against 8.39\mmHg{} ($-0.39$, 95\% interval $-0.53$ to $-0.26$). The gain depends on the volunteers. With twenty other groups of 50 the rule held in only 9, and the gain lay between $-0.42$ and 0.36\mmHg{} (exploratory). It also depends on the training run: one of the three alone was not better than the guess (11.57, 11.09 and 11.46\mmHg{}). And a gain of 0.17\mmHg{} has no practical value. We had fixed before that a device may show a number without an own reading only with a gain of at least 0.5\mmHg{}. So it still asks for one reading first. That reading is worth far more: with it, the error of the later resting readings fell from 12.65\mmHg{} (simple guess) to 6.92\mmHg{}. At rest the reading itself was as good as the model (6.90\mmHg{}, and 8.18 against 8.22\mmHg{} a day later).
+\textbf{The answer is yes, but the gain is small and not stable.} In 617 people the error of the person's average SBP was 11.35\mmHg{} with the model and 11.52\mmHg{} with the simple guess ($-0.17$, 98.33\% interval $-0.31$ to $-0.04$). For DBP it was 7.99 against 8.39\mmHg{} ($-0.39$, 95\% interval $-0.53$ to $-0.26$). The gain depends on the volunteers. With twenty other groups of 50 the rule held in only 9, and the gain lay between $-0.42$ and 0.36\mmHg{} (exploratory). More volunteers did not make it stable. With 100, 200 and 300 of them the gain was above zero in every group, but never more than 0.29\mmHg{}, and the rule held in 14, 8 and 6 of twenty groups. The gain also depends on the training run: one of the three alone was not better than the guess (11.57, 11.09 and 11.46\mmHg{}). And a gain of 0.17\mmHg{} has no practical value. We had fixed before that a device may show a number without an own reading only with a gain of at least 0.5\mmHg{}. So it still asks for one reading first. That reading is worth far more: with it, the error of the later resting readings fell from 12.65\mmHg{} (simple guess) to 6.92\mmHg{}. At rest the reading itself was as good as the model (6.90\mmHg{}, and 8.18 against 8.22\mmHg{} a day later).
 
-In the 342 people of question 2, before any own reading, the pulse lowered the error of the average SBP in daily life from 10.80 to 10.29\mmHg{} ($-0.51$, 95\% interval $-0.69$ to $-0.32$). In intensive care the model was slightly worse than the average of the place (15.90 against 15.70\mmHg{}).
+In the 342 people of question 2, before any own reading, the pulse lowered the error of the average SBP in daily life from 10.80 to 10.29\mmHg{} ($-0.51$, 95\% interval $-0.69$ to $-0.32$). This gain was stable: 0.11 to 0.74\mmHg{} with the other groups, and above zero at 98.33\% in 19 of twenty. In intensive care the model was slightly worse than the average of the place (15.90 against 15.70\mmHg{}).
 
 \subsection{Supporting Results on the Same Locked People}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/compare_methods.png}
+\includegraphics[width=\textwidth]{figures/compare_methods.pdf}
 \caption{Other methods against the model, on the locked people of questions 2 (a) and 1 (b). Dots: mean SBP error minus that of the model, with 95\% intervals; right of zero means worse than the model. Numbers: people harmed, that is, more than 2\mmHg{} worse than with the last reading kept. All methods had the same own readings and the same network. These results are supporting; only the simple rules belong to the registered questions.}
 \label{fig:methods}
 \end{figure*}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/when_things_change.png}
+\includegraphics[width=\columnwidth]{figures/when_things_change.pdf}
 \caption{When things change: people of question 2. Dots: mean SBP error of the model minus that of the best simple rule in this situation, with 95\% intervals. Posture and exercise: after one own reading while sitting, at the first visit.}
 \label{fig:change}
 \end{figure}
@@ -296,15 +298,15 @@ All three questions were answered with yes on locked people, and the errors were
 
 \textbf{Averages are not enough.} In intensive care the linear mixed model had a slightly lower average error than the best simple rule (11.04 against 11.19\mmHg{}), yet it harmed 17.5\% of the patients. In surgery it harmed 12.7\%. On the worn sensor it was as good as our model. A likely reason is that it trusts a personal average for ever, and in hospital this average moves. We suggest reporting the share of people harmed, together with the share expected by chance, for every device that learns from its wearer.
 
-\textbf{Without a cuff.} Reports on another device describe useful estimates without an own reading in patients with high BP~\cite{hongyo2026,hara2026}. The second one, a preprint funded by the maker, compares with the cuff but not with a guess from age and body size, and its data are not public. In our registered test the pulse of a stranger added 0.17\mmHg{} to age, sex, body size, known high BP, medicine and the clock, and in daily life half a mmHg (a supporting result). The first gain is too small to help a person and did not survive a change of the volunteers. Fifty of them are enough to learn how own readings age, but not to learn what the pulse says about a stranger. One cuff reading at the start remains the most useful thing a wearer can give.
+\textbf{Without a cuff.} Reports on another device describe useful estimates without an own reading in patients with high BP~\cite{hongyo2026,hara2026}. The second one, a preprint funded by the maker, compares with the cuff but not with a guess from age and body size, and its data are not public. In our registered test the pulse of a stranger added 0.17\mmHg{} to age, sex, body size, known high BP, medicine and the clock, and in daily life half a mmHg (a supporting result). The first gain is too small to help a person, and it came and went with the volunteers. Too few volunteers are not the reason: with 300 of them it was still only 0.2\mmHg{}. One cuff reading at the start remains the most useful thing a wearer can give.
 
 \textbf{What ``adaptive'' means here.} The word is often used for networks that change their weights while they run. In our data neither an update without true readings nor training the network on the person's own readings beat a frozen network with a small personal model on top. Even the personal weights of the experts hardly matter: they helped by 0.40\mmHg{} in surgery, by 0.03 in intensive care and not on the worn sensor. A smaller model with one expert would be as accurate, in surgery even a little better (by 0.23\mmHg{}). The mixture only lowers the number of people harmed, in all three groups.
 
-\textbf{Limitations.} Both worn tests use one study device, and the pulse was recorded only together with the cuff readings, for 15 to 30 seconds. So we tested BP at the moments of cuff readings, not continuous monitoring. The limit of 2\mmHg{} for harm is a rule of this study without clinical evidence behind it. The intervals describe other judged people; other volunteers and training runs change the answer to question 3. The 348 people of question 2 took part in our earlier experiment, and we knew totals of the whole group. The range fails right after exercise; as with every cuff, a person has to rest first. The model is no alarm, and we claim no clinical safety and no accuracy standard. The cuff is itself a noisy judge, which makes all errors look larger. People with unusual BP are drawn towards the average until several own readings are known, and one reading from an unusual moment can mislead the model, as in surgery. Few people with dark skin took part (49 of 617 in question 3), and for them we saw no gain from the pulse. We did not look up the age and sex of the hospital patients. The next test needs another device, worn for weeks, with the pulse recorded also between the cuff readings.
+\textbf{Limitations.} Both worn tests use one study device, and the pulse was recorded only together with the cuff readings, for 15 to 30 seconds. So we tested BP at the moments of cuff readings, not continuous monitoring. The limit of 2\mmHg{} for harm is a rule of this study without clinical evidence behind it. The intervals describe other judged people; other volunteers and training runs change the answer to question 3. The 348 people of question 2 took part in our earlier experiment, and we knew totals of the whole group. The range fails right after exercise; as with every cuff, a person has to rest first. The model is no alarm, and we claim no clinical safety and no accuracy standard. The cuff is itself a noisy judge, which makes all errors look larger. People with unusual BP are drawn towards the average until several own readings are known, and one reading from an unusual moment can mislead the model, as in surgery. Few people with dark skin took part (49 of 617 in question 3), and for them we saw no gain from the pulse. We do not know the age and sex of the intensive care patients. The next test needs another device, worn for weeks, with the pulse recorded also between the cuff readings.
 
 \section{Conclusion}
 
-One model can serve people with no, one or many cuff readings. With own readings it followed BP better than simple rules in hospital and in daily life, at the moments of later cuff readings, in tests that were registered first and run once. On the worn sensor the pulse was of no practical use without an own reading, and its small gain was not stable. With own readings, the gain over a cuff reading and a clock is about one mmHg on the worn sensor and in intensive care, and more in surgery. Whoever reports more should test against the same simple rules, on people never seen before, and say how many of them were served worse.
+One model can serve people with no, one or many cuff readings. With own readings it followed BP better than simple rules in hospital and in daily life, at the moments of later cuff readings, in tests that were registered first and run once. On the worn sensor the pulse was of little use without an own reading, and its small gain at rest was not stable. With own readings, the gain over a cuff reading and a clock is about one mmHg on the worn sensor and in intensive care, and more in surgery. Whoever reports more should test against the same simple rules, on people never seen before, and say how many of them were served worse.
 
 \section*{Data, Code and Ethics}
 MIMIC-III waveforms~\cite{moody2020} and VitalDB~\cite{lee2022vitaldb} are open; Aurora-BP~\cite{auroradata} is available under a data use agreement. Code, change log and all printed results: \fillin{public address}. No new data were collected from people. The three studies had the approval of their own review boards~\cite{johnson2016mimic,lee2022vitaldb,mieloszyk2022} (Aurora-BP: WCG IRB, Puyallup, WA, USA).

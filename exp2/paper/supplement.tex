@@ -543,6 +543,30 @@ gain with training run 3 alone (mmHg) & $+$0.06 & $-$0.44 & $+$0.04 & $+$0.20 \\
 the rule holds at 98.33\%, draws & yes & \multicolumn{3}{l}{in 9 of 20} \\
 \end{longtable}}
 
+Would more volunteers make the answer to question 3 stable (exploratory)? Twenty random groups of 100, of 200 and of 300 of the 667 people of the two-visit group taught the place, and all others were judged. Before the run we had fixed that
+200 volunteers may be called enough only if the 98.33\% interval lies on the right side of zero in at least 18 of the 20 groups with 200 and with 300 volunteers. It did in 8 and in 6. The gain was above zero in every group from 100 volunteers on, but it
+did not grow beyond 0.3\mmHg{}. (With more teachers fewer people are left to be judged, so the intervals get wider.) The last rows belong to the 342 people of question 2, in daily life and before any own reading. This gain is stable by the same rule.
+
+{\footnotesize
+\begin{longtable}{@{}P{24mm}P{24mm}P{22mm}P{20mm}P{20mm}P{24mm}P{28mm}@{}}
+\caption{How many volunteers without an own reading? Gain of the model over the simple guess in 20 random groups (mmHg), error of the person's average SBP (added after the answers).}\label{s:many}\\
+\toprule
+\textbf{Volunteers} & \textbf{People judged} & \textbf{Gain: lowest} & \textbf{middle} & \textbf{highest} & \textbf{Gain above 0} & \textbf{98.33\% interval above 0} \\
+\midrule\endfirsthead
+\multicolumn{7}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Volunteers} & \textbf{People judged} & \textbf{Gain: lowest} & \textbf{middle} & \textbf{highest} & \textbf{Gain above 0} & \textbf{98.33\% interval above 0} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{7}{@{}l@{}}{\textbf{At rest, two visits (question 3)}} \\*
+50 & 617 & $-$0.42 & $+$0.15 & $+$0.36 & 16 of 20 & 9 of 20 \\
+100 & 567 & $+$0.04 & $+$0.18 & $+$0.29 & 20 of 20 & 14 of 20 \\
+200 & 467 & $+$0.08 & $+$0.20 & $+$0.27 & 20 of 20 & 8 of 20 \\
+300 & 367 & $+$0.01 & $+$0.19 & $+$0.29 & 20 of 20 & 6 of 20 \\
+\multicolumn{7}{@{}l@{}}{\textbf{In daily life, before any own reading}} \\*
+50 & 342 & $+$0.11 & $+$0.49 & $+$0.74 & 20 of 20 & 19 of 20 \\
+197 (all) & 342 & \multicolumn{5}{l}{$+$0.56 (0.30 to 0.81)} \\
+\end{longtable}}
+
 \section{The 90\% range}
 
 {\footnotesize
@@ -930,7 +954,7 @@ Items of the TRIPOD+AI statement (Collins et al., BMJ 2024;385:e078378). Roman n
 13 & Class imbalance & Not relevant: the outcome is a number. \\
 14 & Fairness & No special method. Results in groups: S12. \\
 15 & Output & II-E: SBP and DBP with a 90\% range, and a rule that decides whether the number is shown. \\
-16 & Training against evaluation & Table~I and II-B. The development people of the worn sensor were on average 44 years old (SD 9), half of them women, BMI 30 (7), 47\% with known high BP and 39\% with medicine; for the judged people see Table~II. \\
+16 & Training against evaluation & Table~I and II-B. The development people of the worn sensor were on average 44 years old (SD 9), half of them women, BMI 30 (7), 47\% with known high BP and 39\% with medicine. The 1,293 surgery patients whose data trained the network or decided when to stop were on average 59 years old (SD 15), 42\% women, BMI 22.9 (3.4), 36\% with known high BP. For the judged people see Table~II. \\
 17 & Ethics & Section on data, code and ethics. \\
 \multicolumn{3}{@{}l@{}}{\textbf{Open science}} \\*
 18a, b & Funding, conflicts of interest & Acknowledgment. \\
@@ -939,7 +963,7 @@ Items of the TRIPOD+AI statement (Collins et al., BMJ 2024;385:e078378). Roman n
 19 & Patients and public & Not involved in design, conduct or report. \\
 \multicolumn{3}{@{}l@{}}{\textbf{Results}} \\*
 20a & Flow of people & S1, Table~I. \\
-20b & Characteristics & Table~II. \\
+20b & Characteristics & Table~II. Age and sex of the intensive care patients stand only in the restricted clinical tables of MIMIC-III, which we did not use. \\
 20c & Comparison with the development data & See item 16. \\
 21 & People in each analysis & Table~I and every table of results. \\
 22 & Full model & II-E, S2 and the code. Networks that learned from Aurora-BP cannot be passed on because of its agreement. \\

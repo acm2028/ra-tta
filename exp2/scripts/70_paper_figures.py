@@ -144,7 +144,7 @@ def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75, later=Non
     T = {r[0]: r for t in ("1. Other kinds of methods", "2. Other versions of the method") for r in table(worn, t)}
     H, new = hospital(icu), {}
     if later:
-        new = {r[0]: (gap(r[1]), r[3] + "*") for r in table(later, "Other versions on the schedule") if r[0] not in H and r[0] != "the method"}
+        new = {r[0]: (gap(r[1]), r[3]) for r in table(later, "Other versions on the schedule") if r[0] not in H and r[0] != "the method"}
         H |= new
     heads, rows, low = places([(n, k) for n, k in BOTH], room=1.15)
     heads, rows, low = [(y - 1.1, n) for y, n in heads], [[y - 1.1 for y in v] for v in rows], low - 1.1            # the first line belongs to the model itself
@@ -161,9 +161,11 @@ def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75, later=Non
                 if v:
                     bars(ax, y, v)
                 else:
-                    ax.text(.985, y, WHY.get(w, "not tested") if ax is axes[1] else "not tested", transform=side, ha="right", va="center", fontsize=7, color=SOFT)
+                    ax.text(.985, y, WHY.get(w, "not tested") if ax is axes[1] else "not tested", transform=side, ha="right", va="center", fontsize=7, color=SOFT, bbox={"facecolor": "white", "edgecolor": "none", "pad": .8})
                 if share:
                     ax.text(1.115, y, share, transform=side, ha="right", va="center", fontsize=8)
+                    if ax is axes[1] and h in new:
+                        ax.text(1.12, y, "*", transform=side, ha="left", va="center", fontsize=8)
     for ax, title, own in ((axes[0], f"a  Worn sensor, {n_worn} people", T["the method"][5]), (axes[1], f"b  Intensive care, {n_icu} people", H["the method"][1])):
         quiet(ax, heads, rows, low)
         ax.axvline(0, color=INK, lw=.9, zorder=1)

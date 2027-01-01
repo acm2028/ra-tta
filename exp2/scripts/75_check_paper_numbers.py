@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 PAPER = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "paper" / "experiment-2-paper.tex"
-Q1, Q2, Q3, CO, CH, DE, BR, WT, WH, SE, CK, FN, OV = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt", "locked_seoul.txt", "check_results.txt", "frozen_numbers.txt", "other_volunteers.txt"
+Q1, Q2, Q3, CO, CH, DE, BR, WT, WH, SE, CK, FN, OV, MV, SP = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt", "locked_seoul.txt", "check_results.txt", "frozen_numbers.txt", "other_volunteers.txt", "how_many_volunteers.txt", "surgery_patients.txt"
 CLAIMS = [
     # table of the three answers
     ("the mean of the last three readings & 10.20 & 11.19 & -0.99 (-1.08 to -0.90)", Q1, "against 'mean of the last three': 10.20 against 11.19 mmHg", "98.333% interval -0.99 (-1.08 to -0.90)"),
@@ -92,8 +92,9 @@ CLAIMS = [
     ("The pulse adds 0.24 and 0.52 mmHg", CO, "| the method without any signal | 10.83 (+0.52 (+0.43 to +0.62))"),
     # people
     ("People & 2,632 & 342 & 617 & 2,287", WH, "  people: 2632\n", "  people: 342\n", "  people: 617\n", "  people: 2287\n"),
-    ("Age (years) & -- & 46 (9) & 45 (13) & --", WH, "  age, mean (SD): 46 (9)\n  women: 49%\n  body mass index, mean (SD): 30.5 (7.2)\n  known high blood pressure: 46%\n  medicine for the heart or blood pressure: 39%"),
-    ("Women & -- & 49% & 49% & -- \\\\ Body mass index & -- & 30.5 (7.2) & 28.6 (6.7) & -- \\\\ Known high BP & -- & 46% & 35% & -- \\\\ Medicine (heart, BP) & -- & 39% & 24% & --", WH,
+    ("Age (years) & -- & 46 (9) & 45 (13) & 56 (14)", WH, "  age, mean (SD): 46 (9)\n  women: 49%\n  body mass index, mean (SD): 30.5 (7.2)\n  known high blood pressure: 46%\n  medicine for the heart or blood pressure: 39%"),
+    ("56 (14) \\\\ Women & -- & 49% & 49% & 58% \\\\ Body mass index & -- & 30.5 (7.2) & 28.6 (6.7) & 23.6 (3.6) \\\\ Known high BP & -- & 46% & 35% & 27% \\\\", SP, "Judged: 2287 people\n  age, mean (SD): 56 (14), known for 2287\n  women: 58%\n  body mass index, mean (SD): 23.6 (3.6), known for 2287\n  known high blood pressure: 27%"),
+    ("Women & -- & 49% & 49% & 58% \\\\ Body mass index & -- & 30.5 (7.2) & 28.6 (6.7) & 23.6 (3.6) \\\\ Known high BP & -- & 46% & 35% & 27% \\\\ Medicine (heart, BP) & -- & 39% & 24% & --", WH,
      "  age, mean (SD): 45 (13)\n  women: 49%\n  body mass index, mean (SD): 28.6 (6.7)\n  known high blood pressure: 35%\n  medicine for the heart or blood pressure: 24%"),
     ("Usual SBP (mmHg) & 119 (19) & 127 (15) & 127 (18) & 116 (15) \\\\ Usual DBP (mmHg) & 63 (12) & 78 (10) & 77 (12) & 66 (9) \\\\ SD of SBP in a person & 12.2 & 13.4 & 6.0 & 17.0", WH,
      "  usual SBP, mean (SD): 119 (19)\n  usual DBP, mean (SD): 63 (12)\n  SD of SBP inside a person, mean: 12.2\n  own readings, mean: 9.7", "  usual SBP, mean (SD): 127 (15)\n  usual DBP, mean (SD): 78 (10)\n  SD of SBP inside a person, mean: 13.4\n  own readings, mean: 4.4",
@@ -123,6 +124,10 @@ CLAIMS = [
     ("with twenty other groups of volunteers the rule held in 9 (exploratory). The rules of questions 1 and 2 held in all twenty", OV, "the rule holds in 9 of 20 other draws", "+1.47, middle +1.38 mmHg\n    people more than 2 mmHg worse: registered 1.7; other draws 1.6 to 4.8, middle 2.7%\n    all three rules hold in 20 of 20 other draws",
      "people more than 2 mmHg worse: registered 4.4; other draws 2.6 to 5.0, middle 4.4%\n    all three rules hold in 20 of 20 other draws"),
     ("With twenty other groups of 50 the rule held in only 9, and the gain lay between -0.42 and 0.36 mmHg", OV, "gain over the simple guess: registered +0.17; other draws -0.42 to +0.36, middle +0.15 mmHg"),
+    ("With 100, 200 and 300 of them the gain was above zero in every group, but never more than 0.29 mmHg, and the rule held in 14, 8 and 6 of twenty groups", MV, "100 volunteers: gain over the simple guess +0.04 to +0.29, middle +0.18 mmHg; above 0 in 20 of 20 groups, interval below 0 in 14,",
+     "200 volunteers: gain over the simple guess +0.08 to +0.27, middle +0.20 mmHg; above 0 in 20 of 20 groups, interval below 0 in 8,", "300 volunteers: gain over the simple guess +0.01 to +0.29, middle +0.19 mmHg; above 0 in 20 of 20 groups, interval below 0 in 6,"),
+    ("This gain was stable: 0.11 to 0.74 mmHg with the other groups, and above zero at 98.33% in 19 of twenty", MV, "50 volunteers: gain over the simple guess +0.11 to +0.74, middle +0.49 mmHg; above 0 in 20 of 20 groups, interval below 0 in 19,"),
+    ("with 300 of them it was still only 0.2 mmHg", MV, "300 volunteers: gain over the simple guess +0.01 to +0.29, middle +0.19 mmHg"),
     ("The gain over the best simple rule was 0.85 to 1.04 mmHg in intensive care and 0.75 to 0.89 mmHg on the worn sensor", OV, "gain over the best simple rule: registered +0.99; other draws +0.85 to +1.04", "gain over the best simple rule: registered +0.82; other draws +0.75 to +0.89"),
     ("Between 1.6 and 4.8% of the patients were harmed (middle 2.7%) and 2.6 to 5.0% of the wearers", OV, "other draws 1.6 to 4.8, middle 2.7%", "other draws 2.6 to 5.0, middle 4.4%"),
 ]
