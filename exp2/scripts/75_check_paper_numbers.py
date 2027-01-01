@@ -65,8 +65,8 @@ CLAIMS = [
     ("0.03 mmHg higher in intensive care", Q1, "| without personal weights | 10.23 (+0.03 (+0.02 to +0.05))"),
     ("harmed more people (5.8% on the worn sensor, 3.2% in intensive care)", CO, "| one expert, one trust for everybody | 10.23 (-0.08 (-0.19 to +0.02))", "| 5.8% | +1.46 points (+0.29 to +2.92) |"),
     ("3.2% in intensive care)", Q1, "| one expert, one trust for everybody | 10.19 (-0.00 (-0.02 to +0.01)) | 7.80 (-0.04 (-0.05 to -0.02)) | 3.2% |"),
-    ("Without them the error in intensive care was 10.86 mmHg and 15.7% of the patients were harmed; 10 volunteers gave 10.51, 25 gave 10.25 mmHg", Q1, "(numbers of the surgery patients) | 10.86", "| 15.7% |", "| 10 volunteers instead of 50 | 10.51", "| 25 volunteers instead of 50 | 10.25"),
-    ("An update without true readings did not help (+0.06 mmHg, 0.02 to 0.10)", CO, "| the method with a network updated without true readings | 10.37 (+0.06 (+0.02 to +0.10))"),
+    ("Without them the error in intensive care was 10.86 mmHg and 15.7% of the patients were harmed; 10 volunteers gave 10.51, 25 gave 10.25", Q1, "(numbers of the surgery patients) | 10.86", "| 15.7% |", "| 10 volunteers instead of 50 | 10.51", "| 25 volunteers instead of 50 | 10.25"),
+    ("An update without true readings did not help (+0.06, 0.02 to 0.10)", CO, "| the method with a network updated without true readings | 10.37 (+0.06 (+0.02 to +0.10))"),
     ("In none of 16 situations was the model more than 0.3 mmHg worse than the best simple rule", CH, "highest row +0.26 mmHg"),
     ("Right after exercise it held only 72 and 42%", CH, "| +0.12 (-0.10 to +0.34) | 72% |", "| +1.06 (+0.79 to +1.33) | 42% |"),
     ("at 67% of the moments on the worn sensor", Q2, "| schedule | and at most 25 to each side | 67% | 0.5% of 7365 | 15% of 264 | 19% of 209 |"),
@@ -76,10 +76,10 @@ CLAIMS = [
     ("(10.52 to 11.04 against 11.19 mmHg)", Q1, "| linear mixed model with the signal | 11.04", "10.20 against 11.19 mmHg"),
     # question 3, with one own reading at rest
     ("the error of the later resting readings fell from 12.65 mmHg (simple guess) to 6.92 mmHg", Q3, "| SBP | 617 | 6.92 | 6.90 (-0.02 (-0.12 to +0.09))", "| 12.65 (+5.73 (+5.13 to +6.34)) |"),
-    ("(6.90 mmHg, and 8.18 against 8.22 mmHg a day later)", Q3, "| SBP | 614 | 8.22 | 8.18 (-0.04 (-0.24 to +0.16))"),
+    ("(6.90, and 8.18 against 8.22 mmHg a day later)", Q3, "| SBP | 614 | 8.22 | 8.18 (-0.04 (-0.24 to +0.16))"),
     # development
     ("the model had a mean SBP error of 9.96 mmHg. The best simple rule had 11.03 and the last reading kept 13.51", DE, "| the method | 9.96 |", "| last reading kept | 13.51", "| own average and time of day | 11.03"),
-    ("Other learning methods were 0.15 to 0.39 mmHg worse and harmed more people, 8.1 to 8.6% against 5.0%", DE, "| 10.11 (+0.15 (+0.01 to +0.29))", "| 10.36 (+0.39 (+0.23 to +0.56))", "| 8.1% |", "| 8.6% |", "| 8.2% |", "| 8.5% |", "| 5.0% |"),
+    ("Learning methods with the same network were 0.15 to 0.39 mmHg worse and harmed more people, 8.1 to 8.6% against 5.0%", DE, "| 10.11 (+0.15 (+0.01 to +0.29))", "| 10.36 (+0.39 (+0.23 to +0.56))", "| 8.1% |", "| 8.6% |", "| 8.2% |", "| 8.5% |", "| 5.0% |"),
     ("In 349 intensive care patients the error was 10.73 mmHg against 12.09 for the best simple rule", BR, "10.73 against 12.09 mmHg"),
     ("no better than the simple guess (-0.06 mmHg, 95% interval -0.18 to 0.05, at rest)", WT, "| A: the 50 teach everything | -0.06 (-0.18 to +0.05)"),
     # surgery (supporting)
@@ -126,7 +126,7 @@ CLAIMS = [
     ("Whole blocks swapped give 10.4% by chance in intensive care and 27.1% on the worn sensor, whole people 15.8 and 31.9%", CK, "if single readings change places 5.6%, blocks between two own readings 10.4%, whole people 15.8%", "if single readings change places 10.8%, blocks between two own readings 27.1%, whole people 31.9%"),
     ("2.6 and 5.6% of the people were more than 2 mmHg worse and 21.7 and 23.1% more than 2 mmHg better", CK, "worse than with the mean of the last three: 2.6% (2.1 to 3.3)", "more than 2 mmHg better 21.7%; any gain 71.2%", "worse than with the own average and time of day: 5.6% (3.6 to 8.5)", "more than 2 mmHg better 23.1%; any gain 69.3%"),
     ("The 5.6% are more than swapped single readings explain (2.7%) and less than swapped blocks (10.1%)", CK, "if single readings change places 2.7%, blocks between two own readings 10.1%"),
-    ("The model had the lower error in 71 and 69% of the people", CK, "lower error in 71% of the people", "lower error in 69% of the people"),
+    ("The model had the lower error in 71 and 69%", CK, "lower error in 71% of the people", "lower error in 69% of the people"),
     # other groups of volunteers
     ("with twenty other groups of volunteers the rule held in 9 (exploratory). The rules of questions 1 and 2 held in all twenty", OV, "the rule holds in 9 of 20 other draws", "+1.47, middle +1.38 mmHg\n    people more than 2 mmHg worse: registered 1.7; other draws 1.6 to 4.8, middle 2.7%\n    all three rules hold in 20 of 20 other draws",
      "people more than 2 mmHg worse: registered 4.4; other draws 2.6 to 5.0, middle 4.4%\n    all three rules hold in 20 of 20 other draws"),

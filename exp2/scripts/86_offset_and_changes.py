@@ -5,7 +5,7 @@ A. OFFSET CALIBRATION in hospital: the last own reading plus what the value of t
    readings. Nothing is learned or tuned.
 B. CHANGES INSIDE A PERSON: does the estimate go up and down with the cuff? Correlation of estimate and reading over the judged moments of a person; average over the people with at least ten judged
    readings for whom it can be calculated for every method. The model, the best simple rule, the last reading kept, in all three groups with own readings.
-C. SIZE AND SPEED: number of weights, and the time of one estimate on one core of a processor.
+C. SIZE AND SPEED: moved to 87_size_and_speed.py after the first run, which stopped there because the notebook with the trained networks was not attached (A and B were complete).
 
 The model does not run again for A and B: its stored estimates are read. One value per person. Totals only."""
 import glob
@@ -15,13 +15,10 @@ import time
 import warnings
 from pathlib import Path
 
-os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
-import torch  # noqa: E402
 
 sys.path[:0] = [os.environ.get("EXP2_LIB") or str(Path(glob.glob("/kaggle/input/**/exp2_code/exp2lib.py", recursive=True)[0]).parent), "/tmp/exp2_method"]
 import exp2final as Z  # noqa: E402
-import exp2lib as X  # noqa: E402
 import exp2method as M  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -114,39 +111,9 @@ def report(title, P, best, known):
             f"{n} {q[:, k].mean():.2f}" + (f", model minus this {interval(q[:, 0] - q[:, k], rng)}" if k else f" (above 0 in {np.mean(q[:, 0] > 0):.0%})") for k, n in enumerate(names)))
 
 
-def speed():
-    torch.set_num_threads(1)
-    nets = [X.load(s, IN) for s in range(3)]
-    one = sum(v.numel() for v in nets[0][0].parameters()) + sum(v.numel() for v in nets[0][1].parameters())
-    x = torch.randn(1, 2, 1250)
-    took = []
-    with torch.no_grad():
-        for _ in range(60):
-            a = time.perf_counter()
-            for e, h, *_ in nets:
-                h(e(x))
-            took.append(time.perf_counter() - a)
-    cpu = next((v.split(":")[1].strip() for v in open("/proc/cpuinfo") if v.startswith("model name")), "unknown")
-    print(f"\nSIZE AND SPEED, one core of {cpu}: one network {one:,} weights ({one * 4 / 1e6:.1f} MB), three of them {3 * one:,} ({3 * one * 4 / 1e6:.1f} MB); one window of 10 seconds through all three: {1000 * np.median(took):.0f} ms")
-    for place, file in (("intensive care", "exp2_boston_judged/frozen_boston.npz"), ("worn sensor", "exp2_frozen/frozen_worn.npz")):
-        F, rng = Z.Frozen(dict(np.load(find(file)[0]))), np.random.default_rng(1)
-        for n in (10, 40):                                            # invented values: only the time counts
-            t = np.arange(n) * 30.
-            teach, y, m, took = np.arange(n) % 8 == 0, 120 + rng.normal(size=n) * 10, 120 + rng.normal(size=n) * 5, []
-            for _ in range(20):
-                a = time.perf_counter()
-                for j in (0, 1):
-                    F.models[j].run(t, y - 120 * F.level, m - 120 * F.level, teach)
-                took.append(time.perf_counter() - a)
-            print(f"  personal model, {place}: all estimates of SBP and DBP of a person with {n} moments ({teach.sum()} own readings) together {1000 * np.median(took):.0f} ms")
-    numbers = sum(np.size(F.models[j].mu) + np.size(F.models[j].pi) + F.models[j].th.numel() for j in (0, 1))
-    print(f"  numbers that a place teaches the personal model: {numbers} (14 numbers, 2 averages and 120 starting weights for each pressure), and 6 for each range")
-
-
 if __name__ == "__main__":
     print(__doc__, "\n")
     report("QUESTION 1, intensive care", hospital("exp2_boston/people_*.npz", "exp2_boston_judged", "Boston"), BEST[1], [10.20, 11.19, 11.62, 1.7])
     report("SURGERY (supporting)", hospital("exp2_seoul/people_*.npz", "exp2_seoul_judged", "Seoul"), BEST[1], [12.24, 18.12, 16.69, 2.4])
     report("QUESTION 2, worn sensor (offset calibration: see results/locked_comparison.txt)", wearers(), BEST[3], [10.31, 11.13, 13.43, 4.4])
-    speed()
     say("DONE")
