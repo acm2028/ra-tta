@@ -16,7 +16,7 @@ Systolic, mmHg, one value per person; intervals of 98.333%, the strictest level 
 | 2 Worn in daily life, with cuff readings (Aurora-BP) | 342 | **10.31** | own average and time of day, 11.13 | -0.82 (-1.08 to -0.56) | **yes** |
 | | | | last reading kept, 13.43 | -3.12 (-3.61 to -2.66) | |
 | | | 4.4% worse by more than 2 mmHg | by chance alone 10.8% | | |
-| 3 Worn, without any own cuff reading (Aurora-BP, error of the person's average) | 617 | **11.35** | guess from five answers and the clock, 11.52 | -0.17 (-0.31 to -0.04) | **yes,** too small to be useful |
+| 3 Worn, without any own cuff reading (Aurora-BP, error of the person's average) | 617 | **11.35** | guess from five answers and the clock, 11.52 | -0.17 (-0.31 to -0.04) | **yes,** but too small to be useful, and not stable with other volunteers (exploratory) |
 | Supporting, no rule: surgery, where pressure moves fast (Seoul) | 2,287 | **12.24** | last reading kept, 16.69 | -4.45 (-4.66 to -4.24) | far ahead, but this is the hospital where the network was trained |
 | | | 2.4% worse by more than 2 mmHg | by chance alone 12.2% | | |
 
