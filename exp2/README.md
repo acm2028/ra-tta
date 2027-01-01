@@ -20,7 +20,11 @@ Systolic, mmHg, one value per person; intervals of 98.333%, the strictest level 
 | Supporting, no rule: surgery, where pressure moves fast (Seoul) | 2,287 | **12.24** | last reading kept, 16.69 | -4.45 (-4.66 to -4.24) | far ahead, but this is the hospital where the network was trained |
 | | | 2.4% worse by more than 2 mmHg | by chance alone 12.2% | | |
 
-**Deviation from the registration:** the first locked run of question 2 stopped for a technical reason before any estimate; lines without a time stamp are now taken out first ([CHANGES.md](CHANGES.md), last row, and [registration-update-1.txt](registration-update-1.txt)).
+**Deviation from the registration:** the first locked run of question 2 stopped for a technical reason before any estimate; lines without a time stamp are now taken out first ([CHANGES.md](CHANGES.md), row "Deviation from the registration", and [registration-update-1.txt](registration-update-1.txt)).
+
+**Added after the answers (exploratory, rules in the diary before each run; no answer changes).** In intensive care, on the same 2,632 patients, every other learning method is 0.33 to 0.84 mmHg behind the model and harms 9 to 17.5% of the
+patients instead of 1.7% ([results/boston_rivals.txt](results/boston_rivals.txt)). Offset calibration, the common way to calibrate, is behind the model in all three groups, and in intensive care it is worse than the last reading kept (12.46 against 11.62 mmHg;
+[results/offset_and_changes.txt](results/offset_and_changes.txt)). All locked results were calculated a second time with separate code, without a difference ([results/check_results.txt](results/check_results.txt)).
 
 ## Development on the worn sensor (30 December 2026, 194 development people, used to choose the method)
 
