@@ -1,0 +1,66 @@
+commit 0d2a959; 79_boston_networks.py 8f42e5bbaf90; exp2method.py 6e8314fa6b15; exp2net.py 7c16d4c89bb5; exp2lib.py 35a39ce47332
+[    44 s] 2 process(es) on graphics cards: 399 development patients, 50 volunteers, 2632 judged patients, 2632 of them here; 79326 readings, 203694 windows
+[    56 s]   taught by 449: network 1, 48 of 1288 trainings
+[    75 s] features done; the value from the features against the stored value of the network: largest difference 0.022 mmHg, readings with a pulse 90.6%
+[    75 s] taught by 449: slope of pressure on the network's value inside people, SBP 0.44, DBP 0.35; spread of pressure inside people 13.2 and 9.5 mmHg
+[    80 s]   taught by 449: network 1, 48 of 1301 trainings
+[   296 s]   taught by 449: network 2, 48 of 1288 trainings
+[   320 s]   taught by 449: network 2, 48 of 1301 trainings
+[   538 s]   taught by 449: network 3, 48 of 1288 trainings
+[   558 s]   taught by 449: network 3, 48 of 1301 trainings
+[   776 s] cuda:1, taught by 449: 1288 trainings for its share of the people who teach, each with 3 learning rates
+[   791 s] cuda:0, taught by 449: 1301 trainings for its share of the people who teach, each with 3 learning rates
+[   792 s] taught by 449: SBP error on the schedule, 449 people who teach: 1e-05, 5 steps, 0.5 added 11.24; 1e-05, 5 steps, 1 added 11.42; 1e-05, 5 steps, 2 added 12.02; 1e-05, 20 steps, 0.5 added 11.07; 1e-05, 20 steps, 1 added 11.29; 1e-05, 20 steps, 2 added 11.93; 3e-05, 5 steps, 0.5 added 11.10; 3e-05, 5 steps, 1 added 11.30; 3e-05, 5 steps, 2 added 11.93; 3e-05, 20 steps, 0.5 added 11.29; 3e-05, 20 steps, 1 added 11.57; 3e-05, 20 steps, 2 added 12.31; 0.0001, 5 steps, 0.5 added 11.30; 0.0001, 5 steps, 1 added 11.57; 0.0001, 5 steps, 2 added 12.32; 0.0001, 20 steps, 0.5 added 11.72; 0.0001, 20 steps, 1 added 12.17; 0.0001, 20 steps, 2 added 13.21
+[   792 s] taught by 449: CHOSEN: learning rate 1e-05, 20 steps, 0.5 readings added
+[   794 s]   taught by 449: network 1, 48 of 10024 trainings
+[   794 s]   taught by 449: network 1, 48 of 9882 trainings
+[   981 s]   taught by 449: network 1, 4848 of 10024 trainings
+[   982 s]   taught by 449: network 1, 4848 of 9882 trainings
+[  1352 s]   taught by 449: network 1, 9492 of 10024 trainings
+[  1365 s]   taught by 449: network 1, 9480 of 9882 trainings
+[  1416 s]   taught by 449: network 2, 48 of 9882 trainings
+[  1417 s]   taught by 449: network 2, 48 of 10024 trainings
+[  1600 s]   taught by 449: network 2, 4848 of 10024 trainings
+[  1605 s]   taught by 449: network 2, 4848 of 9882 trainings
+[  1969 s]   taught by 449: network 2, 9492 of 10024 trainings
+[  1986 s]   taught by 449: network 2, 9480 of 9882 trainings
+[  2034 s]   taught by 449: network 3, 48 of 10024 trainings
+[  2038 s]   taught by 449: network 3, 48 of 9882 trainings
+[  2217 s]   taught by 449: network 3, 4848 of 10024 trainings
+[  2227 s]   taught by 449: network 3, 4848 of 9882 trainings
+[  2586 s]   taught by 449: network 3, 9492 of 10024 trainings
+[  2608 s]   taught by 449: network 3, 9480 of 9882 trainings
+[  2649 s] cuda:0, taught by 449: 10024 trainings for its share of the judged people
+[  2650 s] taught by 50: slope of pressure on the network's value inside people, SBP 0.37, DBP 0.32; spread of pressure inside people 12.1 and 9.0 mmHg
+[  2655 s]   taught by 50: network 1, 48 of 197 trainings
+[  2659 s] cuda:1, taught by 449: 9882 trainings for its share of the judged people
+[  2665 s]   taught by 50: network 1, 48 of 197 trainings
+[  2696 s]   taught by 50: network 2, 48 of 197 trainings
+[  2709 s]   taught by 50: network 2, 48 of 197 trainings
+[  2736 s]   taught by 50: network 3, 48 of 197 trainings
+[  2754 s]   taught by 50: network 3, 48 of 197 trainings
+[  2772 s] cuda:0, taught by 50: 197 trainings for its share of the people who teach, each with 3 learning rates
+[  2793 s] cuda:1, taught by 50: 197 trainings for its share of the people who teach, each with 3 learning rates
+[  2793 s] taught by 50: SBP error on the schedule, 50 people who teach: 1e-05, 5 steps, 0.5 added 10.42; 1e-05, 5 steps, 1 added 10.57; 1e-05, 5 steps, 2 added 11.06; 1e-05, 20 steps, 0.5 added 10.25; 1e-05, 20 steps, 1 added 10.41; 1e-05, 20 steps, 2 added 10.90; 3e-05, 5 steps, 0.5 added 10.30; 3e-05, 5 steps, 1 added 10.45; 3e-05, 5 steps, 2 added 10.94; 3e-05, 20 steps, 0.5 added 10.16; 3e-05, 20 steps, 1 added 10.32; 3e-05, 20 steps, 2 added 10.85; 0.0001, 5 steps, 0.5 added 10.19; 0.0001, 5 steps, 1 added 10.37; 0.0001, 5 steps, 2 added 10.90; 0.0001, 20 steps, 0.5 added 10.64; 0.0001, 20 steps, 1 added 10.98; 0.0001, 20 steps, 2 added 11.75
+[  2793 s] taught by 50: CHOSEN: learning rate 3e-05, 20 steps, 0.5 readings added
+[  2795 s]   taught by 50: network 1, 48 of 10024 trainings
+[  2795 s]   taught by 50: network 1, 48 of 9882 trainings
+[  2975 s]   taught by 50: network 1, 4848 of 10024 trainings
+[  2983 s]   taught by 50: network 1, 4848 of 9882 trainings
+[  3352 s]   taught by 50: network 1, 9492 of 10024 trainings
+[  3365 s]   taught by 50: network 1, 9480 of 9882 trainings
+[  3416 s]   taught by 50: network 2, 48 of 9882 trainings
+[  3418 s]   taught by 50: network 2, 48 of 10024 trainings
+[  3604 s]   taught by 50: network 2, 4848 of 10024 trainings
+[  3605 s]   taught by 50: network 2, 4848 of 9882 trainings
+[  3983 s]   taught by 50: network 2, 9492 of 10024 trainings
+[  3986 s]   taught by 50: network 2, 9480 of 9882 trainings
+[  4038 s]   taught by 50: network 3, 48 of 9882 trainings
+[  4049 s]   taught by 50: network 3, 48 of 10024 trainings
+[  4226 s]   taught by 50: network 3, 4848 of 9882 trainings
+[  4237 s]   taught by 50: network 3, 4848 of 10024 trainings
+[  4608 s]   taught by 50: network 3, 9480 of 9882 trainings
+[  4616 s]   taught by 50: network 3, 9492 of 10024 trainings
+[  4658 s] cuda:1, taught by 50: 9882 trainings for its share of the judged people
+[  4681 s] cuda:0, taught by 50: 10024 trainings for its share of the judged people
+[  4690 s] DONE
