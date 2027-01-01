@@ -1039,6 +1039,19 @@ volunteers. For question 3 this matters, because the gain is small (0.17 mmHg) a
 **The pulse windows of the 399 development patients** are read again (`ra-tta-exp2-boston-windows-used` v1, 79 minutes, [results/boston_windows_used.txt](results/boston_windows_used.txt)): all 399 found, 8,440 readings, 22,834 windows, times and pressures
 identical, network values the same to 0.00003 mmHg. THE CHECK PASSES. So the same script now reads the windows of the 2,682 locked patients, part 1 of 2 since 16:33 (`ra-tta-exp2-boston-windows-locked-1`).
 
+## 2027-01-01, 16:45 IST: plan of a last exploratory check on question 3: how many volunteers does the case without a cuff need? (not registered)
+
+**Why.** With other groups of 50 volunteers the answer to question 3 comes and goes. Either the pulse of a stranger says nothing reliable about the usual pressure, or 50 people are too few to learn what it says. A reader has to know which of the two it is.
+The paper also names a supporting gain of 0.51 mmHg in daily life before any own reading; whether that one is stable is not known either.
+
+**Rules, written down before anything of it has run** (`84_how_many_volunteers.py`):
+
+1. *At rest, two visits:* 50, 100, 200 and 300 of the 667 people teach, twenty random groups for each size (the groups of 50 are those of `81`); all others are judged. Error of the person's average SBP, model against the simple guess, both taught by the same
+   volunteers. Everything else as in question 3.
+2. *In daily life, before any own reading:* the 342 locked people of question 2; the twenty other groups of 50 development people of `81`, and all 197 together. The simple guess comes from all 197 and does not change.
+3. *What may be written:* "fifty volunteers are too few, 200 are enough" only if with 200 volunteers and with 300 the interval of 98.333% lies below 0 in at least 18 of 20 groups. Otherwise the paper says that the gain is not stable with more volunteers either.
+   The gain in daily life is called stable only if its interval lies below 0 in at least 18 of 20 groups. No further check on question 3 follows.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
