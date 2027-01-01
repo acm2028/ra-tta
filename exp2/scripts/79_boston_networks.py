@@ -24,6 +24,7 @@ import exp2net as N  # noqa: E402
 
 warnings.filterwarnings("ignore")
 torch, T0 = X.torch, time.time()
+torch.set_num_threads(1)                                              # torch must not start threads of its own before the processes part: a child would wait for them for ever (this stopped the first trial)
 IN, OUT = os.environ.get("EXP2_IN", "/kaggle/input"), Path(os.environ.get("EXP2_OUT", "/kaggle/working/exp2_boston_networks"))
 RATES, MARKS, EXTRA = N.TRIES_B, N.MARKS, (.5, 1, 2)                   # grids of the worn sensor: learning rate, steps, readings added
 TEACH, CHUNK, MOST = 50, int(os.environ.get("EXP2_CHUNK", 48)), int(os.environ.get("EXP2_MOST", 10 ** 6))
@@ -187,8 +188,8 @@ def features():
 
 def work(card, cards, meet):
     """One process for each graphics card. Every one takes its share of the people; they meet after the settings have been tried, so that all choose from the errors of everybody who teaches."""
-    global device, models
-    device = f"cuda:{card}" if CUDA else "cpu"
+    global device, models, windows
+    device, windows = f"cuda:{card}" if CUDA else "cpu", torch.from_numpy(x)
     models = [(e.to(device), h.to(device), mu, sd) for e, h, mu, sd in (X.load(s, IN) for s in range(3))]
     share, tries = lambda who: who[card::cards], [(lr, k) for lr in RATES for k in MARKS]
     if card == 0 and os.environ.get("EXP2_FEATURES", "1") == "1":
@@ -226,11 +227,10 @@ if __name__ == "__main__":
     CUDA = "EXP2_CPU" not in os.environ and len(glob.glob("/dev/nvidia[0-9]*"))                                       # counted without waking them, so that each process can open its own
     cards = CUDA or int(os.environ.get("EXP2_CPU") or 1)              # EXP2_CPU=2: two processes without a card, for a test
     P, x, reading, total = people()
-    windows, first = torch.tensor(x), np.searchsorted(reading, np.arange(total + 1))
-    del x
+    first = np.searchsorted(reading, np.arange(total + 1))
     used, new = [i for i, d in enumerate(P) if d["who"] == "used"], [i for i, d in enumerate(P) if d["who"] == "locked"]
     teachers, judged = {"449": used + new[:TEACH], "50": new[:TEACH]}, new[TEACH:][PART - 1::PARTS]
-    say(f"{cards} process(es) on {'graphics cards' if CUDA else 'the processor'}: {len(used)} development patients, {TEACH} volunteers, {len(new) - TEACH} judged patients, {len(judged)} of them here; {total} readings, {len(windows)} windows")
+    say(f"{cards} process(es) on {'graphics cards' if CUDA else 'the processor'}: {len(used)} development patients, {TEACH} volunteers, {len(new) - TEACH} judged patients, {len(judged)} of them here; {total} readings, {len(x)} windows")
     if cards > 1:
         meet = get_context("fork").Barrier(cards)
         many = [get_context("fork").Process(target=work, args=(c, cards, meet.wait)) for c in range(cards)]
