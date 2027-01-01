@@ -7,7 +7,7 @@
 
 **One model follows blood pressure on a worn sensor for people with no, one or many cuff readings of their own, and says when it should not show a number.**
 
-**State on 1 January 2027: all three main questions are answered with yes.** Each locked group was opened once, after the public registration and the second yes. With own cuff readings the model follows systolic pressure better than the best simple rule, in hospital and on the worn sensor. Fewer people get worse than chance alone would give. Without an own reading the pulse helps too, but by 0.17 mmHg only, which is of no practical use. The supporting test in surgery is done as well, so no locked group is left. More results are in the tab Evidence so far.
+**State on 1 January 2027: all three main questions are answered with yes.** Each locked group was opened once, after the public registration and the second yes. With own cuff readings the model follows systolic pressure better than the best simple rule, in hospital and on the worn sensor. Fewer people get worse than chance alone would give. Without an own reading the pulse helps too, but by 0.17 mmHg only. This is of no practical use, and it does not hold with every group of volunteers. The supporting test in surgery is done as well, so no locked group is left. More results are in the tab Evidence so far.
 
 | Main question, tested once | People judged | Model | Best simple rule | Last cuff reading kept | Worse by more than 2 mmHg (by chance) | Answer |
 | --- | --- | --- | --- | --- | --- | --- |
