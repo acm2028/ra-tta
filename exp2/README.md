@@ -167,6 +167,8 @@ After the answers (exploratory, not registered; the rules of each stand in [log.
 | `ra-tta-exp2-boston-windows-used`, `-locked-1`, `-locked-2` | `77_boston_windows.py`: the pulse windows of the intensive care patients, read again from PhysioNet; every time, pressure and network value must be the stored one, and is | 399 development patients, 2,682 locked | 1.3, 2.5 and 2.7 h |
 | `ra-tta-exp2-boston-networks` v1 (two graphics cards) | `79_boston_networks.py`: what the two comparison methods that change the network need | the same | 78 min |
 | `ra-tta-exp2-boston-rivals` v1 | `80_boston_rivals.py`: gradient boosting, fine-tuned last layer, whole network trained, mixed model, on the 2,632 judged patients: all 0.33 to 0.84 mmHg worse than the model, and 9 to 17% of the patients harmed instead of 1.7% | the same | 1 min |
+| `ra-tta-exp2-offset-and-changes` v1 | `86_offset_and_changes.py`: offset calibration in intensive care (12.46 mmHg, worse than the last reading kept) and surgery, and the correlation of estimate and reading inside a person | the locked groups, stored estimates | 3 min |
+| `ra-tta-exp2-size-and-speed` v1 | `87_size_and_speed.py`: 2.0 million weights in the three networks, about 0.2 s for one estimate on one core | invented values | 1 min |
 
 `83_supplement.py` writes the supplement of the paper from the saved logs, `75_check_paper_numbers.py` checks the numbers of the paper against them.
 

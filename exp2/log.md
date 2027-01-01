@@ -1134,6 +1134,28 @@ The paper was read once more as a reviewer reads it. Three things were missing.
 Rules, written down before the run: (1) nothing in the model and in the three answers changes; (2) all numbers are reported, whatever they are: A in the text beside the other methods, B and C at least in the Supplement; (3) "more accurate than every other learning method we tested in intensive care" is
 written only if offset calibration also lies above the model with its whole interval; (4) a correlation that is not higher than that of the best simple rule is said as plainly as one that is. A and B are marked exploratory.
 
+## 2027-01-01, 23:55 IST: offset calibration is worse than the model everywhere, and in intensive care worse than no pulse at all (EXPLORATORY in hospital)
+
+`86_offset_and_changes.py` (`ra-tta-exp2-offset-and-changes` v1, [results/offset_and_changes.txt](results/offset_and_changes.txt)) and `87_size_and_speed.py` (`ra-tta-exp2-size-and-speed` v1, [results/size_and_speed.txt](results/size_and_speed.txt)). In the first run parts A and B were complete and
+part C stopped, because the notebook with the trained networks was not attached; C got its own script. The printed numbers of the three locked runs were found again before the comparison.
+
+- **A. Offset calibration** (last own reading plus the change of the network's value since then), SBP:
+
+  | | Model | Last reading kept | Offset calibration: minus the model (95%) | minus the last reading kept | harmed |
+  |---|---|---|---|---|---|
+  | Intensive care, 2,632 | 10.20 | 11.62 | 12.46: +2.26 (2.16 to 2.36) | +0.84 (0.73 to 0.95) | 27.6% |
+  | Worn sensor, 342 (registered run) | 10.31 | 13.43 | 12.07: +1.76 (1.47 to 2.05) | | 10.2% |
+  | Surgery, 2,287 | 12.24 | 16.69 | 13.94: +1.70 (1.59 to 1.81) | -2.75 (-2.89 to -2.62) | 4.1% |
+
+  By rule 3 the sentence "more accurate than every other method tested in intensive care" stays. New for the paper: in intensive care this common calibration is worse than keeping the last reading. It is in the abstract, the results, Fig. 2, the discussion and the conclusion.
+- **B. Changes inside a person** (average correlation of estimate and reading, SBP): intensive care 0.28 (last reading kept 0.26, mean of the last three 0.16, offset calibration 0.29); worn sensor 0.48 (average and time of day 0.40, last reading kept 0.06); surgery 0.51 (0.24, 0.08, 0.45). DBP:
+  0.16 (last reading kept 0.17, offset 0.20), 0.53 (0.44), 0.44 (0.22, 0.43). **Less flattering and said plainly:** in intensive care the estimate follows a person's changes only loosely, hardly better than the last reading kept in SBP and slightly worse in DBP, and offset calibration follows them slightly better
+  (but with larger errors). The gain in intensive care comes from weighing readings well, not from seeing changes.
+- **C. Size and speed:** 668,802 weights in one network, 2.0 million in the three (8 MB); one estimate takes about 0.2 s on one core of a server processor. Not measured on a worn device.
+
+The paper also got more exact words: "learning methods with the same network" where the average pulled to the start level is not meant (it was 0.71 mmHg behind in the development, not 0.15 to 0.39), "a mixture of 120 experts, mostly Gaussian processes" (12 of them only keep the last reading), a shorter Table I, two
+references less (adaptive mixtures, LightGBM: the method is a Bayesian average, the boosting is that of scikit-learn). 108 sentences and table rows are checked against the logs by `75_check_paper_numbers.py`.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file

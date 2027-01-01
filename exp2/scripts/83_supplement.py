@@ -10,7 +10,7 @@ LOG = lambda n: (HERE / "results" / f"{n}.txt").read_text(encoding="utf-8").spli
 WORDS = {"the method": "the model", "the method with the closed last layer": "the model with the surgery network and a new last layer", "the method without any signal": "built without the pulse",
          "the method with a step counter instead of the pulse": "arm position, movement and steps in place of the pulse", "the method with a network updated without true readings": "updated without true readings",
          "updated, 1 steps": "updated without true readings, 1 step (chosen)", "updated, 3 steps": "updated without true readings, 3 steps", "updated, 10 steps": "updated without true readings, 10 steps", "nobody of the new place teaches (numbers of the surgery patients)": "no volunteers of the new place",
-         "without the pulse signal": "built without the pulse", "one expert, one trust for everybody": "one expert instead of 120", "whole network, last offset": "last own reading, moved by the network",
+         "without the pulse signal": "built without the pulse", "one expert, one trust for everybody": "one expert instead of 120", "whole network, last offset": "offset calibration",
          "own average pulled to the simple guess": "own average pulled to the start level", "linear mixed model with the signal": "linear mixed model", "last layer fine-tuned on own readings": "last layer fine-tuned",
          "whole network taught by the own readings": "whole network trained on the own readings", "boosting that knows the age of the reading": "gradient boosting", "no own reading": "0", "schedule": "schedule",
          "takes heart or pressure medicine": "medicine for the heart or BP", "takes none": "no such medicine", "known high blood pressure": "known high BP", "none known": "no known high BP", "simple guess": "simple guess",
@@ -103,6 +103,14 @@ experiment. For the forearm all weights were trained on with the readings of the
 300 steps and a penalty that holds every number near its start (half the squared distance; for the two averages divided by 20\mmHg{}). In the fit the squared error of one forecast counts at most 25 times its variance, in the weights of the
 experts at most 16 times. The starting weights mix the weights that the volunteers give with an even start that counts as much as ten people; the twelve keep experts together get at least 10\%.
 """)
+if (HERE / "results" / "size_and_speed.txt").exists():
+    n = lambda pattern: number("size_and_speed", pattern)
+    (one, last), (three, mb), (check, nets), (each,), cpu = n(r"network: ([\d,]+) weights .*? ([\d,]+) in the last"), n(r"runs: ([\d,]+) weights, ([\d.]+) MB"), n(r"check ([\d.]+) ms, three networks ([\d.]+) ms"), n(r"intensive care: SBP and DBP at all 40 .*: (\d+) ms"), n(r"one core of: (.*)")[0]
+    cpu = cpu.replace("(R)", "")
+    add(rf"""\textbf{{Size and speed.}} One network has {int(one.replace(",", "")) + int(last.replace(",", "")):,} weights, the three together {three} ({mb}\,MB at 32 bits). The volunteers teach 14 numbers, 120 starting weights and 6 numbers of the
+range for each pressure. On one core of a server processor ({cpu}) the filter and the check of one 10-second window took {check}\,ms and the three networks {nets}\,ms. The personal model took {each}\,ms for SBP and DBP at all 40 moments of a
+person, calculated at once from the start. We did not measure it on a worn device.
+""")
 h, r = rows("frozen_numbers", "The 14 numbers, SBP")
 _, r2 = rows("frozen_numbers", "The 14 numbers, DBP")
 sym = {"average of b (mmHg)": r"average of $b$ (mmHg)$^a$", "average of m (mmHg)": r"average of $m$ (mmHg)$^a$", "sigma_A (mmHg)": r"$\sigma_A$ (mmHg)", "sigma_1 (mmHg)": r"$\sigma_1$ (mmHg)", "tau_1 (min)": r"$\tau_1$ (min)", "sigma_2 (mmHg)": r"$\sigma_2$ (mmHg)",
@@ -130,7 +138,8 @@ add(table("s:start", r"The start level, which is also the simple guess: constant
 add(r"""\section{Settings of the comparison methods}
 Every method got the same network, the same own readings and the same answers at the same moments as the model. Its settings were chosen on the people who taught it, by the SBP error on the schedule.
 """)
-add(table("s:settings", "Other learning methods: how they work and which settings were tried.", ["Method", "How it works", "Tried", "Chosen, worn sensor"], [
+add(table("s:settings", "Other ways to personalize: how they work and which settings were tried.", ["Method", "How it works", "Tried", "Chosen, worn sensor"], [
+    ["offset calibration", "the last own reading plus the change of the network's value since then; without a pulse the reading is kept", "nothing to choose", "--"],
     ["own average pulled to the start level", "start level plus the average rest of the own readings; the rest is pulled to zero as if $k$ more readings had shown none", "$k$: 0.25, 0.5, 1, 2, 4", "--"],
     ["linear mixed model", "the same, with the network's value (slope inside people $\\times c$) added", "$c$: 0.5, 0.75, 1, 1.25; $k$ as above", "$c=1$, $k=1$"],
     ["last layer fine-tuned", "the same, and the last layer of the network is fitted again to the own readings by ridge regression around the general layer", "strength: 100, 300, 1000, 3000, 100000; $k$: 0.5, 1, 2", "strength 300"],
@@ -159,8 +168,8 @@ same people; its errors differ from the registered ones by 0.01\mmHg{} or less o
 h, r = rows(CO, "1. Other kinds of methods")
 h2, r2 = rows(CO, "2. Other versions of the method")
 point = lambda v: [*cells([v[:5]])[0], tex(f"{v[5]} ({v[6].replace(' points', '')})") if v[5] and v[6] else tex(v[5])]
-order = ["own average pulled to the simple guess", "linear mixed model with the signal", "last layer fine-tuned on own readings", "whole network taught by the own readings", "boosting that knows the age of the reading", "whole network, last offset"]
-lines = [point(r[0]), "Simple rules"] + [point(v) for v in r[1:6]] + ["Other learning methods"] + [point(next(v for v in r if v[0] == k)) for k in order] + ["The model with one part changed"] + [point(v) for v in r2[1:] if v[0] not in ("the method with a network updated without true readings",)]
+order = ["whole network, last offset", "own average pulled to the simple guess", "linear mixed model with the signal", "last layer fine-tuned on own readings", "whole network taught by the own readings", "boosting that knows the age of the reading"]
+lines = [point(r[0]), "Simple rules"] + [point(v) for v in r[1:6]] + ["Other ways to personalize"] + [point(next(v for v in r if v[0] == k)) for k in order] + ["The model with one part changed"] + [point(v) for v in r2[1:] if v[0] not in ("the method with a network updated without true readings",)]
 add(table("s:rivals:W:SBP", "Worn sensor, 342 people: other methods and versions, SBP error (mmHg) by the own readings.", ["Version", "Schedule", "1 own reading", "3 own readings", "None", "Harmed (schedule), minus the model"], lines, [38, 25, 25, 25, 25, 28]))
 h, r = rows(CO, "DBP")
 add(table("s:rivals:W:DBP", "Worn sensor, 342 people: DBP error (mmHg).", ["Version", "Schedule", "1 own reading", "3 own readings", "None"], cells(r), [60, 27, 27, 27, 27]))
@@ -181,6 +190,38 @@ than the model got, and by the 50 volunteers alone.
 of $10^{{-5}}$, {tried['1e-05, 5 steps, 0.5']} with 5 steps, {tried['3e-05, 20 steps, 0.5']} with 20 steps at $3\cdot10^{{-5}}$). Boosting took the largest number of trees of its grid (250), and the two fine-tuned methods the smallest number of readings added (0.5), so a wider
 search could gain a little. The mixed model and the average pulled to the start level are calculated once more here, with a slightly different search for their settings than in the registered run (Table~\ref{{s:rivals:B}}).
 """)
+
+if (HERE / "results" / "offset_and_changes.txt").exists():
+    OF, L = "offset_and_changes", LOG("offset_and_changes")
+    find = lambda R, k: next(v for v in R if v[0] == k)
+    icu, sur, worn = rows(OF, "QUESTION 1, intensive care")[1], rows(OF, "SURGERY (supporting)")[1], rows(CO, "1. Other kinds of methods")[1]
+    add(r"""\textbf{Offset calibration in hospital (added after the answers, exploratory).} A common way to calibrate is the last own reading plus the change of the network's value since then. On the worn sensor this was one of the registered
+supporting comparisons. Table~\ref{s:offset} puts it beside the same rule in the two hospitals, for the same judged people and readings as in the answers. Nothing was learned or chosen for it. In intensive care it is worse than the last
+reading alone: the changes of the network's value add more error than they take away. In surgery, where BP moves far and the network was trained on patients of the same hospital, it is better than the last reading alone, but
+not as good as the model.
+""")
+    line = lambda name, R: [name, tex(find(R, "the model")[1]), tex(find(R, "last reading kept")[1]), tex(f"{find(R, 'offset calibration')[1]} ({find(R, 'offset calibration')[2]})"), tex(find(R, "offset calibration")[5]), tex(f"{find(R, 'offset calibration')[3]} ({find(R, 'offset calibration')[4]})")]
+    dbp, w = {v[0]: v[1] for v in rows(CO, "DBP")[1]}, find(worn, "whole network, last offset")
+    add(table("s:offset", "Offset calibration on the schedule (mmHg). Small print: minus the model.", ["Group", "Model, SBP", "Last reading kept, SBP", "Offset calibration, SBP", "Harmed", "Offset calibration, DBP"],
+              [line("Intensive care, 2,632 people", icu), ["Worn sensor, 342 people", tex(re.match(r"[\d.]+", find(worn, "the method")[1])[0]), tex(re.match(r"[\d.]+", find(worn, "last reading kept")[1])[0]), tex(w[1]), tex(w[5]), tex(dbp.get("whole network, last offset", "-"))],
+               line("Surgery, 2,287 people", sur)], [44, 18, 24, 30, 14, 30], "The registered run on the worn sensor printed the DBP of fewer methods, and offset calibration was not among them."))
+    add(r"""\textbf{Does the estimate go up and down with the cuff (added after the answers, exploratory)?} Table~\ref{s:inside} gives the correlation of estimate and reading over the judged readings of one person, averaged over people. People need at least ten judged readings, and
+every method in the row must change within the person. In intensive care the model follows a person's changes only loosely: hardly better than the last reading kept in SBP (by 0.02) and slightly worse in DBP (by 0.01). Offset calibration
+follows them even slightly better than the model (by 0.02 and 0.04), but its errors are larger. On the worn sensor the rule with the time of day alone already
+reaches 0.40, the model 0.48. In surgery the model follows the changes best (0.51 against 0.24 of the last reading kept).
+""")
+    lines = []
+    for start, place in (("QUESTION 1, intensive care", "Intensive care"), ("QUESTION 2, worn sensor", "Worn sensor, daily life"), ("SURGERY (supporting)", "Surgery")):
+        at = next(i for i, v in enumerate(L) if v.startswith(start))
+        for v in L[at:at + 12]:
+            m = re.match(r"inside a person, (...): correlation of estimate and reading, (\d+) people", v)
+            if m:
+                c = {k: re.search(rf"(?:^|[:;] ){re.escape(k)} (-?[\d.]+)", v[v.index("readings): ") + 9:].replace(": ", "; ")) for k in ("the model", "last reading kept", "mean of the last three", "own average", "own average and time of day", "offset calibration")}
+                lines.append([place, m[1], m[2], *[tex(x[1]) if x else "--" for x in c.values()]])
+            if v.startswith("inside a person, DBP"):
+                break
+    add(table("s:inside", "Changes inside a person: average correlation of estimate and cuff reading.", ["Group", "", "People", "Model", "Last reading kept", "Mean of the last three", "Own average", "Own average and time of day", "Offset calibration"], lines, [34, 9, 14, 13, 17, 19, 15, 20, 18],
+              "Offset calibration on the worn sensor was run for the comparison of errors only."))
 
 # ------------------------------------------------------------------ S6 people who get worse
 add(r"""\section{People who get worse}

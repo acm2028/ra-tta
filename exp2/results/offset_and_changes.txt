@@ -33,4 +33,4 @@ QUESTION 2, worn sensor (offset calibration: see results/locked_comparison.txt):
 | own average and time of day | 11.13 | +0.82 (+0.61 to +1.04) | 7.96 | +0.73 (+0.58 to +0.89) | 9.9% | -2.30 (-2.71 to -1.91) |
 inside a person, SBP: correlation of estimate and reading, 335 people (336 with at least ten judged readings): the model 0.48 (above 0 in 93%); last reading kept 0.06, model minus this +0.42 (+0.38 to +0.46); mean of the last three -0.03, model minus this +0.51 (+0.47 to +0.55); own average -0.02, model minus this +0.50 (+0.46 to +0.54); own average and time of day 0.40, model minus this +0.08 (+0.07 to +0.10)
 inside a person, DBP: correlation of estimate and reading, 336 people (336 with at least ten judged readings): the model 0.53 (above 0 in 95%); last reading kept 0.09, model minus this +0.45 (+0.41 to +0.49); mean of the last three -0.00, model minus this +0.54 (+0.50 to +0.57); own average 0.02, model minus this +0.51 (+0.48 to +0.55); own average and time of day 0.44, model minus this +0.09 (+0.08 to +0.11)
-IndexError: list index out of range
+(part C stopped here: the notebook with the trained networks was not attached; see size_and_speed.txt)

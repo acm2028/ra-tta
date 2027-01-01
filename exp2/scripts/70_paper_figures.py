@@ -118,7 +118,8 @@ def draw_changes(log):
 
 # ------------------------------------------------------------------ the journal version: worn sensor and intensive care side by side
 BOTH = [("Simple rules", [("last reading kept", None, "Last reading kept"), ("mean of the last three", None, "Mean of the last three"), ("own average", None, "Own average"), ("own average and time of day", None, "Own average and time of day")]),
-        ("Other learning methods", [("own average pulled to the simple guess", "own average pulled to the start level", "Own average pulled to the start level"),
+        ("Other ways to personalize", [("whole network, last offset", "offset calibration", "Offset calibration"),
+                                    ("own average pulled to the simple guess", "own average pulled to the start level", "Own average pulled to the start level"),
                                     ("boosting that knows the age of the reading", None, "Gradient boosting"), ("linear mixed model with the signal", "linear mixed model with the signal", "Linear mixed model"),
                                     ("last layer fine-tuned on own readings", None, "Last layer fine-tuned"), ("whole network taught by the own readings", None, "Whole network trained")]),
         ("The model with one part changed", [("the method without any signal", "without the pulse signal", "Without the pulse"), ("the method with a step counter instead of the pulse", None, "Arm position and steps for the pulse"),
@@ -138,14 +139,18 @@ def hospital(log):
 WHY = {"own average and time of day": "no clock", "the method with a step counter instead of the pulse": "no such sensor"}                  # why a method has no result in intensive care
 
 
-def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75, later=None):
+def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75, later=None, offset=None):
     """a: people with the worn sensor; b: intensive care. Dots: mean error minus that of the model, with 95% intervals; numbers at the right: share of people who get worse.
-    later: log of 80_boston_rivals.py with the methods that were added in intensive care after the answers; their numbers carry a star."""
+    later: log of 80_boston_rivals.py with the methods that were added in intensive care after the answers; offset: log of 86_offset_and_changes.py with the offset calibration there. Their numbers
+    carry a star."""
     T = {r[0]: r for t in ("1. Other kinds of methods", "2. Other versions of the method") for r in table(worn, t)}
     H, new = hospital(icu), {}
     if later:
         new = {r[0]: (gap(r[1]), r[3]) for r in table(later, "Other versions on the schedule") if r[0] not in H and r[0] != "the method"}
-        H |= new
+    if offset:
+        row = next(r for r in table(offset, "QUESTION 1, intensive care") if r[0] == "offset calibration")
+        new["offset calibration"] = gap(row[2]), row[5]
+    H |= new
     heads, rows, low = places([(n, k) for n, k in BOTH], room=1.15)
     heads, rows, low = [(y - 1.1, n) for y, n in heads], [[y - 1.1 for y in v] for v in rows], low - 1.1            # the first line belongs to the model itself
     fig, axes = plt.subplots(1, 2, figsize=(width, height), gridspec_kw={"wspace": .27, "left": .295, "right": .925, "top": .9, "bottom": .115})

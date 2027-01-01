@@ -70,6 +70,10 @@ experiment. For the forearm all weights were trained on with the readings of the
 300 steps and a penalty that holds every number near its start (half the squared distance; for the two averages divided by 20\mmHg{}). In the fit the squared error of one forecast counts at most 25 times its variance, in the weights of the
 experts at most 16 times. The starting weights mix the weights that the volunteers give with an even start that counts as much as ten people; the twelve keep experts together get at least 10\%.
 
+\textbf{Size and speed.} One network has 668,802 weights, the three together 2,006,406 (8.0\,MB at 32 bits). The volunteers teach 14 numbers, 120 starting weights and 6 numbers of the
+range for each pressure. On one core of a server processor (Intel Xeon CPU @ 2.20GHz) the filter and the check of one 10-second window took 5.7\,ms and the three networks 10.4\,ms. The personal model took 126\,ms for SBP and DBP at all 40 moments of a
+person, calculated at once from the start. We did not measure it on a worn device.
+
 {\footnotesize
 \begin{longtable}{@{}P{34mm}P{26mm}P{24mm}P{24mm}P{24mm}P{26mm}@{}}
 \caption{The 14 numbers of the personal model, symbols as in the paper.}\label{s:numbers}\\
@@ -177,7 +181,7 @@ Every method got the same network, the same own readings and the same answers at
 
 {\footnotesize
 \begin{longtable}{@{}P{30mm}P{62mm}P{45mm}P{32mm}@{}}
-\caption{Other learning methods: how they work and which settings were tried.}\label{s:settings}\\
+\caption{Other ways to personalize: how they work and which settings were tried.}\label{s:settings}\\
 \toprule
 \textbf{Method} & \textbf{How it works} & \textbf{Tried} & \textbf{Chosen, worn sensor} \\
 \midrule\endfirsthead
@@ -185,6 +189,7 @@ Every method got the same network, the same own readings and the same answers at
 \textbf{Method} & \textbf{How it works} & \textbf{Tried} & \textbf{Chosen, worn sensor} \\
 \midrule\endhead
 \bottomrule\endlastfoot
+offset calibration & the last own reading plus the change of the network's value since then; without a pulse the reading is kept & nothing to choose & -- \\
 own average pulled to the start level & start level plus the average rest of the own readings; the rest is pulled to zero as if $k$ more readings had shown none & $k$: 0.25, 0.5, 1, 2, 4 & -- \\
 linear mixed model & the same, with the network's value (slope inside people $\times c$) added & $c$: 0.5, 0.75, 1, 1.25; $k$ as above & $c=1$, $k=1$ \\
 last layer fine-tuned & the same, and the last layer of the network is fitted again to the own readings by ridge regression around the general layer & strength: 100, 300, 1000, 3000, 100000; $k$: 0.5, 1, 2 & strength 300 \\
@@ -343,13 +348,13 @@ mean of the last three & 12.27\newline{\scriptsize $+$1.96 (1.67 to 2.25)} & 13.
 own average & 12.21\newline{\scriptsize $+$1.91 (1.61 to 2.19)} & 13.67\newline{\scriptsize $+$2.09 (1.62 to 2.55)} & 13.32\newline{\scriptsize $+$2.47 (2.08 to 2.85)} & -- & 6.7\%\newline{\scriptsize $+$2.34 ($-$0.88 to 5.85)} \\[2.5pt]
 own average and time of day & 11.13\newline{\scriptsize $+$0.82 (0.60 to 1.03)} & 12.62\newline{\scriptsize $+$1.04 (0.61 to 1.46)} & 11.73\newline{\scriptsize $+$0.88 (0.61 to 1.15)} & -- & 9.9\%\newline{\scriptsize $+$5.56 (2.34 to 8.77)} \\[2.5pt]
 simple guess & 14.37\newline{\scriptsize $+$4.06 (3.54 to 4.64)} & 14.42\newline{\scriptsize $+$2.84 (2.40 to 3.31)} & 14.42\newline{\scriptsize $+$3.56 (3.01 to 4.13)} & 14.42\newline{\scriptsize $+$0.83 (0.68 to 0.98)} & -- \\[2.5pt]
-\multicolumn{6}{@{}l@{}}{\textbf{Other learning methods}} \\*
+\multicolumn{6}{@{}l@{}}{\textbf{Other ways to personalize}} \\*
+offset calibration & 12.07\newline{\scriptsize $+$1.76 (1.47 to 2.05)} & 12.44\newline{\scriptsize $+$0.87 (0.41 to 1.32)} & 12.94\newline{\scriptsize $+$2.08 (1.58 to 2.61)} & -- & 10.2\%\newline{\scriptsize $+$5.85 (2.63 to 9.06)} \\[2.5pt]
 own average pulled to the start level & 10.99\newline{\scriptsize $+$0.68 (0.53 to 0.83)} & 12.12\newline{\scriptsize $+$0.54 (0.41 to 0.69)} & 11.60\newline{\scriptsize $+$0.75 (0.57 to 0.92)} & 14.42\newline{\scriptsize $+$0.83 (0.68 to 0.98)} & 10.2\%\newline{\scriptsize $+$5.85 (3.22 to 8.77)} \\[2.5pt]
 linear mixed model & 10.41\newline{\scriptsize $+$0.10 ($-$0.02 to 0.21)} & 11.45\newline{\scriptsize $-$0.12 ($-$0.20 to $-$0.05)} & 10.75\newline{\scriptsize $-$0.10 ($-$0.23 to 0.02)} & 13.40\newline{\scriptsize $-$0.19 ($-$0.28 to $-$0.10)} & 6.4\%\newline{\scriptsize $+$2.05 (0.58 to 3.80)} \\[2.5pt]
 last layer fine-tuned & 10.50\newline{\scriptsize $+$0.19 (0.07 to 0.31)} & 11.58\newline{\scriptsize $+$0.00 ($-$0.12 to 0.12)} & 10.79\newline{\scriptsize $-$0.07 ($-$0.22 to 0.08)} & 13.47\newline{\scriptsize $-$0.13 ($-$0.29 to 0.03)} & 7.6\%\newline{\scriptsize $+$3.22 (1.17 to 5.26)} \\[2.5pt]
 whole network trained on the own readings & 10.40\newline{\scriptsize $+$0.09 ($-$0.03 to 0.20)} & -- & 10.74\newline{\scriptsize $-$0.11 ($-$0.24 to 0.01)} & -- & 5.8\%\newline{\scriptsize $+$1.46 ($-$0.29 to 3.22)} \\[2.5pt]
 gradient boosting & 10.43\newline{\scriptsize $+$0.12 ($-$0.01 to 0.24)} & 11.64\newline{\scriptsize $+$0.06 ($-$0.15 to 0.27)} & 10.96\newline{\scriptsize $+$0.10 ($-$0.08 to 0.28)} & 13.65\newline{\scriptsize $+$0.06 ($-$0.16 to 0.29)} & 5.6\%\newline{\scriptsize $+$1.17 (0.00 to 2.63)} \\[2.5pt]
-last own reading, moved by the network & 12.07\newline{\scriptsize $+$1.76 (1.47 to 2.05)} & 12.44\newline{\scriptsize $+$0.87 (0.41 to 1.32)} & 12.94\newline{\scriptsize $+$2.08 (1.58 to 2.61)} & -- & 10.2\%\newline{\scriptsize $+$5.85 (2.63 to 9.06)} \\[2.5pt]
 \multicolumn{6}{@{}l@{}}{\textbf{The model with one part changed}} \\*
 the model with the surgery network and a new last layer & 10.48\newline{\scriptsize $+$0.17 (0.12 to 0.24)} & 11.82\newline{\scriptsize $+$0.24 (0.15 to 0.33)} & 11.11\newline{\scriptsize $+$0.26 (0.17 to 0.35)} & 14.05\newline{\scriptsize $+$0.46 (0.36 to 0.57)} & 4.1\%\newline{\scriptsize $-$0.29 ($-$1.46 to 0.88)} \\[2.5pt]
 built without the pulse & 10.83\newline{\scriptsize $+$0.52 (0.43 to 0.62)} & 12.23\newline{\scriptsize $+$0.65 (0.52 to 0.79)} & 11.58\newline{\scriptsize $+$0.72 (0.59 to 0.86)} & 14.42\newline{\scriptsize $+$0.83 (0.68 to 0.98)} & 6.1\%\newline{\scriptsize $+$1.75 (0.00 to 3.80)} \\[2.5pt]
@@ -427,6 +432,95 @@ no volunteers of the new place & 12.57\newline{\scriptsize $+$0.34 (0.30 to 0.38
 own average pulled to the start level & 16.35\newline{\scriptsize $+$4.11 (3.95 to 4.26)} & 9.22\newline{\scriptsize $+$1.91 (1.84 to 1.97)} & 31.3\% \\[2.5pt]
 linear mixed model & 12.90\newline{\scriptsize $+$0.66 (0.55 to 0.78)} & 7.57\newline{\scriptsize $+$0.26 (0.20 to 0.31)} & 12.7\% \\[2.5pt]
 \end{longtable}}
+
+\textbf{Three more learning methods in intensive care (added after the answers, exploratory).} They need the pulse windows, which the locked run had not saved; the same recordings were read again, and every time, pressure and network
+value had to be the stored one. The people and readings are those of question 1, and the estimates of the model are the stored ones. Each method was taught twice: by the 399 development patients together with the 50 volunteers, which is more
+than the model got, and by the 50 volunteers alone.
+
+{\footnotesize
+\begin{longtable}{@{}P{80mm}P{40mm}P{44mm}@{}}
+\caption{Intensive care, 2,632 patients: learning methods taught by the 399 development patients and the 50 volunteers, SBP error on the schedule (mmHg).}\label{s:added:many}\\
+\toprule
+\textbf{Method} & \textbf{SBP} & \textbf{Harmed, minus the model} \\
+\midrule\endfirsthead
+\multicolumn{3}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Method} & \textbf{SBP} & \textbf{Harmed, minus the model} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 10.20 & 1.7\% \\
+own average pulled to the start level & 11.23\newline{\scriptsize $+$1.04 (0.95 to 1.12)} & 18.8\%\newline{\scriptsize $+$17.14 (15.69 to 18.54)} \\[2.5pt]
+linear mixed model & 10.96\newline{\scriptsize $+$0.77 (0.69 to 0.84)} & 16.8\%\newline{\scriptsize $+$15.08 (13.72 to 16.45)} \\[2.5pt]
+last layer fine-tuned & 10.67\newline{\scriptsize $+$0.48 (0.40 to 0.55)} & 14.5\%\newline{\scriptsize $+$12.84 (11.55 to 14.13)} \\[2.5pt]
+whole network trained on the own readings & 10.72\newline{\scriptsize $+$0.52 (0.45 to 0.60)} & 14.7\%\newline{\scriptsize $+$12.99 (11.74 to 14.29)} \\[2.5pt]
+gradient boosting & 10.52\newline{\scriptsize $+$0.33 (0.26 to 0.40)} & 9.2\%\newline{\scriptsize $+$7.48 (6.42 to 8.55)} \\[2.5pt]
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}P{80mm}P{40mm}P{44mm}@{}}
+\caption{Intensive care, 2,632 patients: learning methods taught by the 50 volunteers alone, SBP error on the schedule (mmHg).}\label{s:added:few}\\
+\toprule
+\textbf{Method} & \textbf{SBP} & \textbf{Harmed, minus the model} \\
+\midrule\endfirsthead
+\multicolumn{3}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Method} & \textbf{SBP} & \textbf{Harmed, minus the model} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+the model & 10.20 & 1.7\% \\
+own average pulled to the start level & 11.30\newline{\scriptsize $+$1.10 (1.02 to 1.18)} & 19.4\%\newline{\scriptsize $+$17.71 (16.26 to 19.15)} \\[2.5pt]
+linear mixed model & 11.03\newline{\scriptsize $+$0.84 (0.76 to 0.92)} & 17.3\%\newline{\scriptsize $+$15.65 (14.29 to 17.06)} \\[2.5pt]
+last layer fine-tuned & 10.77\newline{\scriptsize $+$0.57 (0.50 to 0.65)} & 14.2\%\newline{\scriptsize $+$12.54 (11.28 to 13.83)} \\[2.5pt]
+whole network trained on the own readings & 10.95\newline{\scriptsize $+$0.75 (0.67 to 0.83)} & 17.0\%\newline{\scriptsize $+$15.31 (13.94 to 16.76)} \\[2.5pt]
+gradient boosting & 10.88\newline{\scriptsize $+$0.68 (0.61 to 0.75)} & 12.0\%\newline{\scriptsize $+$10.33 (9.16 to 11.55)} \\[2.5pt]
+\end{longtable}}
+
+All settings were chosen on the people who teach, with the grids of the worn sensor. For the whole network the best amount of training lies inside its grid (449 patients: 11.07\mmHg{} with 20 steps at a learning rate
+of $10^{-5}$, 11.24 with 5 steps, 11.29 with 20 steps at $3\cdot10^{-5}$). Boosting took the largest number of trees of its grid (250), and the two fine-tuned methods the smallest number of readings added (0.5), so a wider
+search could gain a little. The mixed model and the average pulled to the start level are calculated once more here, with a slightly different search for their settings than in the registered run (Table~\ref{s:rivals:B}).
+
+\textbf{Offset calibration in hospital (added after the answers, exploratory).} A common way to calibrate is the last own reading plus the change of the network's value since then. On the worn sensor this was one of the registered
+supporting comparisons. Table~\ref{s:offset} puts it beside the same rule in the two hospitals, for the same judged people and readings as in the answers. Nothing was learned or chosen for it. In intensive care it is worse than the last
+reading alone: the changes of the network's value add more error than they take away. In surgery, where BP moves far and the network was trained on patients of the same hospital, it is better than the last reading alone, but
+not as good as the model.
+
+{\footnotesize
+\begin{longtable}{@{}P{44mm}P{18mm}P{24mm}P{30mm}P{14mm}P{30mm}@{}}
+\caption{Offset calibration on the schedule (mmHg). Small print: minus the model.}\label{s:offset}\\
+\toprule
+\textbf{Group} & \textbf{Model, SBP} & \textbf{Last reading kept, SBP} & \textbf{Offset calibration, SBP} & \textbf{Harmed} & \textbf{Offset calibration, DBP} \\
+\midrule\endfirsthead
+\multicolumn{6}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Group} & \textbf{Model, SBP} & \textbf{Last reading kept, SBP} & \textbf{Offset calibration, SBP} & \textbf{Harmed} & \textbf{Offset calibration, DBP} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Intensive care, 2,632 people & 10.20 & 11.62 & 12.46\newline{\scriptsize $+$2.26 (2.16 to 2.36)} & 27.6\% & 9.69\newline{\scriptsize $+$1.85 (1.78 to 1.93)} \\[2.5pt]
+Worn sensor, 342 people & 10.31 & 13.43 & 12.07\newline{\scriptsize $+$1.76 (1.47 to 2.05)} & 10.2\% & -- \\[2.5pt]
+Surgery, 2,287 people & 12.24 & 16.69 & 13.94\newline{\scriptsize $+$1.70 (1.59 to 1.81)} & 4.1\% & 8.03\newline{\scriptsize $+$0.71 (0.65 to 0.78)} \\[2.5pt]
+\end{longtable}}
+\noindent{\footnotesize The registered run on the worn sensor printed the DBP of fewer methods, and offset calibration was not among them.\par}\medskip
+
+\textbf{Does the estimate go up and down with the cuff (added after the answers, exploratory)?} Table~\ref{s:inside} gives the correlation of estimate and reading over the judged readings of one person, averaged over people. People need at least ten judged readings, and
+every method in the row must change within the person. In intensive care the model follows a person's changes only loosely: hardly better than the last reading kept in SBP (by 0.02) and slightly worse in DBP (by 0.01). Offset calibration
+follows them even slightly better than the model (by 0.02 and 0.04), but its errors are larger. On the worn sensor the rule with the time of day alone already
+reaches 0.40, the model 0.48. In surgery the model follows the changes best (0.51 against 0.24 of the last reading kept).
+
+{\footnotesize
+\begin{longtable}{@{}P{34mm}P{9mm}P{14mm}P{13mm}P{17mm}P{19mm}P{15mm}P{20mm}P{18mm}@{}}
+\caption{Changes inside a person: average correlation of estimate and cuff reading.}\label{s:inside}\\
+\toprule
+\textbf{Group} &  & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Own average and time of day} & \textbf{Offset calibration} \\
+\midrule\endfirsthead
+\multicolumn{9}{@{}l}{Table \thetable{} goes on} \\ \toprule
+\textbf{Group} &  & \textbf{People} & \textbf{Model} & \textbf{Last reading kept} & \textbf{Mean of the last three} & \textbf{Own average} & \textbf{Own average and time of day} & \textbf{Offset calibration} \\
+\midrule\endhead
+\bottomrule\endlastfoot
+Intensive care & SBP & 2454 & 0.28 & 0.26 & 0.16 & 0.12 & -- & 0.29 \\
+Intensive care & DBP & 2456 & 0.16 & 0.17 & 0.10 & 0.06 & -- & 0.20 \\
+Worn sensor, daily life & SBP & 335 & 0.48 & 0.06 & $-$0.03 & $-$0.02 & 0.40 & -- \\
+Worn sensor, daily life & DBP & 336 & 0.53 & 0.09 & $-$0.00 & 0.02 & 0.44 & -- \\
+Surgery & SBP & 2250 & 0.51 & 0.24 & 0.08 & 0.06 & -- & 0.45 \\
+Surgery & DBP & 2250 & 0.44 & 0.22 & 0.07 & 0.04 & -- & 0.43 \\
+\end{longtable}}
+\noindent{\footnotesize Offset calibration on the worn sensor was run for the comparison of errors only.\par}\medskip
 
 \section{People who get worse}
 Table~\ref{s:harm} gives the registered numbers at several limits. Chance: the two errors of every reading change places at random (200 rounds; the draws are not those of the rule in Table~III of the paper, so the share at 2\mmHg{} can differ

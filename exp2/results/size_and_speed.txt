@@ -1,0 +1,10 @@
+commit b70f9c4; 87_size_and_speed.py 7f37179681cb; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2lib.py 35a39ce47332
+one core of: Intel(R) Xeon(R) CPU @ 2.20GHz
+network: 668,544 weights up to the 128 features, 258 in the last layer; three training runs: 2,006,406 weights, 8.0 MB at 32 bits
+invented window: quality 1.00
+one window of 10 seconds: filter and check 5.7 ms, three networks 10.4 ms
+personal model, intensive care: SBP and DBP at all 10 moments of a person with 2 own readings, calculated at once from the start: 10 ms
+personal model, intensive care: SBP and DBP at all 40 moments of a person with 5 own readings, calculated at once from the start: 126 ms
+personal model, worn sensor: SBP and DBP at all 10 moments of a person with 2 own readings, calculated at once from the start: 10 ms
+personal model, worn sensor: SBP and DBP at all 40 moments of a person with 5 own readings, calculated at once from the start: 118 ms
+what the volunteers teach: 272 numbers of the personal model (14 numbers, of them 2 averages that are stored a second time, and 120 starting weights for each pressure) and 12 of the range
