@@ -176,6 +176,11 @@ than the model got, and by the 50 volunteers alone.
     for start, label, who in (("Other versions on the schedule, taught by", "many", "the 399 development patients and the 50 volunteers"), ("The same, taught by", "few", "the 50 volunteers alone")):
         h, r = rows("boston_rivals", start)
         add(table(f"s:added:{label}", f"Intensive care, 2,632 patients: learning methods taught by {who}, SBP error on the schedule (mmHg).", ["Method", "SBP", "Harmed, minus the model"], [[tex(v[0]), tex(v[1]), tex(f"{v[3]} ({v[4].replace(' points', '')})") if v[4] else tex(v[3])] for v in r], [80, 40, 44]))
+    tried = {m[1]: m[2] for m in re.finditer(r"([\de.-]+, \d+ steps, [\d.]+) added ([\d.]+)", next(v for v in LOG("boston_networks") if "taught by 449: SBP error on the schedule" in v))}
+    add(rf"""All settings were chosen on the people who teach, with the grids of the worn sensor. For the whole network the best amount of training lies inside its grid (449 patients: {tried['1e-05, 20 steps, 0.5']}\mmHg{{}} with 20 steps at a learning rate
+of $10^{{-5}}$, {tried['1e-05, 5 steps, 0.5']} with 5 steps, {tried['3e-05, 20 steps, 0.5']} with 20 steps at $3\cdot10^{{-5}}$). Boosting took the largest number of trees of its grid (250), and the two fine-tuned methods the smallest number of readings added (0.5), so a wider
+search could gain a little. The mixed model and the average pulled to the start level are calculated once more here, with a slightly different search for their settings than in the registered run (Table~\ref{{s:rivals:B}}).
+""")
 
 # ------------------------------------------------------------------ S6 people who get worse
 add(r"""\section{People who get worse}

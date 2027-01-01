@@ -1122,6 +1122,18 @@ again to 0.022 mmHg.
   largest number of trees and the fine-tuned methods the smallest number of readings added, so a wider search could gain a little there. The supplement says so. The mixed model here (+0.84, 17.3%) is the one of the registered run (+0.84, 17.5%) with a slightly other choice of its two numbers.
 - On the worn sensor nothing changes: there the same methods are within 0.2 mmHg of the model.
 
+## 2027-01-01, 23:39 IST: plan of three small checks that a reader will ask for (not registered)
+
+The paper was read once more as a reviewer reads it. Three things were missing.
+
+- **A. Offset calibration in hospital.** The usual way to calibrate a cuffless device is: last cuff reading plus what the signal has moved since then. On the worn sensor it was one of the registered supporting comparisons (12.07 mmHg, 1.76 worse than the model, 10.2% harmed; so far only in the
+  Supplement). In intensive care and in surgery it was never calculated. It needs no training: the stored values of the network and the stored readings are enough.
+- **B. Changes inside a person.** Average errors do not say whether the estimate goes up and down with the cuff. So: correlation of estimate and reading over the judged moments of a person (at least ten), averaged over people; model, best simple rule, last reading kept.
+- **C. Size and speed.** The paper is about a worn device but does not say how large the model is and how long an estimate takes on one core.
+
+Rules, written down before the run: (1) nothing in the model and in the three answers changes; (2) all numbers are reported, whatever they are: A in the text beside the other methods, B and C at least in the Supplement; (3) "more accurate than every other learning method we tested in intensive care" is
+written only if offset calibration also lies above the model with its whole interval; (4) a correlation that is not higher than that of the best simple rule is said as plainly as one that is. A and B are marked exploratory.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
