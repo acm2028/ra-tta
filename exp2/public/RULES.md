@@ -30,3 +30,11 @@ These checks are exploratory. They were not registered. No answer and no stored 
 2. *In daily life, before any own reading:* the 342 locked people of question 2; the twenty other groups of 50 development people of `81`, and all 197 together. The simple guess comes from all 197 and does not change.
 3. *What may be written:* "fifty volunteers are too few, 200 are enough" only if with 200 volunteers and with 300 the interval of 98.333% lies below 0 in at least 18 of 20 groups. Otherwise the paper says that the gain is not stable with more volunteers either.
    The gain in daily life is called stable only if its interval lies below 0 in at least 18 of 20 groups. No further check on question 3 follows.
+
+## Offset calibration in hospital, and changes inside a person (1 January 2027, 23:39 IST; script 86)
+
+1. *Offset calibration:* the last own reading plus the change of the network's value since then; without a pulse the reading is kept. It needs no training and has no setting. On the worn sensor it was one of the registered supporting comparisons. Here: the 2,632 judged
+   patients of question 1 and the 2,287 judged surgery patients, with the stored values of the network, the same own readings and the stored estimates of the model.
+2. *Changes inside a person:* correlation of estimate and reading over the judged moments of a person (at least ten), averaged over people; model, best simple rule, last reading kept.
+3. Nothing in the model and in the three answers changes. All numbers are reported, whatever they are. "More accurate than every other method tested in intensive care" is written only if offset calibration also lies above the model with its whole interval. A correlation that is not
+   higher than that of the best simple rule is said as plainly as one that is.

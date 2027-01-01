@@ -14,7 +14,7 @@ who had been kept apart. This folder holds the code of every step, also of the s
 
 | Folder | What |
 |---|---|
-| `scripts/` | one script for each step, numbered in the order in which they were written. 01 to 21: first pilots. 30 to 53: development on the worn sensor, freeze. 60 to 67: the locked tests. 70 to 85: figures, checks, additions after the answers |
+| `scripts/` | one script for each step, numbered in the order in which they were written. 01 to 21: first pilots. 30 to 53: development on the worn sensor, freeze. 60 to 67: the locked tests. 70 to 87: figures, checks, additions after the answers |
 | `scripts/lib/` | the shared code. `exp2method.py`: schedule of the readings, start level, 14 numbers, experts, range, simple rules, statistics. `exp2final.py`: the frozen model. `exp2net.py`: the network on the forearm and the comparison methods that change it. `exp2raw.py`: reading the raw files of Aurora-BP. `exp2report.py`: printed tables. `exp2lib.py`: the network and helpers from our first study |
 | `tests/` | artificial people, to try the code without any patient |
 | `results/` | the printed log of every run. The first line of a log names the version of the code and the fingerprints (first letters of the sha256) of every file that took part |
@@ -32,11 +32,13 @@ who had been kept apart. This folder holds the code of every step, also of the s
 | Holm's correction over the three | `74_three_answers.py` | `three_answers.txt` |
 | Development results | `45_comparison_again.py`, `53_who_teaches_question_3.py`, `64_judge_boston.py` on used patients | `worn_comparison_again.txt`, `who_teaches_question_3.txt`, `final_run_boston_rehearsal.txt` |
 | Fig. 2a, other methods on the worn sensor | `65_locked_24_hours_networks.py`, `67_locked_steps.py`, `45_comparison_again.py` | `locked_comparison.txt` |
-| Fig. 2b, other methods in intensive care | `64_judge_boston.py`; with a star: `77_boston_windows.py`, `79_boston_networks.py`, `80_boston_rivals.py` | `locked_question_1.txt`, `boston_rivals.txt` |
+| Fig. 2b, other methods in intensive care | `64_judge_boston.py`; with a star: `77_boston_windows.py`, `79_boston_networks.py`, `80_boston_rivals.py`, `86_offset_and_changes.py` | `locked_question_1.txt`, `boston_rivals.txt`, `offset_and_changes.txt` |
 | Fig. 3, when things change | `48_when_things_change.py` | `locked_when_things_change.txt` |
 | Surgery | `66_seoul_data.py`, `64_judge_boston.py` | `locked_seoul.txt` |
 | Second calculation with separate code; chance counted in three ways | `78_check_results.py` | `check_results.txt` |
 | Other volunteers, more volunteers | `81_other_volunteers.py`, `84_how_many_volunteers.py` | `other_volunteers.txt`, `how_many_volunteers.txt` |
+| Offset calibration in hospital; correlation inside a person | `86_offset_and_changes.py` | `offset_and_changes.txt` |
+| Size and speed | `87_size_and_speed.py` | `size_and_speed.txt` |
 | The supplement | `83_supplement.py` writes every table from the logs | |
 
 ## Data
