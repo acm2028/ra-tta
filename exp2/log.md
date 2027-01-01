@@ -1079,7 +1079,7 @@ experiment 1 keeps a copy. `85_surgery_patients.py` reads them for the 2,287 jud
 ## 2027-01-01, 19:05 IST: pulse windows of the locked patients, part 1; surgery patients described; figure 1 corrected
 
 - `77_boston_windows.py`, part 1 of 2 (`ra-tta-exp2-boston-windows-locked-1` v1, 2.5 hours, [results/boston_windows_locked_1.txt](results/boston_windows_locked_1.txt)): all 1,341 patients found again with 35,277 readings and 89,811 windows; every time, pressure and network value is
-  exactly the stored one. THE CHECK PASSES. Part 2 runs since 19:12.
+  exactly the stored one. THE CHECK PASSES. Part 2 runs since 19:05.
 - `85_surgery_patients.py` (`ra-tta-exp2-surgery-patients` v1, [results/surgery_patients.txt](results/surgery_patients.txt)): the 2,287 judged surgery patients were on average 56 years old (SD 14), 58% women, body mass index 23.6 (3.6), 27% with known high blood pressure. The 1,293
   patients who trained the network or decided when to stop: 59 years (15), 42% women, 22.9 (3.4), 36%. Table II of the paper and the checklist in the supplement now say this.
 - **An error in Figure 1 of the paper is corrected.** A dashed arrow said that the 50 volunteers teach the rule "number shown". They do not; the limits 90 and 25 mmHg are fixed. They teach the width of the range, and in hospital and for question 3 the start level. The arrows now say so. The text was right.

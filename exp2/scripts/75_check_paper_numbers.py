@@ -36,7 +36,7 @@ CLAIMS = [
     ("In 2,632 patients with 66,861 judged readings, and with 9.7 own readings on average", Q1, "MAIN QUESTION 1, 2632 people, 66861 judged readings, 9.7 own readings per person"),
     ("For DBP the three errors were 7.83, 8.51 and 9.13 mmHg", Q1, "| schedule | 2632 | 7.83 | 9.13 (+1.30 (+1.23 to +1.36)) | 8.51"),
     ("The pulse added 0.24 mmHg (95% interval 0.21 to 0.27)", Q1, "| without the pulse signal | 10.44 (+0.24 (+0.21 to +0.27))"),
-    ("In 128 intensive care patients with an arterial line, the cuff was 15.19 mmHg away from the line at the very moment of its reading. The estimate of the model, made before that reading, was 16.91 mmHg away, and the last reading kept 17.78", Q1, "128 people with a line", "| the method | 16.91 |", "| last reading kept | 17.78", "| the cuff reading of the same moment | 15.19"),
+    ("In 128 intensive care patients with an arterial line, the cuff was 15.19 mmHg away from the line at the very moment of its reading. The estimate of the model, made before that reading, was 16.91 mmHg away, the mean of the last three readings 17.39 and the last reading kept 17.78", Q1, "128 people with a line", "| the method | 16.91 |", "| last reading kept | 17.78", "| mean of the last three | 17.39", "| the cuff reading of the same moment | 15.19"),
     ("a fresh cuff reading was only 1.7 mmHg better than the model", Q1, "| the cuff reading of the same moment | 15.19 (-1.72 (-2.84 to -0.53))"),
     # question 2
     ("In 342 people with 11,158 judged readings and 4.4 own readings on average", Q2, "342 people judged on the schedule, 11158 readings"),

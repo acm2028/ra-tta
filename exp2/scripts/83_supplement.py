@@ -97,7 +97,7 @@ A pulse could be read at 90, 92, 98 and 98\% of the readings. At the other momen
 
 # ------------------------------------------------------------------ S2 the model in numbers
 add(r"""\section{The model in numbers}
-\textbf{Signal.} PPG at 125\,Hz, windows of 10\,s, band-pass 0.5 to 8\,Hz. \textbf{Network.} A residual network with five blocks and 128 features (experiment 1), three training runs averaged. In hospital it is used as it came from the earlier
+\textbf{Signal.} PPG at 125\,Hz, windows of 10\,s, band-pass 0.5 to 8\,Hz. \textbf{Network.} A residual network with five blocks and 128 features, from our earlier study, three training runs averaged. In hospital it is used as it came from the earlier
 experiment. For the forearm all weights were trained on with the readings of the development people (learning rate 0.0003, 4 epochs, both chosen by cross-validation on development people), with the pulse rate as one more input of the last layer.
 \textbf{Personal model.} Table~\ref{s:numbers} gives the 14 numbers of every place, Table~\ref{s:factor} the factor of the range and Table~\ref{s:start} the start level. Each number was learned from 49 or more people. The fit uses the Adam optimizer with
 300 steps and a penalty that holds every number near its start (half the squared distance; for the two averages divided by 20\mmHg{}). In the fit the squared error of one forecast counts at most 25 times its variance, in the weights of the
