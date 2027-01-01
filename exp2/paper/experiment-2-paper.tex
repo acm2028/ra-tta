@@ -33,8 +33,8 @@
 \maketitle
 
 \begin{abstract}
-\textit{Objective:} Cuffless devices need cuff readings of the wearer, and a reading loses its value within hours. A person may have none, one, or many. We present one model for all cases.
-\textit{Methods:} A frozen neural network turns the pulse signal into a rough value. A mixture of 120 Gaussian process experts joins it with five answers, the time of day and any own cuff readings, and gives an estimate with a 90\% range. Fifty volunteers teach it a new place. We developed it on 200 wearers of a forearm sensor and 775 intensive care patients, froze it, registered three questions about systolic pressure, and opened three locked groups once each.
+\textit{Objective:} Cuffless devices need cuff readings of the wearer, and a reading loses its value within hours. A person may have none, one, or many. One model serves all cases.
+\textit{Methods:} A frozen neural network turns the pulse signal into a rough value. A mixture of 120 Gaussian process experts joins it with five answers, the clock and any own cuff readings, and gives an estimate with a 90\% range. Fifty volunteers teach it a new place. We developed it on 200 wearers of a forearm sensor and 775 intensive care patients, froze it, registered three questions about systolic pressure, and opened three locked groups once each.
 \textit{Results:} In 2,632 intensive care patients the mean error was 10.20\mmHg{}, against 11.19 with the best simple rule and 11.62 with the last cuff reading. In 342 wearers with about four own readings a day it was 10.31, against 11.13 and 13.43. Only 1.7 and 4.4\% were served clearly worse than with the last reading, fewer than chance predicts. The pulse was worth 0.24 and 0.54\mmHg{}. In wearers, other learning methods came within 0.2\mmHg{}. In 617 people without an own reading the pulse gained only 0.17\mmHg{}.
 \textit{Conclusion:} From the first own cuff reading on, one model beat simple rules in hospital and in daily life. Without one, the pulse has no practical value.
 \textit{Significance:} Cuffless devices should be judged by what they add to a cuff reading and a clock, and by how many people they serve worse.
@@ -179,7 +179,7 @@ A person is \emph{harmed} if the mean error is more than 2\mmHg{} above that of 
 \subsection{Deviation From the Registration}
 \label{sec:deviation}
 
-The first run for question 2 stopped while the measurement table was read, before any estimate was made. Fewer than 10 of the 17,601 lines of the 348 people have no time stamp, which none of the development people had. We took these lines out, left the registered scripts unchanged, found every digit of the development run again, and stored all estimates. The registration was updated on 1 January 2027, before any error of question 2 was calculated. The final run gave the stored estimates again.
+The first run for question 2 stopped while the measurement table was read, before any estimate was made. Fewer than 10 of the 17,601 lines of the 348 people have no time stamp; the development people had no such line. We took these lines out, left the registered scripts unchanged, found every digit of the development run again, and stored all estimates. The registration was updated on 1 January 2027, before any error of question 2 was calculated. The final run gave the stored estimates again.
 
 \section{Results}
 
@@ -272,7 +272,7 @@ In the 342 people of question 2, before any own reading, the pulse lowered the e
 
 \textbf{Against the standard for cuffs.} Over all readings, 62\% of the SBP estimates in intensive care and 60\% on the worn sensor were within 10\mmHg{} of the cuff (mean difference $0.9$ and $-0.4$\mmHg{}, SD 14.0 and 13.3\mmHg{}). A new cuff device needs 85\%~\cite{stergiou2018}. So the model does not replace a cuff reading. The last reading kept had 60 and 51\%.
 
-\textbf{Groups of people.} The lead over the best simple rule held for women and men, for people below and above 45 years and with and without known high BP (worn sensor), and at low, normal and high usual BP (intensive care). \locked{surgery}
+\textbf{Groups of people.} The lead over the best simple rule held for women and men, for people below and above 45 years and with and without known high BP (worn sensor), and at low, normal and high usual BP (intensive care). \locked{one sentence on surgery: this supporting run is not finished}
 
 \section{Discussion}
 

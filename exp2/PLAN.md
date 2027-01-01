@@ -1,24 +1,32 @@
 # Experiment 2: the plan (version 3)
 
-30 December 2026 · Chandra Manikanta
+1 January 2027 · Chandra Manikanta
 
-> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 125), kept here so that the history of the plan stands in git.
+> Copy of the working document (claude.ai, "Experiment 2: the plan (version 3)", revision 135), kept here so that the history of the plan stands in git.
 > Changes since the approval: [CHANGES.md](CHANGES.md). Diary: [log.md](log.md).
 
 **One model follows blood pressure on a worn sensor for people with no, one or many cuff readings of their own, and says when it should not show a number.**
 
-**State on 30 December 2026: development is finished and the method is frozen.** On the 200 development people it has a lower error than the best simple rule and every other kind of method, and fewer people get worse. Without an own cuff reading it is no better than a simple guess (section 8). These are development people, so nothing is proven yet. **Next come the public registration, which you make in your own name, and the second yes of you and your guide.** Then every locked group is tested once. No owner of another dataset has answered so far; a set that arrives joins later (section 5).
+**State on 1 January 2027: all three main questions are answered with yes.** Each locked group was opened once, after the public registration and the second yes. With own cuff readings the model follows systolic pressure better than the best simple rule, in hospital and on the worn sensor. Fewer people get worse than chance alone would give. Without an own reading the pulse helps too, but by 0.17 mmHg only, which is of no practical use. More results are in the tab Evidence so far.
 
-The text for the registration is written: [Experiment 2: text for the public registration](https://claude.ai/artifact/GuZgwYMxrzCKMvHX4KJyFS). It starts with the seven steps on osf.io.
+| Main question, tested once | People judged | Model | Best simple rule | Last cuff reading kept | Worse by more than 2 mmHg (by chance) | Answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. In hospital, with cuff readings | 2,632 | **10.20** | 11.19 | 11.62 | 1.7% (5.6%) | **yes** |
+| 2. Worn in daily life, with cuff readings | 342 | **10.31** | 11.13 | 13.43 | 4.4% (10.8%) | **yes** |
+| 3. Worn, without any own cuff reading | 617 | **11.35** | 11.52 | – | – | **yes,** but too small to matter |
+
+Errors are systolic, in mmHg, one value per person. In question 3 it is the error of the person’s average. Every answer holds at the strictest level of the correction for three tests (98.333%).
+
+The rules were registered on 31 December 2026 (osf.io/8yprc, under embargo), with one update on 1 January 2027 before any error of question 2 was calculated (tab What changed). The registered text: [Experiment 2: text for the public registration](https://claude.ai/artifact/GuZgwYMxrzCKMvHX4KJyFS).
 
 | Who | What | Answer |
 | --- | --- | --- |
 | **You** | The random split of the 548 people of Aurora-BP into 200 for development and 348 locked, and the start of the work on the 200 | **Yes,** 30 December 2026 |
 | **Your guide** | The agreement for Aurora-BP covers this second experiment | **Yes,** 30 December 2026 |
 | **Your guide** | Can the department pay a publication fee? | No, 31 December 2026. So we register, test and then submit to a journal without a fee (section 14) |
-| **You and your guide** | The second yes: opening the locked people | Open on purpose. You are asked after the rules are registered |
+| **You and your guide** | The second yes: opening the locked people | Yes: your guide on 31 December 2026, you on 1 January 2027 |
 
-**Not part of the first two answers:** the 348 locked people, the 672 people of the two visits, Boston and Seoul. They stay closed until the rules are registered, and they need the second yes.
+**The first two answers did not cover the locked people:** the 348 of the 24-hour group, the 672 of the two visits, Boston and Seoul. They were opened on 1 January 2027, after the registration and the second yes.
 
 ## 1. Goal and title
 
@@ -26,7 +34,7 @@ The text for the registration is written: [Experiment 2: text for the public reg
 
 A person can start without a cuff, add one reading from a pharmacy next week, and stay in the same model. The model learns only from true cuff readings. Between two readings it only predicts, because learning without a true reading harmed people in experiment 1.
 
-- **“Wearable” stays in the title** only if main question 2 is answered with yes and the pulse signal helps on the worn sensor (section 8). Otherwise the title says “Non-Stationary Blood Pressure Monitoring”.
+- **“Wearable” stays in the title** only if main question 2 is answered with yes and the pulse signal helps on the worn sensor (section 8). Both hold since 1 January 2027, so it stays.
 - **Words that are not used:** calibration-free, continuous, safe, alarm, private, federated.
 - **Your thesis title:** if the university has registered the words “IoT Healthcare Systems”, ask your guide whether the thesis needs a short chapter on it. The paper does not.
 
@@ -376,10 +384,10 @@ Each rule is fixed before the run that it judges. A stop is written into the dia
 | Changes (section 10) | in no situation more than 0.5 mmHg worse than the best simple rule | the paper names the situations | **Passed** |
 | Rehearsal | the whole run repeats the development numbers exactly, and the look-ahead test passes | find the error first | **Passed:** the same errors for all 194 people; nothing looks ahead in 1,551 people; the raw files give the same data |
 | Freeze | all rows above are answered | – | **Done** on 30 December 2026 |
-| Registration | it is public or under embargo, with its date | no locked run | **waits for you** |
-| Second yes | you and your guide say yes, with a date | no locked run | **waits for you and your guide** |
-| Counts | at least 1,500 people to judge in Boston, 300 and 500 in the two groups of Aurora-BP, never counting those who teach | the paper states the lower power. No group is topped up with used people | after the second yes |
-| Locked runs | none: one run for each group, always reported | – | after the second yes |
+| Registration | it is public or under embargo, with its date | no locked run | **Done:** osf.io/8yprc, 31 December 2026, under embargo; one update on 1 January 2027 |
+| Second yes | you and your guide say yes, with a date | no locked run | **Given:** your guide on 31 December 2026, you on 1 January 2027 |
+| Counts | at least 1,500 people to judge in Boston, 300 and 500 in the two groups of Aurora-BP, never counting those who teach | the paper states the lower power. No group is topped up with used people | **Met:** 2,632 in Boston, 342 and 617 in the two groups of Aurora-BP |
+| Locked runs | none: one run for each group, always reported | – | **Done** on 1 January 2027, one run each: three times yes (table at the top) |
 
 **Each part of the model was also taken out once:** signal, questions, time of day, personal weights, and volunteers (0, 10, 25, 50 and 100). The locked test repeats this list for information only.
 
@@ -408,7 +416,7 @@ Two things stay fixed from today: who is locked, and that every version we try s
 ## 13. What can go wrong
 
 1. **The agreement for Aurora-BP has limits.** Your guide has confirmed that it covers this experiment. But the data may not be passed on or joined with other sets, and the paper may show only totals.
-2. **The signal may add little.** In intensive care it was worth only 0.3 mmHg, on the worn development people 0.5 (section 8).
+2. **The signal may add little.** In intensive care it was worth only 0.3 mmHg, on the worn development people 0.5 (section 8). In the locked tests it was 0.24 and 0.54 mmHg.
 3. **Without an own reading there may be nothing to show.** In two groups of intensive care patients the model was no better than one fixed value: 16.8 against 17.0 mmHg, and 18.1 against 18.1. On the worn development people it was no better than the simple guess either. Reports on the algorithm Alysis-001 say otherwise, in [78 treated patients](https://doi.org/10.1038/s41440-026-02728-z) and in a [preprint of December 2026](https://doi.org/10.64898/2026.12.15.26370506) (abstract only). Their data are not open. Question 3 tests the same claim on open data.
 4. **The device may stay silent too often.** In intensive care the rules of section 7 hide the number in 63% of the moments, even with one reading an hour. On the development people in daily life it was 28%, with one reading every four hours and a limit of 25 mmHg.
 5. **A sudden fall can be missed.** In intensive care the device still showed a number at a third of the real falls, even with both rules of section 7. The rules are for the display only. They are never called an alarm.
@@ -431,7 +439,7 @@ Two things stay fixed from today: who is locked, and that every version we try s
 
 The answer to question 3, yes or no, is part of each of these papers.
 
-**The surest first paper is experiment 1.** Its draft is complete. It still needs the names, the ethics and funding statements, and your guide’s approval. It has 10 pages; cut to 8, it costs nothing at the IEEE journal. It waits until the locked results are known. Then we decide whether both experiments become one paper.
+**The surest first paper is experiment 1.** Its draft is complete. It still needs the names, the ethics and funding statements, and your guide’s approval. It has 10 pages; cut to 8, it costs nothing at the IEEE journal. The locked results are known since 1 January 2027, so you and your guide can decide now: two papers, or both experiments in one. Our advice is two papers. The second one cites the first, so the first goes online as a preprint before the second is submitted. One joint paper would need more than the 8 pages that are free.
 
 **Of two routes, the usual one was chosen on 31 December 2026.** Once the locked data are open, the other route is closed, because most journals that review the plan first ask that the authors have not had access to the data.
 
