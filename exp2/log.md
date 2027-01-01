@@ -983,6 +983,26 @@ every time, cuff reading and network value must be the stored one.
 5. *What may be written:* everything goes into the paper, whatever comes out, marked as exploratory. "More accurate than every other method tested in intensive care" only if all intervals lie above 0. If a method has a lower error, with an
    interval below 0, the paper says that this method was more accurate. The registered answers do not change in any case.
 
+## 2027-01-01, 15:45 IST: all locked results calculated a second time with separate code
+
+`78_check_results.py` (`ra-tta-exp2-check-results` v1, 12 minutes, [results/check_results.txt](results/check_results.txt)). The script shares nothing with the scripts of the locked runs; the model in it was written from the formulas of the paper.
+
+- **No error was found.** All 69,493 moments of question 1, all 11,500 of question 2 and 13,219 of the surgery group (250 random people) give the stored estimate and the stored range again, largest difference 0.000003 mmHg. So the formulas in
+  the paper describe exactly what the code does. For question 2 the network's values were made again from the pulse windows, and the 16,035 valid readings of the locked people were read again from the table of the dataset.
+- Every printed number of the three answers and of the surgery group comes out again (schedule, errors, simple rules, intervals, people who get worse). An interval by the formula of the normal curve is the same to 0.01 mmHg.
+- **How many people would get worse by chance alone?** The review (ChatGPT) says: swapping single readings breaks the link between neighbouring readings. That is true (correlation of neighbouring differences 0.19 in intensive care, 0.39 on
+  the worn sensor, 0.49 in surgery). But it makes the registered yardstick too *strict*, not too easy. More than 2 mmHg worse than with the last reading kept:
+
+  | | found (95% interval) | single readings swapped (registered) | blocks between two own readings swapped | whole people swapped |
+  |---|---|---|---|---|
+  | Question 1, intensive care | 1.7% (1.2 to 2.2) | 5.6% | 10.4% | 15.8% |
+  | Question 2, worn sensor | 4.4% (2.7 to 7.1) | 10.8% | 27.1% | 31.9% |
+  | Surgery | 2.4% (1.8 to 3.1) | 12.1% | 26.4% | 37.0% |
+
+  The answer "fewer than by chance" holds with each of the three, and at limits of 1, 3 and 5 mmHg too. The registered number stays the main one; the other two go into the paper as an addition after the answers.
+- **New, and less flattering:** measured against the *best simple rule*, 2.6% (question 1) and 5.6% (question 2) get more than 2 mmHg worse. In question 2 this is more than swapped single readings give (2.7%), but fewer than swapped
+  blocks give (10.1%). On the other side 21.7% and 23.1% get more than 2 mmHg better. The model has the lower error in 71% and 69% of the people, and against the last reading kept in 82% and 84%. This goes into the paper.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
