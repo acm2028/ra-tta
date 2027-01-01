@@ -23,7 +23,7 @@ import exp2net as N  # noqa: E402
 import exp2raw as R  # noqa: E402
 
 warnings.filterwarnings("ignore")
-IN, T0, DRAWS, TEACH = os.environ.get("EXP2_IN", "/kaggle/input"), time.time(), int(os.environ.get("EXP2_DRAWS", 20)), 50
+IN, T0, DRAWS, TEACH = os.environ.get("EXP2_IN", "/kaggle/input"), time.time(), int(os.environ.get("EXP2_DRAWS", 20)), int(os.environ.get("EXP2_TEACH", 50))
 say = lambda *a: print(f"[{time.time() - T0:5.0f} s]", *a, flush=True)
 find = lambda pat: sorted(glob.glob(f"{IN}/**/{pat}", recursive=True))
 one = lambda pat: find(pat)[0]
