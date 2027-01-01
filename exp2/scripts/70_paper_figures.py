@@ -118,7 +118,8 @@ def draw_changes(log):
 
 # ------------------------------------------------------------------ the journal version: worn sensor and intensive care side by side
 BOTH = [("Simple rules", [("last reading kept", None, "Last reading kept"), ("mean of the last three", None, "Mean of the last three"), ("own average", None, "Own average"), ("own average and time of day", None, "Own average and time of day")]),
-        ("Other learning methods", [("boosting that knows the age of the reading", None, "Gradient boosting"), ("linear mixed model with the signal", "linear mixed model with the signal", "Linear mixed model"),
+        ("Other learning methods", [("own average pulled to the simple guess", "own average pulled to the start level", "Own average pulled to the start level"),
+                                    ("boosting that knows the age of the reading", None, "Gradient boosting"), ("linear mixed model with the signal", "linear mixed model with the signal", "Linear mixed model"),
                                     ("last layer fine-tuned on own readings", None, "Last layer fine-tuned"), ("whole network taught by the own readings", None, "Whole network trained")]),
         ("The model with one part changed", [("the method without any signal", "without the pulse signal", "Without the pulse"), ("the method with a step counter instead of the pulse", None, "Arm position and steps for the pulse"),
                                             ("the method with a network updated without true readings", None, "Updated without true readings"), ("without personal weights", "without personal weights", "Without personal weights"),
@@ -130,8 +131,8 @@ SIMPLE = {"last reading kept": 3, "mean of the last three": 4, "own average": 5}
 def hospital(log):
     """From the log of 64_judge_boston.py: version -> (difference with interval, share of people who get worse or None)."""
     out = {r[0]: (gap(r[1]), r[3]) for r in table(log, "Other versions on the schedule")}
-    row = table(log, "SBP: mean error in mmHg")[0]
-    return out | {k: (gap(row[c]), None) for k, c in SIMPLE.items()}
+    row, worse = table(log, "SBP: mean error in mmHg")[0], {r[0]: r[2].split(",")[0] for r in table(log, "People who get worse than with the last reading kept")}
+    return out | {k: (gap(row[c]), worse.get(k)) for k, c in SIMPLE.items()}
 
 
 def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
@@ -140,7 +141,7 @@ def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
     H = hospital(icu)
     heads, rows, low = places([(n, k) for n, k in BOTH], room=1.15)
     heads, rows, low = [(y - 1.1, n) for y, n in heads], [[y - 1.1 for y in v] for v in rows], low - 1.1            # the first line belongs to the model itself
-    fig, axes = plt.subplots(1, 2, figsize=(width, height), gridspec_kw={"wspace": .27, "left": .285, "right": .925, "top": .9, "bottom": .115})
+    fig, axes = plt.subplots(1, 2, figsize=(width, height), gridspec_kw={"wspace": .27, "left": .295, "right": .925, "top": .9, "bottom": .115})
     left = across(fig.transFigure, axes[0].transData)
     axes[0].text(.004, 0, "The model", transform=left, ha="left", va="center", fontweight="bold", fontsize=8)
     for (y0, name), ys, (_, items) in zip(heads, rows, BOTH):
@@ -166,7 +167,7 @@ def draw_two_groups(worn, icu, n_worn, n_icu, width=7.16, height=3.75):
         ax.text(1.115, 1.05, "harmed", transform=side, ha="right", va="center", fontsize=7.5, color=SOFT)
         ax.text(1.115, 0, own, transform=side, ha="right", va="center", fontsize=8, fontweight="bold")
         ax.plot(0, 0, "o", ms=4.2, color=INK, zorder=3)
-        ax.set_xlim(-.6, 4.6); ax.set_xticks([0, 1, 2, 3, 4])
+        ax.set_xlim(-.45, 3.75); ax.set_xticks([0, 1, 2, 3])
     return fig
 
 

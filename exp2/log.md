@@ -924,6 +924,18 @@ I went through the list of supporting results in the registration (answer 24) an
 - **Right after exercise the 90% range is wrong:** it holds 72% of the readings after slow cycling and 42% after fast cycling (pressure had risen by 15 and 29 mmHg), and 90 and 95% after 3 and 6 minutes of rest. In all other situations 88 to 97%.
 - New in `70_paper_figures.py`: `draw_changes_narrow`, the same figure in the width of one column.
 
+## 2027-01-01, 10:45 IST: the other methods on the locked people of question 2 (for information only)
+
+`45_comparison_again.py` with `EXP2_GIVEN=1`, `ra-tta-exp2-comparison-locked` v1, 14 minutes, [results/locked_comparison.txt](results/locked_comparison.txt). 342 people, the same network and the same own readings for every method. The method has 10.31 mmHg here as in the one locked run.
+
+- **On the worn sensor the other learning methods are nearly as accurate as ours. The gap of the development (0.15 to 0.39 mmHg, every interval above 0) is not confirmed.** Linear mixed model +0.10 mmHg (-0.02 to +0.21), whole network trained on the own readings +0.09 (-0.03 to +0.20), boosting +0.12 (-0.01 to +0.24), last layer fine-tuned +0.19 (+0.07 to +0.31). With one own reading the mixed model is even a little better (-0.12, -0.20 to -0.05), and without any (-0.19, -0.28 to -0.10).
+- **Fewer people get worse with our method, but the gap is smaller too:** 4.4% against 5.6 to 7.6% (on the development people 5.0 against 8.1 to 8.6%). In intensive care the same mixed model fails: +0.84 mmHg, and 17.5% instead of 1.7% of the patients get worse.
+- **The pulse is worth 0.52 mmHg** (0.43 to 0.62) against no signal. **Against a movement sensor its lead is not certain:** with arm position, movement and steps in place of the pulse the error is 0.09 mmHg higher on the schedule (-0.00 to +0.18), 0.20 higher with one own reading (+0.08 to +0.33) and 0.59 higher without any (+0.43 to +0.75).
+- **Without personal weights the method is a little better** (-0.09, -0.17 to -0.02), with one expert instead of 120 as good (-0.08, -0.19 to +0.02), but then 5.0 and 5.8% of the people get worse.
+- The update without true readings again brings nothing (+0.06, +0.02 to +0.10).
+- Without an own reading, error of the person's average: in daily life -0.48 mmHg against the simple guess (-0.66 to -0.31), at rest -0.09 (-0.16 to -0.02).
+- **What this means for the paper:** the three registered answers stand, because they compare with simple rules. The paper must not say that our method is better than every other learning method on the worn sensor. It says that they are close, that the mixed model fails in intensive care, and that the personal weights bring nothing. Nothing in the method is changed after the fact.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
