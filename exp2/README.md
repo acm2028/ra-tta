@@ -49,7 +49,7 @@ Everything of experiment 2 lives in this folder and on the branch `experiment-2`
 | **Changes of the plan** since the approval, with reasons | [CHANGES.md](CHANGES.md) |
 | **The text of the public registration,** with fingerprints | [REGISTRATION.md](REGISTRATION.md) |
 | The same answers as plain text, one block for each field of the form; the update of 1 January 2027 | [registration-answers.txt](registration-answers.txt), [registration-update-1.txt](registration-update-1.txt) |
-| Draft of the paper; places for the locked results are marked. Its two result figures: `scripts/70_paper_figures.py` | [paper/](paper/) |
+| The paper and its supplement. The two result figures: `scripts/70_paper_figures.py`; the supplement: `scripts/83_supplement.py` | [paper/](paper/) |
 | Diary with dates, decisions and results | [log.md](log.md) |
 | The method as code: schedule, start level, experts, range, simple rules, statistics | [scripts/lib/exp2method.py](scripts/lib/exp2method.py) |
 | Scripts | `scripts/`, numbered in the order in which they were written |
@@ -155,10 +155,24 @@ The locked runs (each once, after the registration and the second yes):
 
 `74_three_answers.py` joins the three main answers by Holm's correction; `70_paper_figures.py` draws the figures of the paper from the printed totals.
 
+After the answers (exploratory, not registered; the rules of each stand in [log.md](log.md) before its run; no answer and no stored estimate is changed by them):
+
+| Notebook | Script | What for | Time |
+|---|---|---|---|
+| `ra-tta-exp2-check-results` v1 | `78_check_results.py`: all locked results a second time with separate code written from the formulas of the paper; harm by chance counted in three ways | the same people | 12 min |
+| `ra-tta-exp2-other-volunteers` | `81_other_volunteers.py`: twenty other random groups of 50 volunteers for each question | the same people | |
+| `ra-tta-exp2-frozen-numbers` v1 | `82_frozen_numbers.py`: the 14 numbers of every place, the start level and the range in plain units, for the supplement | no people | 1 min |
+| `ra-tta-exp2-boston-windows-used`, `-locked-1`, `-locked-2` | `77_boston_windows.py`: the pulse windows of the intensive care patients, read again from PhysioNet; every time, pressure and network value must be the stored one | 399 development patients, 2,682 locked | about 8 h |
+| `ra-tta-exp2-boston-networks` (two graphics cards) | `79_boston_networks.py`: what the two comparison methods that change the network need | the same | |
+| `ra-tta-exp2-boston-rivals` | `80_boston_rivals.py`: gradient boosting, fine-tuned last layer, whole network trained, mixed model, on the 2,632 judged patients | the same | |
+
+`83_supplement.py` writes the supplement of the paper from the saved logs, `75_check_paper_numbers.py` checks the numbers of the paper against them.
+
 A notebook cannot read this private repository, so every script travels as one text with the shared method: `python exp2/scripts/lib/bundle.py SCRIPT FOLDER`. The first line of each
 log names the commit and the fingerprints of the code.
 
-**Check the code:** `python exp2/tests/test_method.py` (artificial people, 20 seconds), `python exp2/tests/test_raw.py` (pulse windows as in experiment 1, 10 seconds), `python exp2/tests/test_net_library.py FOLDER` (networks, 7 minutes).
+**Check the code:** `python exp2/tests/test_method.py` (artificial people, 20 seconds), `python exp2/tests/test_raw.py` (pulse windows as in experiment 1, 10 seconds), `python exp2/tests/test_net_library.py FOLDER` (networks, 7 minutes),
+`python exp2/tests/test_model_from_formulas.py` (the formulas of the paper against the code, 10 seconds).
 
 ## Rules
 
