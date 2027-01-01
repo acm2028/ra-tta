@@ -4,12 +4,14 @@
 2 The whole network trained on the own readings of each patient, as in personal() of exp2net.py: after every own reading it starts again from the frozen network, whose output is scaled to the place,
   learns the differences between the own readings (the level is not its business) and speaks until the next own reading comes. Learning rate and number of steps are chosen on the people who teach.
 
-It is done twice: taught by the 399 development patients and the 50 volunteers together, and by the 50 volunteers alone. Nothing about the judged patients is printed. Graphics card."""
+It is done twice: taught by the 399 development patients and the 50 volunteers together, and by the 50 volunteers alone, each on its own graphics card where there are two. Nothing about the judged patients
+is printed."""
 import glob
 import os
 import sys
 import time
 import warnings
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +26,7 @@ torch, T0 = X.torch, time.time()
 IN, OUT = os.environ.get("EXP2_IN", "/kaggle/input"), Path(os.environ.get("EXP2_OUT", "/kaggle/working/exp2_boston_networks"))
 RATES, MARKS, EXTRA = N.TRIES_B, N.MARKS, (.5, 1, 2)                   # grids of the worn sensor: learning rate, steps, readings added
 TEACH, CHUNK, MOST = 50, int(os.environ.get("EXP2_CHUNK", 48)), int(os.environ.get("EXP2_MOST", 10 ** 6))
+ROOM = int(os.environ.get("EXP2_ROOM", 1200))                         # windows that are trained on at the same time; four times as many are only looked at
 TASK = os.environ.get("EXP2_WHO_TEACHES", "449,50").split(",")
 say = lambda *a: print(f"[{time.time() - T0:6.0f} s]", *a, flush=True)
 find = lambda pat: sorted(glob.glob(f"{IN}/**/{pat}", recursive=True))
@@ -55,7 +58,7 @@ class Place:
     """What the people who teach say about a place: average pressure, average value of the network, slope of pressure on the value inside people, spread of pressure inside people."""
 
     def __init__(self, T):
-        ok = [np.isfinite(d["m"][:, 0]) for d in T]
+        ok, self.people = [np.isfinite(d["m"][:, 0]) for d in T], len(T)
         self.level, self.mean = np.mean([d["y"].mean(0) for d in T], 0), np.mean([d["m"][k].mean(0) for d, k in zip(T, ok) if k.any()], 0)
         a = [(d["y"][k] - d["y"][k].mean(0), d["m"][k] - d["m"][k].mean(0)) for d, k in zip(T, ok) if k.sum() > 1]
         self.slope = sum((u * v).mean(0) for u, v in a) / sum((v ** 2).mean(0) for _, v in a)
@@ -68,6 +71,20 @@ def stages(d):
     own = np.flatnonzero(teach)
     many = np.searchsorted(own, np.arange(len(teach)), side="left")
     return [(own[:n], np.flatnonzero((many == n) & judge)) for n in range(1, len(own) + 1) if ((many == n) & judge).any()]
+
+
+def together(tasks):
+    """Trainings that fit on the card at the same time: first and last number of each group."""
+    many = lambda v: int(sum(first[k + 1] - first[k] for k in v))
+    own, every = [many(t[1]) for t in tasks], [many(t[1]) + many(t[2]) for t in tasks]
+    out, a = [], 0
+    while a < len(tasks):
+        b = a + 1
+        while b < len(tasks) and b - a < CHUNK and (b + 1 - a) * max(own[a:b + 1]) <= ROOM and (b + 1 - a) * max(every[a:b + 1]) <= 4 * ROOM:
+            b += 1
+        out.append((a, b))
+        a = b
+    return out
 
 
 def personal(who, place, rates, marks):
@@ -84,14 +101,15 @@ def personal(who, place, rates, marks):
             if len(o) > 1:
                 tasks.append((i, d["first"] + o, d["first"] + q, d["y"][o], d["first"] + moments))
     tasks.sort(key=lambda t: len(t[1]) * 1000 + len(t[2]))
+    groups = together(tasks)
     sums = [np.zeros((len(tries), len(t[1]) + len(t[2]), 2)) for t in tasks]
     unit = torch.tensor(place.size, dtype=torch.float32, device=device)
     for s, (e, h, mu, sd) in enumerate(models):
         q0, s0 = N.split({k: v.detach() for k, v in e.state_dict().items() if "num_batches" not in k})
         w0 = (h.weight.detach().T * torch.tensor(sd * place.slope / place.size, dtype=torch.float32, device=device))
         level = torch.tensor(((h.bias.detach().cpu().numpy() * sd + mu) - place.mean) * place.slope / place.size, dtype=torch.float32, device=device)
-        for c in range(0, len(tasks), CHUNK):
-            C = tasks[c:c + CHUNK]
+        for g, (c, end) in enumerate(groups):
+            C = tasks[c:end]
 
             def table(lists):
                 """Windows of the readings of each person, filled up with zeros, and the matrix that averages them by reading."""
@@ -131,8 +149,8 @@ def personal(who, place, rates, marks):
                         for k, t in enumerate(C):
                             n = len(t[1]) + len(t[2])
                             sums[c + k][a * len(marks) + list(marks).index(step)] += v[k, :n] / len(models)
-            if c // CHUNK % 50 == 0:
-                say(f"  network {s + 1}, {c + len(C)} of {len(tasks)} trainings")
+            if g % 100 == 0:
+                say(f"  taught by {place.people}: network {s + 1}, {end} of {len(tasks)} trainings")
     for (_, o, q, _, every), v in zip(tasks, sums):
         now[:, q] = v[:, len(o):]
         told[:, every] = v[:, :len(o)].sum(1)[:, None]
@@ -149,19 +167,9 @@ def estimate(d, place, now, told, k):
     return out
 
 
-if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    device = "cpu" if "EXP2_CPU" in os.environ or not torch.cuda.is_available() else "cuda:0"
-    P, x, reading, total = people()
-    windows, first = torch.tensor(x), np.searchsorted(reading, np.arange(total + 1))
-    del x
-    models = [(e.to(device), h.to(device), mu, sd) for e, h, mu, sd in (X.load(s, IN) for s in range(3))]
-    used, new = [i for i, d in enumerate(P) if d["who"] == "used"], [i for i, d in enumerate(P) if d["who"] == "locked"]
-    teachers, judged = {"449": used + new[:TEACH], "50": new[:TEACH]}, new[TEACH:]
-    say(f"{device}: {len(used)} development patients, {TEACH} volunteers, {len(judged)} judged patients; {total} readings, {len(windows)} windows")
-
-    # the inner features, one average per reading, and the network's own value as a check of the whole chain
-    Z, far = np.full((total, 3, models[0][1].in_features), np.nan, np.float32), 0.
+def features():
+    """The inner features, one average per reading, and the network's own value as a check of the whole chain."""
+    Z = np.full((total, 3, models[0][1].in_features), np.nan, np.float32)
     with torch.no_grad():
         for s, (e, h, mu, sd) in enumerate(models):
             z = torch.cat([e(torch.stack([torch.zeros_like(v), v], 1)) for v in (w.to(device).float() for w in windows.split(4096))])
@@ -172,14 +180,23 @@ if __name__ == "__main__":
     value, m = np.mean([Z[:, s] @ W[s] + b[s] for s in range(3)], 0), np.concatenate([d["m"] for d in P])
     say(f"features done; the value from the features against the stored value of the network: largest difference {np.nanmax(np.abs(value - m)):.3f} mmHg, readings with a pulse {np.isfinite(m[:, 0]).mean():.1%}")
     assert (np.isfinite(value) == np.isfinite(m)).all() and np.nanmax(np.abs(value - m)) < .5
+    return Z, W
 
-    save = {}
-    for name in TASK:
+
+def work(card, names):
+    """Everything for some groups of teachers on one card (card -1: no card)."""
+    global device, models
+    device = f"cuda:{card}" if card >= 0 else "cpu"
+    models = [(e.to(device), h.to(device), mu, sd) for e, h, mu, sd in (X.load(s, IN) for s in range(3))]
+    if card <= 0:
+        Z, W = features()
+        np.savez(OUT / "part_features.npz", features=Z, W=W)
+    for name in names:
         who = teachers[name]
         place = Place([P[i] for i in who])
-        say(f"taught by {len(who)}: slope of pressure on the network's value inside people, SBP {place.slope[0]:.2f}, DBP {place.slope[1]:.2f}; spread of pressure inside people {place.size[0]:.1f} and {place.size[1]:.1f} mmHg")
+        say(f"{device}, taught by {len(who)}: slope of pressure on the network's value inside people, SBP {place.slope[0]:.2f}, DBP {place.slope[1]:.2f}; spread of pressure inside people {place.size[0]:.1f} and {place.size[1]:.1f} mmHg")
         now, told, n = personal(who, place, RATES, MARKS)
-        say(f"{n} trainings for the people who teach, each with {len(RATES)} learning rates")
+        say(f"taught by {len(who)}: {n} trainings for the people who teach, each with {len(RATES)} learning rates")
         tries, err = [(lr, k) for lr in RATES for k in MARKS], {}
         for c in range(len(tries)):
             for k in EXTRA:
@@ -190,12 +207,38 @@ if __name__ == "__main__":
                         e.append(np.abs(estimate(P[i], place, now[c], told[c], k) - P[i]["y"])[judge].mean(0))
                 err[c, k] = np.mean(e, 0)[0]
         c, k = min(err, key=err.get)
-        say("SBP error on the schedule, people who teach: " + "; ".join(f"{tries[a][0]:g}, {tries[a][1]} steps, {q} added {v:.2f}" for (a, q), v in err.items()))
-        say(f"CHOSEN: learning rate {tries[c][0]:g}, {tries[c][1]} steps, {k} readings added")
+        say(f"taught by {len(who)}: SBP error on the schedule, people who teach: " + "; ".join(f"{tries[a][0]:g}, {tries[a][1]} steps, {q} added {v:.2f}" for (a, q), v in err.items()))
+        say(f"taught by {len(who)}: CHOSEN: learning rate {tries[c][0]:g}, {tries[c][1]} steps, {k} readings added")
         now, told, n = personal(judged, place, [tries[c][0]], [tries[c][1]])
-        say(f"{n} trainings for the judged people")
+        say(f"taught by {len(who)}: {n} trainings for the judged people")
         est = np.concatenate([estimate(P[i], place, now[0], told[0], k) for i in judged])
-        save |= {f"network_{name}": est.astype(np.float32), f"chosen_{name}": np.array([tries[c][0], tries[c][1], k])}
+        np.savez(OUT / f"part_{name}.npz", **{f"network_{name}": est.astype(np.float32), f"chosen_{name}": np.array([tries[c][0], tries[c][1], k])})
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    cards = 0 if "EXP2_CPU" in os.environ else len(glob.glob("/dev/nvidia[0-9]*"))                                    # counted without waking them, so that each process can open its own
+    P, x, reading, total = people()
+    windows, first = torch.tensor(x), np.searchsorted(reading, np.arange(total + 1))
+    del x
+    used, new = [i for i, d in enumerate(P) if d["who"] == "used"], [i for i, d in enumerate(P) if d["who"] == "locked"]
+    teachers, judged = {"449": used + new[:TEACH], "50": new[:TEACH]}, new[TEACH:]
+    say(f"{cards} graphics card(s): {len(used)} development patients, {TEACH} volunteers, {len(judged)} judged patients; {total} readings, {len(windows)} windows")
+    if cards > 1 and len(TASK) > 1:
+        many = [get_context("fork").Process(target=work, args=(c, TASK[c::2])) for c in range(2)]
+        for v in many:
+            v.start()
+        for v in many:
+            v.join()
+        if any(v.exitcode for v in many):
+            raise SystemExit("one of the two cards stopped")
+    else:
+        work(0 if cards else -1, TASK)
+    parts, save = sorted(OUT.glob("part_*.npz")), {}
+    for f in parts:
+        save |= dict(np.load(f))
     at = {"n": np.array([len(d["t"]) for d in P]), "used": np.array([d["who"] == "used" for d in P]), "place": np.array([d["place"] for d in P])}
-    np.savez_compressed(OUT / "networks.npz", features=Z, W=W, **at, **{k: np.concatenate([d[k] for d in P]) for k in ("t", "y", "m")}, **save)
+    np.savez_compressed(OUT / "networks.npz", **at, **{k: np.concatenate([d[k] for d in P]) for k in ("t", "y", "m")}, **save)
+    for f in parts:
+        f.unlink()
     say("DONE")
