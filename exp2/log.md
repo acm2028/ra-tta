@@ -1019,6 +1019,26 @@ volunteers. For question 3 this matters, because the gain is small (0.17 mmHg) a
 3. Everything goes into the paper or its supplement, whatever comes out. The registered answers stay the answers. If the rule of a question fails in more than one of the 20 draws, the paper says in its main text and its discussion that the
    answer depends on the volunteers.
 
+## 2027-01-01, 16:35 IST: other volunteers. Questions 1 and 2 hold in all twenty draws, question 3 does not
+
+`81_other_volunteers.py` (`ra-tta-exp2-other-volunteers` v1, 68 minutes, [results/other_volunteers.txt](results/other_volunteers.txt)). The rows "registered" give the known numbers of all three questions again.
+
+| Twenty other groups of 50 volunteers, SBP | Registered | Other groups: lowest, middle, highest | The whole rule holds at 98.333% |
+|---|---|---|---|
+| Question 1, gain over the best simple rule | 0.99 mmHg | 0.85, 0.95, 1.04 | in 20 of 20 |
+| Question 1, people more than 2 mmHg worse than with the last reading kept | 1.7% | 1.6, 2.7, 4.8% (by chance alone 5.4 to 8.3%) | |
+| Question 2, gain over the best simple rule | 0.82 mmHg | 0.75, 0.83, 0.89 | in 20 of 20 |
+| Question 2, people more than 2 mmHg worse | 4.4% | 2.6, 4.4, 5.0% | |
+| **Question 3, gain over the simple guess** | 0.17 mmHg | **-0.42, 0.15, 0.36** | **in 9 of 20** |
+
+- **Questions 1 and 2 do not depend on the volunteers.** With own readings, fifty people are enough.
+- **Question 3 does.** In 16 of 20 groups the model is better than the simple guess, in 4 it is not, and once it is 0.42 mmHg worse. In no group is the gain 0.5 mmHg. So the registered yes stays as the registered answer, but it is not a stable finding.
+  By the rule written down before, the paper says this in its main text, its discussion and its abstract, and Table III carries a note. The sentence "with so many people this is no chance finding" is taken out.
+- The share of people harmed in question 1 was 1.7% with the registered volunteers; the middle of the others is 2.7%. The registered group was a good draw in this respect. It stays below chance in every draw. This goes into the paper as well.
+
+**The pulse windows of the 399 development patients** are read again (`ra-tta-exp2-boston-windows-used` v1, 79 minutes, [results/boston_windows_used.txt](results/boston_windows_used.txt)): all 399 found, 8,440 readings, 22,834 windows, times and pressures
+identical, network values the same to 0.00003 mmHg. THE CHECK PASSES. So the same script now reads the windows of the 2,682 locked patients, part 1 of 2 since 16:33 (`ra-tta-exp2-boston-windows-locked-1`).
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
