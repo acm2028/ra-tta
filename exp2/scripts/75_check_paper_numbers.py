@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-PAPER = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "paper" / "experiment-2-paper-8-pages.tex"
-Q1, Q2, Q3, CO, CH, DE, BR, WT = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt"
+PAPER = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "paper" / "experiment-2-paper.tex"
+Q1, Q2, Q3, CO, CH, DE, BR, WT, WH = "locked_question_1.txt", "locked_question_2.txt", "locked_question_3.txt", "locked_comparison.txt", "locked_when_things_change.txt", "worn_comparison_again.txt", "final_run_boston_rehearsal.txt", "who_teaches_question_3.txt", "who_was_tested.txt"
 CLAIMS = [
     # table of the three answers
     ("the mean of the last three readings & 10.20 & 11.19 & -0.99 (-1.08 to -0.90)", Q1, "against 'mean of the last three': 10.20 against 11.19 mmHg", "98.333% interval -0.99 (-1.08 to -0.90)"),
@@ -38,7 +38,7 @@ CLAIMS = [
     ("The pulse added 0.24 mmHg (95% interval 0.21 to 0.27)", Q1, "| without the pulse signal | 10.44 (+0.24 (+0.21 to +0.27))"),
     ("In 128 patients with an arterial line the same estimates were 16.91 mmHg away from the line, the last reading kept 17.78, and the cuff reading of the same moment 15.19", Q1, "128 people with a line", "| the method | 16.91 |", "| last reading kept | 17.78", "| the cuff reading of the same moment | 15.19"),
     # question 2
-    ("In 342 people with 11,158 judged readings", Q2, "342 people judged on the schedule, 11158 readings"),
+    ("In 342 people with 11,158 judged readings and 4.4 own readings on average", Q2, "342 people judged on the schedule, 11158 readings"),
     ("For DBP the model had 7.23 mmHg, the best simple rule 7.96 and the last reading kept 9.81", Q2, "| schedule | 342 | 7.23 | 9.81", "| 7.96 (+0.73 (+0.58 to +0.88)) |"),
     ("the SBP errors were 11.52, 12.86 and 20.08 mmHg", Q2, "| night, 0 to 6 h | 296 | 11.52 | 20.08 (+8.56 (+7.17 to +9.94)) | 12.86"),
     ("The same model without the pulse had 10.85 mmHg on the schedule, so the pulse adds 0.54 mmHg", Q2, "The same method without the pulse signal: 10.85 mmHg"),
@@ -47,24 +47,27 @@ CLAIMS = [
     ("lowered the error of the average SBP in daily life from 10.80 to 10.29 mmHg (-0.51, 95% interval -0.69 to -0.32)", Q2, "SBP, 342 people: method 10.29, simple guess 10.80: -0.51 (-0.69 to -0.32)"),
     ("(15.90 against 15.70 mmHg)", Q1, "SBP, 2590 people: method 15.90, simple guess 15.70"),
     # supporting results
-    ("the whole network trained on the own readings (+0.09 mmHg, 95% interval -0.03 to 0.20)", CO, "| whole network taught by the own readings | 10.40 (+0.09 (-0.03 to +0.20))"),
-    ("the linear mixed model (+0.10, -0.02 to 0.21)", CO, "| linear mixed model with the signal | 10.41 (+0.10 (-0.02 to +0.21)) | 11.45 (-0.12 (-0.20 to -0.05))", "13.40 (-0.19 (-0.28 to -0.10)) | 6.4%"),
-    ("boosting (+0.12, -0.01 to 0.24)", CO, "| boosting that knows the age of the reading | 10.43 (+0.12 (-0.01 to +0.24))"),
-    ("the fine-tuned last layer (+0.19, 0.07 to 0.31)", CO, "| last layer fine-tuned on own readings | 10.50 (+0.19 (+0.07 to +0.31))"),
+    ("by 0.09 mmHg with the whole network trained on the own readings (95% interval -0.03 to 0.20)", CO, "| whole network taught by the own readings | 10.40 (+0.09 (-0.03 to +0.20))"),
+    ("by 0.10 with the linear mixed model (-0.02 to 0.21)", CO, "| linear mixed model with the signal | 10.41 (+0.10 (-0.02 to +0.21)) | 11.45 (-0.12 (-0.20 to -0.05))", "13.40 (-0.19 (-0.28 to -0.10)) | 6.4%"),
+    ("by 0.12 with boosting (-0.01 to 0.24)", CO, "| boosting that knows the age of the reading | 10.43 (+0.12 (-0.01 to +0.24))"),
+    ("by 0.19 with the fine-tuned last layer (0.07 to 0.31)", CO, "| last layer fine-tuned on own readings | 10.50 (+0.19 (+0.07 to +0.31))"),
     ("These methods harmed 5.6 to 7.6% of the people, the model 4.4%", CO, "| 7.6% | +3.22 points", "| 6.4% | +2.05 points", "| 5.8% | +1.46 points (-0.29 to +3.22) |", "| 5.6% | +1.17 points (+0.00 to +2.63) |"),
     ("In intensive care the mixed model fell behind by 0.84 mmHg and harmed 17.5% of the patients, the model 1.7%", Q1, "| linear mixed model with the signal | 11.04 (+0.84 (+0.77 to +0.92))", "| 17.5% |"),
     ("Without the pulse the error rose by 0.52 mmHg on the worn sensor", CO, "| the method without any signal | 10.83 (+0.52 (+0.43 to +0.62))"),
     ("(+0.09 mmHg, -0.00 to 0.18), less so with one own reading (+0.20, 0.08 to 0.33)", CO, "| the method with a step counter instead of the pulse | 10.39 (+0.09 (-0.00 to +0.18)) | 11.78 (+0.20 (+0.08 to +0.33))"),
     ("with fixed weights the error was 0.09 mmHg lower on the worn sensor and 0.03 mmHg higher in intensive care", CO, "| without personal weights | 10.22 (-0.09 (-0.17 to -0.02))"),
     ("0.03 mmHg higher in intensive care", Q1, "| without personal weights | 10.23 (+0.03 (+0.02 to +0.05))"),
-    ("harmed more people (5.8 and 3.2%)", CO, "| one expert, one trust for everybody | 10.23 (-0.08 (-0.19 to +0.02))", "| 5.8% | +1.46 points (+0.29 to +2.92) |"),
-    ("(5.8 and 3.2%)", Q1, "| one expert, one trust for everybody | 10.19 (-0.00 (-0.02 to +0.01)) | 7.80 (-0.04 (-0.05 to -0.02)) | 3.2% |"),
+    ("harmed more people (5.8% on the worn sensor, 3.2% in intensive care)", CO, "| one expert, one trust for everybody | 10.23 (-0.08 (-0.19 to +0.02))", "| 5.8% | +1.46 points (+0.29 to +2.92) |"),
+    ("3.2% in intensive care)", Q1, "| one expert, one trust for everybody | 10.19 (-0.00 (-0.02 to +0.01)) | 7.80 (-0.04 (-0.05 to -0.02)) | 3.2% |"),
     ("Without them the error in intensive care was 10.86 mmHg and 15.7% of the patients were harmed; 10 volunteers gave 10.51 and 25 gave 10.25 mmHg", Q1, "(numbers of the surgery patients) | 10.86", "| 15.7% |", "| 10 volunteers instead of 50 | 10.51", "| 25 volunteers instead of 50 | 10.25"),
     ("An update without true readings did not help (+0.06 mmHg, 0.02 to 0.10)", CO, "| the method with a network updated without true readings | 10.37 (+0.06 (+0.02 to +0.10))"),
     ("In none of 16 situations was the model more than 0.3 mmHg worse than the best simple rule", CH, "highest row +0.26 mmHg"),
     ("with 72% and 42% inside", CH, "| +0.12 (-0.10 to +0.34) | 72% |", "| +1.06 (+0.79 to +1.33) | 42% |"),
     ("at 67% of the moments with the worn sensor", Q2, "| schedule | and at most 25 to each side | 67% | 0.5% of 7365 | 15% of 264 | 19% of 209 |"),
     ("at 35% in intensive care", Q1, "| schedule | and at most 25 to each side | 35% | 1.3% of 23484 | 5% of 5809 | 20% of 1545 |"),
+    ("62% of the SBP estimates in intensive care", Q1, "| schedule | the method | SBP | +0.9, 14.0 | 36% / 62% / 78% | 5.4 |", "| schedule | last reading kept | SBP | +0.6, 16.2 | 36% / 60% / 75% | 4.9 |"),
+    ("60% on the worn sensor were within 10 mmHg of the cuff (mean difference 0.9 and -0.4 mmHg, SD 14.0 and 13.3 mmHg)", Q2, "| schedule | the method | SBP | -0.4, 13.3 | 33% / 60% / 77% | 5.7 |"),
+    ("The last reading kept had 60 and 51%", Q2, "| schedule | last reading kept | SBP | +1.8, 17.6 | 28% / 51% / 67% | 5.8 |"),
     ("(11.04 against 11.19 mmHg)", Q1, "| linear mixed model with the signal | 11.04", "10.20 against 11.19 mmHg"),
     # question 3, with one own reading at rest
     ("the error of the later resting readings fell from 12.65 mmHg (simple guess) to 6.92 mmHg", Q3, "| SBP | 617 | 6.92 | 6.90 (-0.02 (-0.12 to +0.09))", "| 12.65 (+5.73 (+5.13 to +6.34)) |"),
@@ -75,8 +78,14 @@ CLAIMS = [
     ("In 349 intensive care patients the error was 10.73 mmHg against 12.09 for the best simple rule", BR, "10.73 against 12.09 mmHg"),
     ("no better than the simple guess (-0.06 mmHg, 95% interval -0.18 to 0.05, at rest)", WT, "| A: the 50 teach everything | -0.06 (-0.18 to +0.05)"),
     # people
-    ("168 are women, 196 are 45 to 64 years old (the others younger), 157 have known high BP and 132 take medicine", Q2, "| women | 168 |", "| 45 to 64 | 196 |", "| 65 and older | 0 |", "| known high blood pressure | 157 |", "| takes heart or pressure medicine | 132 |"),
-    ("305 are women, 311 are 45 or older, and 219 have known high BP", Q3, "| women | 305 |", "| 45 to 64 | 263 |", "| 65 and older | 48 |", "| known high blood pressure | 219 |"),
+    ("People & 2,632 & 342 & 617 & 2,287", WH, "  people: 2632\n", "  people: 342\n", "  people: 617\n", "  people: 2287\n"),
+    ("Age (years) & -- & 46 (9) & 45 (13) & --", WH, "  age, mean (SD): 46 (9)\n  women: 49%\n  body mass index, mean (SD): 30.5 (7.2)\n  known high blood pressure: 46%\n  medicine for the heart or blood pressure: 39%"),
+    ("Women & -- & 49% & 49% & -- \\\\ Body mass index & -- & 30.5 (7.2) & 28.6 (6.7) & -- \\\\ Known high BP & -- & 46% & 35% & -- \\\\ Medicine (heart, BP) & -- & 39% & 24% & --", WH,
+     "  age, mean (SD): 45 (13)\n  women: 49%\n  body mass index, mean (SD): 28.6 (6.7)\n  known high blood pressure: 35%\n  medicine for the heart or blood pressure: 24%"),
+    ("Usual SBP (mmHg) & 119 (19) & 127 (15) & 127 (18) & 116 (15) \\\\ Usual DBP (mmHg) & 63 (12) & 78 (10) & 77 (12) & 66 (9) \\\\ SD of SBP in a person & 12.2 & 13.4 & 6.0 & 17.0", WH,
+     "  usual SBP, mean (SD): 119 (19)\n  usual DBP, mean (SD): 63 (12)\n  SD of SBP inside a person, mean: 12.2\n  own readings, mean: 9.7", "  usual SBP, mean (SD): 127 (15)\n  usual DBP, mean (SD): 78 (10)\n  SD of SBP inside a person, mean: 13.4\n  own readings, mean: 4.4",
+     "  usual SBP, mean (SD): 127 (18)\n  usual DBP, mean (SD): 77 (12)\n  SD of SBP inside a person, mean: 6.0\n  own readings, mean: 0", "  usual SBP, mean (SD): 116 (15)\n  usual DBP, mean (SD): 66 (9)\n  SD of SBP inside a person, mean: 17.0\n  own readings, mean: 8.3"),
+    ("Judged readings, median & 26 & 35 & 18 & 41 \\\\ Own readings, mean & 9.7 & 4.4 & 0 & 8.3", WH, "  judged readings: 66861\n  per person, median: 26", "  judged readings: 11158\n  per person, median: 35", "  judged readings: 9422\n  per person, median: 18", "  judged readings: 114170\n  per person, median: 41"),
     ("(49 of 617 in question 3)", Q3, "| skin tone 4 to 7 (dark) | 49 |"),
 ]
 

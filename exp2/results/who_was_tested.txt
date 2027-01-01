@@ -1,0 +1,60 @@
+commit d72200a; 76_who_was_tested.py d7854b341d15; exp2method.py 6e8314fa6b15; exp2raw.py 81416af91af8; exp2lib.py 35a39ce47332
+Locked people, described after the answers were known. Totals only.
+
+Question 1: Boston, intensive care
+  people: 2632
+  judged readings: 66861
+  per person, median: 26
+  hours from the first to the last reading, median: 15.0
+  minutes between two readings, median: 28
+  usual SBP, mean (SD): 119 (19)
+  usual DBP, mean (SD): 63 (12)
+  SD of SBP inside a person, mean: 12.2
+  own readings, mean: 9.7
+  own readings, median: 10
+
+Question 2: Aurora-BP, 24 hours
+  people: 342
+  judged readings: 11158
+  per person, median: 35
+  hours from the first to the last reading, median: 26.6
+  minutes between two readings, median: 30
+  usual SBP, mean (SD): 127 (15)
+  usual DBP, mean (SD): 78 (10)
+  SD of SBP inside a person, mean: 13.4
+  own readings, mean: 4.4
+  own readings, median: 5
+  age, mean (SD): 46 (9)
+  women: 49%
+  body mass index, mean (SD): 30.5 (7.2)
+  known high blood pressure: 46%
+  medicine for the heart or blood pressure: 39%
+
+Question 3: Aurora-BP, two visits, at rest
+  people: 617
+  judged readings: 9422
+  per person, median: 18
+  hours from the first to the last reading, median: 28.2
+  minutes between two readings, median: 2
+  usual SBP, mean (SD): 127 (18)
+  usual DBP, mean (SD): 77 (12)
+  SD of SBP inside a person, mean: 6.0
+  own readings, mean: 0
+  own readings, median: 0
+  age, mean (SD): 45 (13)
+  women: 49%
+  body mass index, mean (SD): 28.6 (6.7)
+  known high blood pressure: 35%
+  medicine for the heart or blood pressure: 24%
+
+Supporting: Seoul, surgery
+  people: 2287
+  judged readings: 114170
+  per person, median: 41
+  hours from the first to the last reading, median: 1.7
+  minutes between two readings, median: 2
+  usual SBP, mean (SD): 116 (15)
+  usual DBP, mean (SD): 66 (9)
+  SD of SBP inside a person, mean: 17.0
+  own readings, mean: 8.3
+  own readings, median: 7

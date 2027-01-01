@@ -941,6 +941,12 @@ I went through the list of supporting results in the registration (answer 24) an
 - The paper needs a short description of the locked people (TRIPOD+AI asks for it). `76_who_was_tested.py` reads the stored files of the locked runs and prints totals: number of readings, usual pressure, spread inside a person, own readings, and for Aurora-BP age, sex, body size, known high blood pressure and medicine. **It calculates no error and compares nothing**, so it cannot change an answer.
 - `75_check_paper_numbers.py` is new: it checks every number of the result sections of the paper against the printed log of its run (57 sentences and table rows so far, all agree).
 
+## 2027-01-01, 11:00 IST: who was tested, and the results in the paper
+
+- `76_who_was_tested.py` (`ra-tta-exp2-who-was-tested` v1, [results/who_was_tested.txt](results/who_was_tested.txt)): question 1: 2,632 patients, usual pressure 119/63 mmHg, 9.7 own readings; question 2: 342 people, 46 years (SD 9), 49% women, 46% with known high blood pressure, usual pressure 127/78 mmHg, 4.4 own readings; question 3: 617 people, 45 years (SD 13), 49% women, 127/77 mmHg; surgery: 2,287 patients, 116/66 mmHg, readings 2 minutes apart.
+- **The paper holds all three answers, the supporting results and the deviation.** IEEE form, 8 pages with the references. It replaces the draft of 13 pages, which had no locked results (it stays in the history of git). Open: the surgery group, and the places of the authors.
+- One more total is in the paper because reviewers will ask for it: 62% (intensive care) and 60% (worn sensor) of the estimates are within 10 mmHg of the cuff. The common standard for new cuff devices asks for 85% (AAMI/ESH/ISO, read in full, doi 10.1097/HJH.0000000000001634). The last reading kept has 60 and 51%.
+
 ## Notes on data care
 
 - The log of `ra-tta-exp2-count` v1 (private) shows the first cuff values of three VitalDB patients **already used**, printed to learn the file
