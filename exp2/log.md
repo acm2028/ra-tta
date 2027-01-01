@@ -891,7 +891,29 @@ I went through the list of supporting results in the registration (answer 24) an
 - The 90% range holds 91.9% of the readings (half width 23 mmHg). A number would be shown at 67% of the moments; 0.5% of the shown numbers are followed by a reading below 90.
 - Without any own reading (supporting, no rule): the error of the person's average in daily life is 10.29 against 10.80 mmHg for the simple guess (-0.51, -0.69 to -0.32). On the development people it was -0.17 (-0.37 to 0.03), in question 3 -0.17 at rest. So the pulse of a stranger says something, but little.
 - Groups: the gain over the best simple rule is above 0 for women and men, both age groups, with and without known high blood pressure or medicine. Skin tone is known for 96 people; 20 of them have dark skin (+0.84, -0.11 to +2.01), too few for a statement.
-- Supporting runs started at 09:53: the comparison methods (`ra-tta-exp2-rivals-locked`, 65, graphics card) and arm position and steps (`ra-tta-exp2-steps-locked`, 67), both as registered.
+- Supporting runs started at 09:52: the comparison methods (`ra-tta-exp2-rivals-locked`, 65, graphics card) and arm position and steps (`ra-tta-exp2-steps-locked`, 67), both as registered.
+
+## 2027-01-01, 10:08 IST: question 1 is answered: YES, at every level. With this all three main answers are known
+
+`64_judge_boston.py`, `ra-tta-exp2-boston-judge-locked` v1, 25 minutes, [results/locked_question_1.txt](results/locked_question_1.txt). Run once; it will not be run again.
+
+- 2,682 never-used intensive care patients count; the first 50 of the drawn order teach, **2,632 are judged**: 66,861 judged readings, 9.7 own readings per person. Every estimate was stored before the first error (`9515f2c9...`).
+
+| rule (systolic, one value per person) | result | asked for | |
+|---|---|---|---|
+| 1 against the best simple rule, mean of the last three | 10.20 against 11.19 mmHg: -0.99 (98.333% interval -1.08 to -0.90) | below 0 | yes |
+| 2 against the last reading kept | 10.20 against 11.62 mmHg: -1.42 (-1.51 to -1.33) | at most -0.5 | yes |
+| 3 people more than 2 mmHg worse than with the last reading kept | 1.7%, by chance alone 5.6% | at most 5 points above chance | yes |
+
+- **With Holm's correction over the three questions: question 1 YES, question 2 YES, question 3 YES** ([results/three_answers.txt](results/three_answers.txt), `74_three_answers.py`). Question 3 is a yes without practical value (0.17 mmHg).
+- **What the pulse adds in intensive care: 0.24 mmHg** (0.21 to 0.27), half of what it adds on the forearm. Without an own reading the pulse helps nothing here: the error of the person's average SBP is even higher than with the average of the place (+0.20, +0.12 to +0.28); DBP -0.68.
+- **The 50 volunteers of the place matter most:** with the numbers of the surgery patients instead, the error is 10.86 mmHg and 15.7% of the people get worse. With 10 volunteers 10.51, with 25 10.25.
+- **The averages hide the harm:** the linear mixed model has 11.04 mmHg, and 17.5% of the people get worse; the own average pulled to the start level 11.30 and 19.4%. One expert instead of 120 has the same average error (10.19), but 3.2% instead of 1.7% get worse.
+- The personal weights bring 0.03 mmHg, the 12 keep experts cost 0.03. Both are as good as nothing.
+- The 90% range holds 92.0% of the readings (half width 24 mmHg). With one own reading it is 35 mmHg wide to each side, so the device shows no number at all then; on the schedule it shows one at 35% of the moments. **It is no alarm:** 20% of the real falls below 90 came while a number was shown.
+- The arterial line as a second judge (128 people, the same stored estimates): method 16.91 mmHg, last reading kept 17.78, the cuff reading of the same moment 15.19.
+- Arm position and steps of the locked people of question 2 are read (`ra-tta-exp2-steps-locked` v1, 12 min, [results/locked_steps.txt](results/locked_steps.txt)): there for 94% of the readings of daily life.
+- After the three answers the judge of the surgery group was started (`ra-tta-exp2-seoul-judge-locked` v1, 10:09 IST), as registered.
 
 ## Notes on data care
 
