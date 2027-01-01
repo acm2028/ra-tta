@@ -161,6 +161,7 @@ After the answers (exploratory, not registered; the rules of each stand in [log.
 |---|---|---|---|
 | `ra-tta-exp2-check-results` v1 | `78_check_results.py`: all locked results a second time with separate code written from the formulas of the paper; harm by chance counted in three ways | the same people | 12 min |
 | `ra-tta-exp2-other-volunteers` v1 | `81_other_volunteers.py`: twenty other random groups of 50 volunteers for each question; questions 1 and 2 hold in all of them, question 3 in 9 | the same people | 68 min |
+| `ra-tta-exp2-how-many-volunteers` v1 | `84_how_many_volunteers.py`: question 3 with 50, 100, 200 and 300 volunteers, and the gain in daily life before any own reading with other volunteers | the same people | |
 | `ra-tta-exp2-frozen-numbers` v1 | `82_frozen_numbers.py`: the 14 numbers of every place, the start level and the range in plain units, for the supplement | no people | 1 min |
 | `ra-tta-exp2-boston-windows-used`, `-locked-1`, `-locked-2` | `77_boston_windows.py`: the pulse windows of the intensive care patients, read again from PhysioNet; every time, pressure and network value must be the stored one | 399 development patients, 2,682 locked | about 8 h |
 | `ra-tta-exp2-boston-networks` (two graphics cards) | `79_boston_networks.py`: what the two comparison methods that change the network need | the same | |
