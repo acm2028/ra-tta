@@ -865,11 +865,33 @@ I went through the list of supporting results in the registration (answer 24) an
 - The student writes at 09:37 IST: "update submitted" (text: `registration-update-1.txt`), and that the guide said yes to opening the closed data on **31 December 2026**. Both conditions of the plan are met.
 - **Question 2 runs now, once:** the registered script 61 with `72_take_out_lines_without_time.py` in front of it. It must give again the fingerprint of all estimates, `db4202ab...`, and of the teaching and judging readings, `b10d774a...`, which were written down at 01:18 IST, before any error existed.
 
-## 2027-01-01, 09:42 IST: all Boston patients are read, questions 1 and 2 are running
+## 2027-01-01, 09:40 IST: all Boston patients are read, questions 1 and 2 are running
 
 - Boston part 4 (`ra-tta-exp2-boston-locked-4` v1, 1 h 21 min, `results/locked_boston_data_4.txt`): 2,151 people asked for, **617 count** with 16,351 cuff readings (median 27 each), 89% with a usable pulse just before, 31 people with an arterial line at three or more readings.
 - **All four parts: 8,607 never-used people asked for, 2,682 count, 70,886 cuff readings, 132 people with an arterial line.** The first 50 of the drawn order who count teach, 2,632 are judged.
-- **Question 2** runs since 09:39 (`ra-tta-exp2-question-2-locked` v3, text compared with the packed file). **Question 1** runs since 09:41 (`ra-tta-exp2-boston-judge-locked` v1). Each once.
+- **Question 2** runs since 09:38 (`ra-tta-exp2-question-2-locked` v3, text compared with the packed file). **Question 1** runs since 09:39 (`ra-tta-exp2-boston-judge-locked` v1). Each once.
+
+## 2027-01-01, 09:51 IST: question 2 is answered: YES, at every level of the interval
+
+`61_locked_24_hours.py` with `72_take_out_lines_without_time.py` in front of it, `ra-tta-exp2-question-2-locked` v3, 12 minutes, [results/locked_question_2.txt](results/locked_question_2.txt). Run once; it will not be run again.
+
+- **Both fingerprints that were written down before any error existed came out again:** all estimates `db4202ab...`, teaching and judging readings `b10d774a...`.
+- 348 locked people, **342 judged** (at least 8 valid readings in daily life), 11,158 judged readings, median 35 per person, about four own readings in 24 hours, 92.1% of the moments with a readable pulse.
+
+| rule (systolic, one value per person) | result | asked for | |
+|---|---|---|---|
+| 1 against the best simple rule, own average and time of day | 10.31 against 11.13 mmHg: -0.82 (98.333% interval -1.08 to -0.56) | below 0 | yes |
+| 2 against the last reading kept | 10.31 against 13.43 mmHg: -3.12 (-3.61 to -2.66) | at most -0.5 | yes |
+| 3 people more than 2 mmHg worse than with the last reading kept | 4.4%, by chance alone 10.8% | at most 5 points above chance | yes |
+
+- **Close to the development result** (9.96 against 11.03 and 13.51 mmHg, 5.0%). The gain over the best simple rule is a little smaller: 0.82 instead of 1.07 mmHg.
+- Diastolic: 7.23 against 7.96 (best simple rule) and 9.81 mmHg (last kept).
+- **What the pulse adds: 0.54 mmHg.** The same method without the pulse has 10.85 mmHg.
+- Night (0 to 6 h): 11.52 against 12.86 and 20.08 mmHg. With one own reading at the start: 11.57 against 12.62 and 13.67.
+- The 90% range holds 91.9% of the readings (half width 23 mmHg). A number would be shown at 67% of the moments; 0.5% of the shown numbers are followed by a reading below 90.
+- Without any own reading (supporting, no rule): the error of the person's average in daily life is 10.29 against 10.80 mmHg for the simple guess (-0.51, -0.69 to -0.32). On the development people it was -0.17 (-0.37 to 0.03), in question 3 -0.17 at rest. So the pulse of a stranger says something, but little.
+- Groups: the gain over the best simple rule is above 0 for women and men, both age groups, with and without known high blood pressure or medicine. Skin tone is known for 96 people; 20 of them have dark skin (+0.84, -0.11 to +2.01), too few for a statement.
+- Supporting runs started at 09:53: the comparison methods (`ra-tta-exp2-rivals-locked`, 65, graphics card) and arm position and steps (`ra-tta-exp2-steps-locked`, 67), both as registered.
 
 ## Notes on data care
 

@@ -1,0 +1,156 @@
+commit deb2071; 61_locked_24_hours.py fd7c1af0db22; before it 72_take_out_lines_without_time.py dfbc4a5b1e40; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2net.py 7c16d4c89bb5; exp2raw.py 81416af91af8; exp2report.py a5af4c3deccf; exp2lib.py 35a39ce47332; EXP2_WHO=locked; EXP2_REGISTERED=https://osf.io/8yprc; EXP2_SECOND_YES=2026-12-31 guide (told by the student), 2027-01-01 student; EXP2_FROZEN_SHA=7c6e18073f22bfbb4f05c0cca269558aaae3bf04c3f316f1bf760cfe30ba90bc; EXP2_NETWORKS_SHA=fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f
+measurement table: 27628 lines kept, 5 lines without a time stamp taken out
+MAIN QUESTION 2 (plan, sections 2, 6 and 11). "Yes" needs all three, systolic, one value per person:
+1 a lower error than the best simple rule, 'own average and time of day', with an interval below 0;
+2 an error at least 0.5 mmHg lower than with the last reading kept, with an interval below 0;
+3 people who get more than 2 mmHg worse than with the last reading kept: at most 5 points more than chance alone would give.
+Judged are all people with at least 8 valid readings in daily life. The level of the interval (98.333, 97.5 or 95%) follows from Holm's correction over the three main questions.
+
+Aurora-BP, 24 hours, locked people: opened once. Registration: https://osf.io/8yprc. Second yes: 2026-12-31 guide (told by the student), 2027-01-01 student.
+people: 348, list a5eb4b8ee2a49675e2041a40e0f8a55bb2d930a6006db702136ecbdd407eeee1
+frozen numbers 7c6e18073f22bfbb4f05c0cca269558aaae3bf04c3f316f1bf760cfe30ba90bc
+final networks fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f
+[ 469 s] 348 people, 348 with a stream, 342 with at least 8 valid readings in daily life (they are judged); readings in daily life 11189, per judged person median 35; with a readable pulse 92.1%
+fingerprint of the teaching and judging readings: schedule b10d774a4a4275c2a1e606b16c0d4a532cc44006ff5fc915f30ddf949f845212; 1 at the start 945152fd56f76a892f475d08fa4f35063c5994edf9c8a616888aad7a6bfaa788; 2 at the start 35eabc96e53a433a9925a80435e6ab7fb336b93b6d07ccf13163794865f83556; 3 at the start 88a3f3c4f562553c90a691224c8afdc4138d10c41cbfcfa3d2fac2a1a0dacb26; 5 at the start dd67063c30a40d80305ed93dd4e47debbc77ac6a8fb66896c454e0ae253c0141; no own reading e3082fd96951f4bcb7e31aaf068e314d2ecc689a3ff6b37ed6765bb3bf813c9e
+every estimate is stored before the first error is calculated: db4202abbdf26fd0b69548022b315d22de31a593810140fdca06a0ada34d2af9
+
+MAIN QUESTION 2, 342 people
+  against 'own average and time of day': 10.31 against 11.13 mmHg; 95% interval -0.82 (-1.03 to -0.60); 97.5% interval -0.82 (-1.06 to -0.58); 98.333% interval -0.82 (-1.08 to -0.56); asked for: mean below 0 and interval below 0
+  against the last reading kept: 10.31 against 13.43 mmHg; 95% interval -3.12 (-3.51 to -2.75); 97.5% interval -3.12 (-3.57 to -2.70); 98.333% interval -3.12 (-3.61 to -2.66); asked for: mean at most -0.5 and interval below 0
+  people more than 2 mmHg worse than with the last reading kept (SBP): 4.4%, by chance alone 10.8%; asked for: at most 5 points above chance
+  all three rules at 95%: YES
+  all three rules at 97.5%: YES
+  all three rules at 98.333%: YES
+
+342 people judged on the schedule, 11158 readings
+
+SBP: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)
+| own readings | people | the method | last reading kept | mean of the last three | own average | own average and time of day | simple guess |
+|---|---|---|---|---|---|---|---|
+| schedule | 342 | 10.31 | 13.43 (+3.12 (+2.75 to +3.51)) | 12.27 (+1.97 (+1.67 to +2.25)) | 12.21 (+1.91 (+1.62 to +2.19)) | 11.13 (+0.82 (+0.60 to +1.03)) | 14.37 (+4.07 (+3.54 to +4.64)) |
+| 1 at the start | 342 | 11.57 | 13.67 (+2.10 (+1.63 to +2.55)) | 13.67 (+2.10 (+1.63 to +2.55)) | 13.67 (+2.10 (+1.63 to +2.55)) | 12.62 (+1.05 (+0.62 to +1.47)) | 14.42 (+2.85 (+2.40 to +3.32)) |
+| 2 at the start | 342 | 11.29 | 15.83 (+4.55 (+3.89 to +5.22)) | 13.75 (+2.46 (+2.04 to +2.88)) | 13.75 (+2.46 (+2.04 to +2.88)) | 12.26 (+0.98 (+0.66 to +1.29)) | 14.42 (+3.13 (+2.61 to +3.67)) |
+| 3 at the start | 342 | 10.85 | 14.90 (+4.05 (+3.50 to +4.64)) | 13.32 (+2.47 (+2.09 to +2.86)) | 13.32 (+2.47 (+2.09 to +2.86)) | 11.73 (+0.88 (+0.61 to +1.15)) | 14.42 (+3.57 (+3.01 to +4.14)) |
+| 5 at the start | 342 | 10.59 | 14.69 (+4.10 (+3.54 to +4.68)) | 13.33 (+2.74 (+2.28 to +3.21)) | 12.85 (+2.25 (+1.85 to +2.66)) | 11.30 (+0.71 (+0.44 to +0.96)) | 14.42 (+3.83 (+3.28 to +4.40)) |
+| no own reading | 342 | 13.60 | - | - | - | - | 14.42 (+0.82 (+0.67 to +0.97)) |
+
+DBP: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)
+| own readings | people | the method | last reading kept | mean of the last three | own average | own average and time of day | simple guess |
+|---|---|---|---|---|---|---|---|
+| schedule | 342 | 7.23 | 9.81 (+2.57 (+2.32 to +2.82)) | 9.26 (+2.03 (+1.79 to +2.27)) | 9.15 (+1.92 (+1.69 to +2.16)) | 7.96 (+0.73 (+0.58 to +0.88)) | 10.14 (+2.91 (+2.54 to +3.30)) |
+| 1 at the start | 342 | 8.05 | 11.25 (+3.20 (+2.71 to +3.69)) | 11.25 (+3.20 (+2.71 to +3.69)) | 11.25 (+3.20 (+2.71 to +3.69)) | 9.22 (+1.17 (+0.83 to +1.51)) | 10.22 (+2.18 (+1.88 to +2.49)) |
+| 2 at the start | 342 | 7.79 | 11.45 (+3.66 (+3.20 to +4.14)) | 10.86 (+3.07 (+2.70 to +3.46)) | 10.86 (+3.07 (+2.70 to +3.46)) | 8.77 (+0.98 (+0.75 to +1.22)) | 10.22 (+2.44 (+2.07 to +2.81)) |
+| 3 at the start | 342 | 7.55 | 10.98 (+3.43 (+3.00 to +3.89)) | 10.37 (+2.82 (+2.46 to +3.19)) | 10.37 (+2.82 (+2.46 to +3.19)) | 8.46 (+0.91 (+0.70 to +1.13)) | 10.22 (+2.67 (+2.29 to +3.07)) |
+| 5 at the start | 342 | 7.35 | 10.37 (+3.02 (+2.66 to +3.38)) | 9.67 (+2.32 (+2.00 to +2.64)) | 9.67 (+2.32 (+2.00 to +2.64)) | 8.05 (+0.70 (+0.52 to +0.89)) | 10.22 (+2.87 (+2.50 to +3.27)) |
+| no own reading | 342 | 9.26 | - | - | - | - | 10.22 (+0.96 (+0.81 to +1.12)) |
+
+Without an own reading: error of the person's average in mmHg
+  SBP, 342 people: method 10.29, simple guess 10.80: -0.51 (-0.69 to -0.32)
+  DBP, 342 people: method 6.63, simple guess 7.39: -0.75 (-0.97 to -0.54)
+
+SBP: share of readings inside the 90% range, and half width in mmHg
+| group | people | before the repair | after |
+|---|---|---|---|
+| schedule | 342 | 88.8%, 21 | 91.9%, 23 |
+| 1 at the start | 342 | 88.9%, 23 | 91.3%, 25 |
+| 2 at the start | 342 | 89.1%, 23 | 91.3%, 24 |
+| 3 at the start | 342 | 89.6%, 23 | 90.6%, 23 |
+| 5 at the start | 342 | 90.3%, 22 | 91.0%, 23 |
+| no own reading | 342 | 86.1%, 25 | 89.5%, 27 |
+| last own reading under 1 h | 338 | 90.3%, 18 | 93.7%, 21 |
+| last own reading 1 to 2 h | 342 | 89.7%, 20 | 92.7%, 22 |
+| last own reading 2 to 4 h | 342 | 88.9%, 21 | 91.6%, 24 |
+| last own reading 4 to 8 h | 342 | 88.6%, 22 | 91.1%, 24 |
+| last own reading over 8 h | 337 | 89.9%, 23 | 91.0%, 24 |
+| moments without a pulse (schedule) | 198 | 85.1%, 21 | 87.9%, 24 |
+
+DBP: share of readings inside the 90% range, and half width in mmHg
+| group | people | before the repair | after |
+|---|---|---|---|
+| schedule | 342 | 90.8%, 16 | 92.8%, 17 |
+| 1 at the start | 342 | 90.7%, 17 | 91.9%, 18 |
+| 2 at the start | 342 | 90.8%, 17 | 93.6%, 19 |
+| 3 at the start | 342 | 91.2%, 17 | 94.3%, 19 |
+| 5 at the start | 342 | 90.4%, 16 | 93.3%, 18 |
+| no own reading | 342 | 88.9%, 18 | 92.4%, 21 |
+| last own reading under 1 h | 338 | 91.3%, 13 | 92.4%, 14 |
+| last own reading 1 to 2 h | 342 | 91.6%, 15 | 92.7%, 16 |
+| last own reading 2 to 4 h | 342 | 91.6%, 16 | 93.4%, 17 |
+| last own reading 4 to 8 h | 342 | 90.1%, 17 | 92.2%, 18 |
+| last own reading over 8 h | 337 | 90.6%, 17 | 93.6%, 19 |
+| moments without a pulse (schedule) | 198 | 89.5%, 16 | 92.5%, 17 |
+
+What the device shows (SBP), and low pressure (below 90)
+| schedule | rule | moments with a number | numbers followed by a reading below 90 | low readings while a number was shown | real falls while a number was shown | needless requests because of low pressure | error at the numbers shown |
+|---|---|---|---|---|---|---|---|
+| schedule | no rule | 100% | 2.4% of 11158 | 100% of 264 | 100% of 209 | - | 10.2, last kept 13.4 |
+| schedule | lower end 90 or higher | 82% | 0.5% of 9013 | 18% of 264 | 23% of 209 | 90% of 2145 | 10.4, last kept 13.0 |
+| schedule | and at most 25 to each side | 67% | 0.5% of 7365 | 15% of 264 | 19% of 209 | 90% of 2145 | 9.8, last kept 11.5 |
+| 1 at the start | no rule | 100% | 2.6% of 9790 | 100% of 257 | 100% of 214 | - | 11.5, last kept 13.6 |
+| 1 at the start | lower end 90 or higher | 81% | 0.9% of 7816 | 26% of 257 | 30% of 214 | 90% of 1974 | 11.9, last kept 13.3 |
+| 1 at the start | and at most 25 to each side | 55% | 0.8% of 5378 | 17% of 257 | 20% of 214 | 90% of 1974 | 11.1, last kept 12.1 |
+| 3 at the start | no rule | 100% | 2.6% of 9790 | 100% of 257 | 100% of 234 | - | 10.7, last kept 14.8 |
+| 3 at the start | lower end 90 or higher | 83% | 0.7% of 8046 | 21% of 257 | 23% of 234 | 88% of 1744 | 11.0, last kept 14.3 |
+| 3 at the start | and at most 25 to each side | 66% | 0.6% of 6419 | 16% of 257 | 17% of 234 | 88% of 1744 | 10.4, last kept 12.8 |
+
+People who get worse than with the last reading kept, by more than a limit (SBP, schedule): share, and what chance alone gives
+|  | 1 mmHg | 2 mmHg | 3 mmHg | 5 mmHg | 10 mmHg |
+|---|---|---|---|---|---|
+| the method | 7.6%, 25.9% | 4.4%, 11.0% | 1.5%, 4.3% | 0.6%, 0.8% | 0.0%, 0.1% |
+| mean of the last three | 17.0%, 17.6% | 7.3%, 5.9% | 3.2%, 2.0% | 0.3%, 0.3% | 0.0%, 0.0% |
+| own average | 15.5%, 17.8% | 6.7%, 6.0% | 2.6%, 2.1% | 0.0%, 0.3% | 0.0%, 0.0% |
+| own average and time of day | 14.9%, 25.8% | 9.9%, 11.0% | 4.4%, 4.4% | 0.3%, 0.7% | 0.0%, 0.0% |
+
+By the age of the last own reading (SBP): mean error, one value per person
+| own readings | age | people | the method | last reading kept | own average and time of day |
+|---|---|---|---|---|---|
+| schedule | under 1 h | 337 | 8.70 | 9.89 (+1.18 (+0.88 to +1.49)) | 9.64 (+0.93 (+0.62 to +1.24)) |
+| schedule | 1 to 2 h | 341 | 9.44 | 10.94 (+1.50 (+1.15 to +1.86)) | 10.03 (+0.59 (+0.32 to +0.88)) |
+| schedule | 2 to 4 h | 342 | 10.41 | 12.52 (+2.12 (+1.75 to +2.48)) | 11.00 (+0.60 (+0.32 to +0.87)) |
+| schedule | 4 to 8 h | 342 | 11.46 | 15.85 (+4.39 (+3.69 to +5.13)) | 12.46 (+1.00 (+0.63 to +1.38)) |
+| schedule | over 8 h | 329 | 11.19 | 18.53 (+7.34 (+6.18 to +8.50)) | 12.56 (+1.37 (+0.93 to +1.80)) |
+| 1 at the start | 2 to 4 h | 261 | 11.42 | 11.69 (+0.27 (-0.49 to +0.97)) | 11.77 (+0.35 (-0.42 to +1.06)) |
+| 1 at the start | 4 to 8 h | 335 | 11.52 | 12.77 (+1.25 (+0.71 to +1.79)) | 12.71 (+1.19 (+0.65 to +1.73)) |
+| 1 at the start | over 8 h | 337 | 11.58 | 14.09 (+2.51 (+1.98 to +3.06)) | 12.63 (+1.05 (+0.61 to +1.53)) |
+
+Day and night, schedule (SBP)
+|  | people | the method | last reading kept | own average and time of day |
+|---|---|---|---|---|
+| day, 8 to 22 h | 342 | 9.93 | 11.90 (+1.98 (+1.70 to +2.26)) | 10.60 (+0.67 (+0.45 to +0.89)) |
+| night, 0 to 6 h | 296 | 11.52 | 20.08 (+8.56 (+7.17 to +9.94)) | 12.86 (+1.33 (+0.88 to +1.78)) |
+| early morning, 6 to 8 h | 280 | 11.67 | 18.30 (+6.64 (+5.26 to +8.04)) | 12.96 (+1.29 (+0.70 to +1.88)) |
+
+Over all readings, not a validation: mean and spread (SD) of the difference, share within 5 / 10 / 15 mmHg, and spread of the person's average difference
+| own readings |  |  | mean, SD | within | SD of the averages |
+|---|---|---|---|---|---|
+| schedule | the method | SBP | -0.4, 13.3 | 33% / 60% / 77% | 5.7 |
+| schedule | the method | DBP | -0.3, 9.2 | 45% / 75% / 90% | 3.9 |
+| schedule | last reading kept | SBP | +1.8, 17.6 | 28% / 51% / 67% | 5.8 |
+| schedule | last reading kept | DBP | +2.4, 12.7 | 39% / 64% / 79% | 4.0 |
+| schedule | own average and time of day | SBP | -0.6, 14.3 | 30% / 56% / 74% | 6.6 |
+| schedule | own average and time of day | DBP | -0.0, 10.2 | 41% / 71% / 87% | 4.5 |
+| 1 at the start | the method | SBP | -0.3, 14.8 | 28% / 53% / 71% | 9.6 |
+| 1 at the start | the method | DBP | -0.1, 10.3 | 40% / 69% / 86% | 6.3 |
+| 1 at the start | last reading kept | SBP | +2.5, 17.5 | 27% / 48% / 65% | 11.0 |
+| 1 at the start | last reading kept | DBP | +7.3, 12.8 | 34% / 58% / 74% | 7.9 |
+| 1 at the start | own average and time of day | SBP | -0.1, 16.3 | 27% / 50% / 68% | 11.0 |
+| 1 at the start | own average and time of day | DBP | +0.8, 11.8 | 36% / 64% / 81% | 7.9 |
+
+Groups of people, schedule (SBP): shown, without claims
+| group | people | the method | last reading kept | own average and time of day |
+|---|---|---|---|---|
+| women | 168 | 10.06 | 13.59 (+3.53 (+2.99 to +4.12)) | 11.07 (+1.01 (+0.75 to +1.28)) |
+| men | 174 | 10.54 | 13.28 (+2.73 (+2.23 to +3.23)) | 11.18 (+0.64 (+0.30 to +0.96)) |
+| age under 45 | 146 | 9.72 | 12.97 (+3.26 (+2.62 to +3.94)) | 10.50 (+0.78 (+0.45 to +1.12)) |
+| 45 to 64 | 196 | 10.74 | 13.77 (+3.02 (+2.58 to +3.47)) | 11.60 (+0.85 (+0.57 to +1.13)) |
+| 65 and older | 0 | too few people |  |  |
+| known high blood pressure | 157 | 11.17 | 14.14 (+2.97 (+2.43 to +3.54)) | 11.87 (+0.70 (+0.36 to +1.03)) |
+| none known | 185 | 9.57 | 12.82 (+3.25 (+2.73 to +3.79)) | 10.50 (+0.93 (+0.65 to +1.20)) |
+| takes heart or pressure medicine | 132 | 11.20 | 13.94 (+2.74 (+2.20 to +3.30)) | 11.94 (+0.75 (+0.38 to +1.09)) |
+| takes none | 210 | 9.75 | 13.11 (+3.36 (+2.85 to +3.88)) | 10.62 (+0.87 (+0.60 to +1.14)) |
+| skin tone 1 to 3 (light) | 76 | 10.07 | 13.62 (+3.55 (+2.69 to +4.50)) | 11.13 (+1.06 (+0.64 to +1.51)) |
+| skin tone 4 to 7 (dark) | 20 | 10.70 | 13.32 (+2.61 (+1.20 to +4.01)) | 11.55 (+0.84 (-0.11 to +2.01)) |
+
+The three training runs one by one, SBP on the schedule: run 1 10.34; run 2 10.35; run 3 10.38 mmHg
+The same method without the pulse signal: 10.85 mmHg
+[ 720 s] DONE
