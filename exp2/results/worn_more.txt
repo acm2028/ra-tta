@@ -1,0 +1,25 @@
+commit 1198290; 38_motion_and_windows.py 5bb94bcbe104; exp2method.py ec21e74378eb
+  3000 of 8994 recordings, 31 s
+  6000 of 8994 recordings, 59 s
+motion sensor: 2728 of 9151 readings of 194 people (8994 have a recording); length of gravity 1.00 (median)
+  print("time of the recording relative to the time of the cuff reading in the table, daily life, median (10% to 90%): " + "; ".join(f"{n} {np.nanmedian(A[life, c]):.1f} s ({np.nanpercentile(A[life, c], 10):.1f} to {np.nanpercentile(A[life, c], 90):.1f})" for n, c in (("start", 7), ("end", 8))))
+  return _nanquantile_unchecked(
+time of the recording relative to the time of the cuff reading in the table, daily life, median (10% to 90%): start nan s (nan to nan); end nan s (nan to nan)
+
+Does the direction of gravity make sense? Averages over people
+| reading | people | gravity x | y | z | movement (log) | turn (degrees) | SBP | DBP |
+|---|---|---|---|---|---|---|---|---|
+| Sitting arm down | 193 | -0.31 | +0.69 | +0.36 | -5.59 | 2 | 131 | 86 |
+| Sitting arm lap | 194 | -0.67 | +0.41 | -0.43 | -5.61 | 2 | 128 | 85 |
+| Sitting arm up | 194 | +0.07 | -0.15 | +0.94 | -5.01 | 3 | 130 | 87 |
+| Supine 1 | 193 | -0.39 | -0.08 | +0.84 | -5.80 | 1 | 126 | 78 |
+| Supine 2 | 194 | -0.38 | -0.08 | +0.83 | -5.69 | 1 | 124 | 77 |
+| Standing arm down | 192 | -0.26 | +0.75 | +0.25 | -5.40 | 1 | 130 | 86 |
+| Standing arm up | 192 | +0.11 | -0.14 | +0.94 | -4.91 | 3 | 131 | 87 |
+| Walking | 190 | -0.37 | +0.67 | +0.36 | -5.38 | 2 | 143 | 86 |
+| Running | 187 | -0.36 | +0.64 | +0.38 | -5.13 | 3 | 159 | 87 |
+| Cool down 1 | 192 | -0.38 | +0.66 | +0.36 | -5.38 | 2 | 136 | 85 |
+| Cool down 2 | 192 | -0.38 | +0.66 | +0.36 | -5.46 | 2 | 133 | 86 |
+
+windows: 16320 readable 10-s pulse windows of 200 people, 97% of them clean; saved 36 MB
+DONE 102 s

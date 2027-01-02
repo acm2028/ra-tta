@@ -1,0 +1,48 @@
+commit 6236852; 78_check_results.py 8dd83661881f; exp2method.py 6e8314fa6b15; exp2lib.py 35a39ce47332
+[  116 s] QUESTION 1, intensive care, SBP: 2632 of 2632 people, 69493 moments calculated again from the formulas of the paper; largest difference from the stored estimate 5.6e-07 mmHg, from the half width 8.9e-07 mmHg: THE SAME
+[  205 s] QUESTION 1, intensive care, DBP: 2632 of 2632 people, 69493 moments calculated again from the formulas of the paper; largest difference from the stored estimate 6.4e-07 mmHg, from the half width 1.4e-06 mmHg: THE SAME
+
+QUESTION 1, intensive care: 2632 people, 66861 judged readings, 9.7 own readings per person
+  against 'mean of the last three': 10.20 against 11.19; 98.333% interval -0.99 (-1.08 to -0.90), by the formula of the normal curve (-1.08 to -0.90); median gain 0.70; lower error in 71% of the people
+  against 'last reading kept': 10.20 against 11.62; 98.333% interval -1.42 (-1.51 to -1.33), by the formula of the normal curve (-1.50 to -1.33); median gain 1.19; lower error in 82% of the people
+  more than 1 mmHg worse than with the last reading kept: 5.1% (4.3 to 6.0); by chance alone, if single readings change places 17.2%, blocks between two own readings 24.1%, whole people 29.7%
+  more than 2 mmHg worse than with the last reading kept: 1.7% (1.2 to 2.2); by chance alone, if single readings change places 5.6%, blocks between two own readings 10.4%, whole people 15.8%; more than 2 mmHg better 30.0%; any gain 81.9%
+  more than 3 mmHg worse than with the last reading kept: 0.6% (0.3 to 0.9); by chance alone, if single readings change places 2.0%, blocks between two own readings 4.6%, whole people 8.2%
+  more than 5 mmHg worse than with the last reading kept: 0.0% (0.0 to 0.2); by chance alone, if single readings change places 0.3%, blocks between two own readings 1.0%, whole people 2.2%
+    neighbouring differences inside a person: correlation 0.19
+  more than 2 mmHg worse than with the mean of the last three: 2.6% (2.1 to 3.3); by chance alone, if single readings change places 4.7%, blocks between two own readings 8.5%, whole people 12.2%; more than 2 mmHg better 21.7%; any gain 71.2%
+    neighbouring differences inside a person: correlation 0.21
+  the printed numbers of the locked run: ALL FOUND AGAIN (largest difference 0.00; the bootstrap draws are others)
+[  428 s] SURGERY (supporting), SBP: 250 of 2287 people, 13219 moments calculated again from the formulas of the paper; largest difference from the stored estimate 4.8e-07 mmHg, from the half width 2.7e-07 mmHg: THE SAME
+[  524 s] SURGERY (supporting), DBP: 250 of 2287 people, 13219 moments calculated again from the formulas of the paper; largest difference from the stored estimate 7.2e-07 mmHg, from the half width 4.5e-07 mmHg: THE SAME
+
+SURGERY (supporting): 2287 people, 114170 judged readings, 8.3 own readings per person
+  against 'mean of the last three': 12.24 against 18.12; 98.333% interval -5.88 (-6.14 to -5.63), by the formula of the normal curve (-6.14 to -5.63); median gain 4.72; lower error in 94% of the people
+  against 'last reading kept': 12.24 against 16.69; 98.333% interval -4.45 (-4.66 to -4.24), by the formula of the normal curve (-4.66 to -4.24); median gain 3.65; lower error in 91% of the people
+  more than 1 mmHg worse than with the last reading kept: 4.2% (3.4 to 5.1); by chance alone, if single readings change places 25.0%, blocks between two own readings 36.8%, whole people 43.4%
+  more than 2 mmHg worse than with the last reading kept: 2.4% (1.8 to 3.1); by chance alone, if single readings change places 12.1%, blocks between two own readings 26.4%, whole people 37.0%; more than 2 mmHg better 71.7%; any gain 91.3%
+  more than 3 mmHg worse than with the last reading kept: 1.3% (0.9 to 1.8); by chance alone, if single readings change places 6.3%, blocks between two own readings 18.8%, whole people 30.2%
+  more than 5 mmHg worse than with the last reading kept: 0.3% (0.1 to 0.6); by chance alone, if single readings change places 1.9%, blocks between two own readings 9.7%, whole people 18.0%
+    neighbouring differences inside a person: correlation 0.49
+  more than 2 mmHg worse than with the mean of the last three: 1.4% (1.0 to 2.0); by chance alone, if single readings change places 12.3%, blocks between two own readings 25.9%, whole people 40.9%; more than 2 mmHg better 80.5%; any gain 94.3%
+    neighbouring differences inside a person: correlation 0.53
+  the printed numbers of the locked run: ALL FOUND AGAIN (largest difference 0.01; the bootstrap draws are others)
+[  670 s] QUESTION 2, worn sensor, SBP (the network's values are made again from the windows): 342 of 342 people, 11500 moments calculated again from the formulas of the paper; largest difference from the stored estimate 2.9e-06 mmHg, from the half width 1.4e-06 mmHg: THE SAME
+[  685 s] QUESTION 2, worn sensor, DBP (the network's values are made again from the windows): 342 of 342 people, 11500 moments calculated again from the formulas of the paper; largest difference from the stored estimate 2.4e-06 mmHg, from the half width 1.7e-06 mmHg: THE SAME
+
+QUESTION 2, worn sensor: 342 people, 11158 judged readings, 4.4 own readings per person
+  against 'own average and time of day': 10.31 against 11.13; 98.333% interval -0.82 (-1.08 to -0.56), by the formula of the normal curve (-1.09 to -0.56); median gain 0.62; lower error in 69% of the people
+  against 'last reading kept': 10.31 against 13.43; 98.333% interval -3.12 (-3.60 to -2.67), by the formula of the normal curve (-3.59 to -2.66); median gain 2.68; lower error in 84% of the people
+  more than 1 mmHg worse than with the last reading kept: 7.6% (5.2 to 10.9); by chance alone, if single readings change places 25.4%, blocks between two own readings 37.3%, whole people 39.5%
+  more than 2 mmHg worse than with the last reading kept: 4.4% (2.7 to 7.1); by chance alone, if single readings change places 10.8%, blocks between two own readings 27.1%, whole people 31.9%; more than 2 mmHg better 59.4%; any gain 84.2%
+  more than 3 mmHg worse than with the last reading kept: 1.5% (0.6 to 3.4); by chance alone, if single readings change places 4.3%, blocks between two own readings 19.4%, whole people 24.6%
+  more than 5 mmHg worse than with the last reading kept: 0.6% (0.2 to 2.1); by chance alone, if single readings change places 0.8%, blocks between two own readings 8.7%, whole people 11.8%
+    neighbouring differences inside a person: correlation 0.39
+  more than 2 mmHg worse than with the own average and time of day: 5.6% (3.6 to 8.5); by chance alone, if single readings change places 2.7%, blocks between two own readings 10.1%, whole people 14.3%; more than 2 mmHg better 23.1%; any gain 69.3%
+    neighbouring differences inside a person: correlation 0.23
+  the printed numbers of the locked run: ALL FOUND AGAIN (largest difference 0.01; the bootstrap draws are others)
+
+The table of the dataset read again with other code: 16035 valid readings of the locked people, 16035 in the locked run; largest difference 0.00 mmHg
+
+QUESTION 3, worn sensor without an own reading: 617 people; SBP 11.35 against 11.52; 98.333% interval -0.17 (-0.30 to -0.04); DBP 7.99 against 8.39; the simple guess made again from the formula: largest difference 0.0e+00; lower error in 56% of the people
+[  690 s] DONE

@@ -1,0 +1,46 @@
+commit 0e0bfd1; 49_fast_pulse_rule.py 1fff148150e0; exp2method.py 6e8314fa6b15
+RULE, written down before the run (exp2/log.md). The rise of the pulse is the pulse rate now minus the average pulse rate at the own readings so far. The device shows no number, but 'rest first,
+then measure', if the rise is D beats a minute or more. D is the smallest of 10, 15, 20, 25 and 30 that hides at most 5% of the moments of daily life on the schedule that would show a number
+otherwise. The rule is taken if this D hides at least 80% of the numbers right after running. Without a pulse rate the rule says nothing.
+
+Rise of the pulse in beats a minute, and what the two rules so far do (SBP)
+|  | readings | rise: median (10% to 90%) | rise known | a number is shown | of these inside the 90% range | mean error of the numbers shown |
+|---|---|---|---|---|---|---|
+| daily life, schedule | 6398 | -3 (-19 to 17) | 91% | 70% | 92% | 9.5 |
+| daily life, one reading at the start | 6403 | -1 (-18 to 20) | 90% | 56% | 91% | 10.7 |
+| sitting, arm up | 189 | 2 (-2 to 6) | 98% | 96% | 96% | 5.5 |
+| lying | 377 | -9 (-18 to -3) | 98% | 89% | 97% | 6.8 |
+| standing | 374 | 3 (-3 to 11) | 96% | 94% | 95% | 7.5 |
+| right after walking | 185 | 1 (-8 to 15) | 95% | 95% | 73% | 14.5 |
+| right after running | 182 | 16 (0 to 39) | 98% | 96% | 30% | 28.5 |
+| 3 minutes later | 187 | 1 (-8 to 14) | 97% | 95% | 88% | 9.8 |
+| 6 minutes later | 187 | 1 (-7 to 12) | 96% | 95% | 96% | 7.2 |
+
+Share of the numbers that a rule on the rise would hide
+| rise | daily life, schedule | daily life, one reading at the start | sitting, arm up | lying | standing | right after walking | right after running | 3 minutes later | 6 minutes later |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 beats or more | 19.5% | 23.1% | 1.7% | 0.3% | 11.2% | 14.2% | 63.4% | 19.0% | 14.6% |
+| 15 beats or more | 12.9% | 15.6% | 1.1% | 0.0% | 5.8% | 8.0% | 50.9% | 9.5% | 6.7% |
+| 20 beats or more | 8.3% | 10.5% | 1.1% | 0.0% | 2.7% | 5.1% | 33.7% | 5.0% | 4.5% |
+| 25 beats or more | 5.2% | 6.5% | 0.6% | 0.0% | 1.8% | 3.4% | 22.9% | 3.9% | 2.8% |
+| 30 beats or more | 3.6% | 4.7% | 0.6% | 0.0% | 1.0% | 1.7% | 15.4% | 2.8% | 2.2% |
+| 40 beats or more | 1.8% | 2.4% | 0.0% | 0.0% | 0.3% | 0.6% | 8.6% | 1.1% | 0.6% |
+
+RULE: D = 30 beats a minute hides 3.6% of the numbers of daily life and 15% of those right after running: NOT taken
+| with this rule | a number is shown | of these inside the 90% range | mean error of the numbers shown | numbers followed by a reading below 90 |
+|---|---|---|---|---|
+| daily life, schedule | 68% | 93% | 9.5 | 0.4% |
+| daily life, one reading at the start | 53% | 91% | 10.6 | 0.5% |
+| sitting, arm up | 95% | 96% | 5.5 | 0.0% |
+| lying | 89% | 97% | 6.8 | 0.0% |
+| standing | 93% | 95% | 7.5 | 0.0% |
+| right after walking | 94% | 75% | 14.1 | 0.0% |
+| right after running | 81% | 33% | 26.5 | 0.0% |
+| 3 minutes later | 93% | 88% | 9.9 | 0.0% |
+| 6 minutes later | 93% | 96% | 7.2 | 0.0% |
+In daily life the hidden numbers had an error of 11.7 mmHg (84% inside the range), the others 9.5 (93%)
+DONE
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 348295 bytes to __results__.html

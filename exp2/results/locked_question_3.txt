@@ -1,0 +1,55 @@
+commit c01d9bc; 62_locked_two_visits.py 754bdc879f0b; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2net.py 7c16d4c89bb5; exp2raw.py 81416af91af8; exp2report.py a5af4c3deccf; exp2lib.py 35a39ce47332; EXP2_WHO=locked; EXP2_REGISTERED=https://osf.io/8yprc; EXP2_SECOND_YES=2027-01-01 student: yes open the closed data (asked for the yes of student and guide); EXP2_NETWORKS_SHA=fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f
+MAIN QUESTION 3 (plan, sections 2, 6 and 11). "Yes" needs: the error of the person's average systolic pressure at rest, over all resting readings of both visits, is lower with the method
+than with the simple guess (answers and time of day), with an interval below 0. The method gets no cuff reading of the person at any time.
+THE DRAW: the coded numbers of all people in the table are sorted, the six people of the public sample are taken out, and numpy's default_rng(20261230) puts the others into random order. The
+first 50 with at least three valid resting readings teach the place: start level, 14 numbers, start weights, range. All others with at least three are judged. Resting readings are all but those
+after the exercise bike. The level of the interval (98.333, 97.5 or 95%) follows from Holm's correction over the three main questions.
+
+final networks fbc189a3b7bc9d741fd1cd9f3450e4bb920c036ed6816d21b7691a5db155a57f
+Aurora-BP, two visits: opened once. Registration: https://osf.io/8yprc. Second yes: 2027-01-01 student: yes open the closed data (asked for the yes of student and guide).
+[   3 s] measurements_auscultatory.tsv: 2 MB, checksum as in the record
+[   3 s] participants.tsv: 0 MB, checksum as in the record
+[ 116 s] measurements_auscultatory.zip: 1625 MB, checksum as in the record
+[ 116 s] 673 people in the table, 6 of them in the public sample and taken out; 667 with at least three valid resting readings: 50 teach, 617 are judged
+sha256 of the drawn order 565b7abd36d704e19ccc0ba362ed75fb901dd3508c34b9f5138b786aa3000919; of those who teach 1cb16c674fe8fb006bce92edb3dbd7d4500b054a583025f4eaf7ad5af52e7b82; of those who are judged ee2452b3dd24db56852437afcd1631bd5e6da9d4d1c0e5023dccd90454d3602b
+[ 657 s] resting readings per person: median 18, 6 to 18; with a readable pulse 97.6%; people with readings at visit 2: 664
+frozen numbers of this group, learned from the 50: 8085363d26dc235ea895d2de7d628d5e570a208ce5a70b2f075b05b86774686b
+every estimate is stored before the first error is calculated: 3fe347ea7bfb058e9387329f0c8be27be11a7552f25f60ef5ccb1279249b41ea
+
+MAIN QUESTION 3, 617 people without any own cuff reading
+  error of the person's average, method against simple guess: SBP 11.35 against 11.52 mmHg: 95% interval -0.17 (-0.28 to -0.06); 97.5% interval -0.17 (-0.30 to -0.04); 98.333% interval -0.17 (-0.31 to -0.04); asked for: interval below 0
+  DBP 7.99 against 8.39 (-0.39 (-0.53 to -0.26)); inside the 90% range: SBP 94.8%, DBP 91.0%; spread of the gain between people (SD) 1.38 mmHg
+  the rule at 95%: YES
+  the rule at 97.5%: YES
+  the rule at 98.333%: YES
+
+The three training runs one by one, error of the person's average: run 1 11.57; run 2 11.09; run 3 11.46 mmHg
+
+Mean error of single readings in mmHg, one value per person; in brackets: minus the method (95% interval)
+| own readings |  | people | the method | last reading kept | own average and time of day | simple guess |
+|---|---|---|---|---|---|---|
+| no own reading | SBP | 617 | 12.42 | - | - | 12.57 (+0.15 (+0.06 to +0.24)) |
+| no own reading | DBP | 617 | 8.77 | - | - | 9.14 (+0.37 (+0.26 to +0.48)) |
+| the first one, judged on the later ones of both visits | SBP | 617 | 6.92 | 6.90 (-0.02 (-0.12 to +0.09)) | 7.00 (+0.08 (-0.01 to +0.17)) | 12.65 (+5.73 (+5.13 to +6.34)) |
+| the first one, judged on the later ones of both visits | DBP | 617 | 5.04 | 5.24 (+0.20 (+0.07 to +0.32)) | 5.27 (+0.23 (+0.11 to +0.35)) | 9.14 (+4.10 (+3.66 to +4.54)) |
+| the first three, judged on the later ones of both visits | SBP | 617 | 6.58 | 6.77 (+0.19 (+0.04 to +0.35)) | 6.70 (+0.12 (+0.05 to +0.20)) | 12.76 (+6.18 (+5.56 to +6.82)) |
+| the first three, judged on the later ones of both visits | DBP | 617 | 4.83 | 5.18 (+0.35 (+0.20 to +0.49)) | 4.96 (+0.12 (+0.02 to +0.23)) | 9.18 (+4.35 (+3.90 to +4.80)) |
+| one reading a day old (average of the first three), judged at visit 2 | SBP | 614 | 8.22 | 8.18 (-0.04 (-0.24 to +0.16)) | 8.49 (+0.27 (+0.12 to +0.42)) | 12.59 (+4.37 (+3.69 to +5.05)) |
+| one reading a day old (average of the first three), judged at visit 2 | DBP | 614 | 6.19 | 6.35 (+0.16 (-0.07 to +0.38)) | 6.39 (+0.20 (-0.00 to +0.40)) | 9.27 (+3.08 (+2.64 to +3.55)) |
+One reading a day old (28 hours, median): inside the 90% range SBP 91.2%, DBP 95.2%; a number is shown at 92% of the moments
+
+Groups of people, error of the person's average without an own reading (SBP): shown, without claims
+| group | people | the method | simple guess | difference |
+|---|---|---|---|---|
+| women | 305 | 11.44 | 11.51 | -0.07 (-0.22 to +0.08) |
+| men | 312 | 11.25 | 11.53 | -0.27 (-0.43 to -0.11) |
+| age under 45 | 306 | 10.43 | 10.59 | -0.16 (-0.31 to -0.01) |
+| 45 to 64 | 263 | 12.08 | 12.23 | -0.15 (-0.32 to +0.02) |
+| 65 and older | 48 | 13.16 | 13.53 | -0.37 (-0.80 to +0.06) |
+| known high blood pressure | 219 | 12.63 | 12.79 | -0.16 (-0.37 to +0.04) |
+| none known | 398 | 10.64 | 10.82 | -0.18 (-0.30 to -0.05) |
+| takes heart or pressure medicine | 148 | 12.60 | 12.77 | -0.17 (-0.43 to +0.09) |
+| takes none | 469 | 10.95 | 11.12 | -0.17 (-0.29 to -0.05) |
+| skin tone 1 to 3 (light) | 568 | 11.40 | 11.61 | -0.21 (-0.32 to -0.09) |
+| skin tone 4 to 7 (dark) | 49 | 10.74 | 10.49 | +0.25 (-0.13 to +0.65) |
+[ 751 s] DONE

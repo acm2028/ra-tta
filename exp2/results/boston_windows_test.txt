@@ -1,0 +1,7 @@
+commit 54d3d49; 77_boston_windows.py 1a2ad680ba92; exp2method.py 6e8314fa6b15; exp2lib.py 35a39ce47332; EXP2_WHO=used; EXP2_N=60
+used, part 1 of 1: 60 people asked for, 399 stored
+
+34 people found again with 700 readings and 1821 windows; left out: {'fewer than four cuff readings': 19, 'no hour of PPG together with a cuff': 7}
+largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 2.8e-05
+THE CHECK PASSES (all below 0.001, nobody missing)
+DONE 451 s

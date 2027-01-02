@@ -1,0 +1,19 @@
+commit c6740fc; 66_seoul_data.py ca7c40512ede; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2raw.py 81416af91af8; EXP2_N=400
+WHO COUNTS (plan, sections 5 and 6): people of VitalDB who were not used in experiment 1 and have no arterial line, with an operation of at least one hour that has the PPG and arm-cuff
+readings; of several operations the longest. At least four valid readings, at least one minute apart. THE DRAW: the numbers of these people are sorted and put into random order by numpy's
+default_rng(20261230). The first 50 who count teach the place and are never judged.
+
+used: 1515 people, 400 asked for; sha256 of the drawn order 1d7ffa65c43ba6c6da7be8e0c63330cc7b3e87f5219846e72887e80d31c4e3c7
+  100 people asked for, 93 count, 91 s
+  200 people asked for, 179 count, 173 s
+  300 people asked for, 270 count, 259 s
+  400 people asked for, 358 count, 338 s
+
+358 people count, 4395 readings; left out: {'fewer than four cuff readings': 42}
+readings per person, 10/25/50/75/90%: [5.0, 7.0, 9.0, 13.0, 23.30000000000001]; minutes between readings: [1.1, 2.5, 60.0]; readings with a usable pulse just before: 94%
+used patients only: the network's value and the cuff reading inside a person, average correlation 0.46 (286 people)
+DONE 339 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 330721 bytes to __results__.html

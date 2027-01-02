@@ -1,0 +1,24 @@
+1492 used people, 700 of them in step E, 792 others asked for
+  40 people asked for, 21 usable, 328 s
+  80 people asked for, 45 usable, 686 s
+  120 people asked for, 68 usable, 1026 s
+  160 people asked for, 85 usable, 1369 s
+  200 people asked for, 101 usable, 1718 s
+  240 people asked for, 112 usable, 1966 s
+  280 people asked for, 135 usable, 2286 s
+  320 people asked for, 157 usable, 2645 s
+  360 people asked for, 174 usable, 3052 s
+  400 people asked for, 197 usable, 3384 s
+  440 people asked for, 210 usable, 3725 s
+  480 people asked for, 234 usable, 4097 s
+  520 people asked for, 258 usable, 4460 s
+  560 people asked for, 277 usable, 4792 s
+  600 people asked for, 296 usable, 5114 s
+  640 people asked for, 314 usable, 5441 s
+  680 people asked for, 337 usable, 5794 s
+  720 people asked for, 359 usable, 6108 s
+  760 people asked for, 382 usable, 6412 s
+
+399 people with at least four real cuff readings, 8440 readings; left out: {'fewer than four cuff readings': 312, 'no ECG, PPG and cuff together': 81}
+readings per person, 10/25/50/75/90%: [6.0, 11.0, 19.0, 32.0, 40.0] | minutes between readings: [7.9, 10.5, 19.9, 30.2, 60.0] | hours covered: [5.5, 10.5, 15.0] | readings with a usable signal just before: 94% | also with an arterial line: 199 people
+DONE 6640 s

@@ -1,0 +1,42 @@
+  ICU: 1300 training people, 78000 windows, 384 features, 366 s
+  surgery: 1293 training people, 77580 windows, 384 features, 569 s
+  test people read: 192 ICU, 280 surgery, 1511 s
+last layer from surgery: strength 0.01, share of the change inside a held-out training person explained: SBP 51.1%, DBP 49.6%
+last layer from the ICU: strength 0.001, share of the change inside a held-out training person explained: SBP 20.4%, DBP 19.7%
+last layer from both: strength 0.001, share of the change inside a held-out training person explained: SBP 36.1%, DBP 33.7%
+  surgery, network output: correlation with blood pressure inside a person, median SBP 0.71, DBP 0.67 (266 people)
+  surgery, last layer from surgery: correlation with blood pressure inside a person, median SBP 0.72, DBP 0.70 (266 people)
+  surgery, last layer from the ICU: correlation with blood pressure inside a person, median SBP 0.70, DBP 0.63 (266 people)
+  surgery, last layer from both: correlation with blood pressure inside a person, median SBP 0.73, DBP 0.69 (266 people)
+  ICU, network output: correlation with blood pressure inside a person, median SBP 0.35, DBP 0.32 (192 people)
+  ICU, last layer from surgery: correlation with blood pressure inside a person, median SBP 0.38, DBP 0.35 (192 people)
+  ICU, last layer from the ICU: correlation with blood pressure inside a person, median SBP 0.42, DBP 0.42 (192 people)
+  ICU, last layer from both: correlation with blood pressure inside a person, median SBP 0.41, DBP 0.42 (192 people)
+  SBP, network output done, 1669 s
+  SBP, last layer from surgery done, 1776 s
+  SBP, last layer from the ICU done, 1886 s
+  SBP, last layer from both done, 1988 s
+  DBP, network output done, 2114 s
+  DBP, last layer from surgery done, 2211 s
+  DBP, last layer from the ICU done, 2328 s
+  DBP, last layer from both done, 2437 s
+
+Readings with a random error of SD 8 mmHg. SBP / DBP error (mmHg) against the arterial line; in brackets people more than 2 mmHg worse than with the last reading held
+| signal | ICU, one reading every 30 min | ICU, one reading every 60 min | surgery, one reading every 30 min | surgery, one reading every 60 min |
+|---|---|---|---|---|
+| last reading held | 11.0 / 8.0 | 12.2 / 8.5 | 17.9 / 11.4 | 20.7 / 12.5 |
+| no signals | 9.2 / 5.5 (0%) | 10.1 / 6.2 (2%) | 14.4 / 8.5 (4%) | 15.8 / 9.1 (10%) |
+| network output | 8.9 / 5.4 (0%) | 9.7 / 6.0 (2%) | 11.6 / 7.3 (1%) | 13.1 / 8.0 (6%) |
+| last layer from surgery | 8.7 / 5.4 (0%) | 9.6 / 6.0 (1%) | 11.4 / 7.3 (1%) | 12.8 / 7.9 (5%) |
+| last layer from the ICU | 8.6 / 5.2 (0%) | 9.4 / 5.9 (2%) | 11.7 / 7.6 (2%) | 13.2 / 8.3 (7%) |
+| last layer from both | 8.6 / 5.3 (0%) | 9.4 / 5.9 (2%) | 11.5 / 7.3 (1%) | 12.8 / 7.9 (5%) |
+
+SBP error of the first minus the second (95% interval)
+| pair | ICU, one reading every 30 min | ICU, one reading every 60 min | surgery, one reading every 30 min | surgery, one reading every 60 min |
+|---|---|---|---|---|
+| network output minus no signals | -0.33 (-0.44 to -0.24) | -0.37 (-0.52 to -0.22) | -2.83 (-3.20 to -2.47) | -2.73 (-3.08 to -2.38) |
+| last layer from surgery minus network output | -0.12 (-0.16 to -0.08) | -0.14 (-0.20 to -0.09) | -0.15 (-0.26 to -0.04) | -0.29 (-0.42 to -0.15) |
+| last layer from the ICU minus network output | -0.26 (-0.34 to -0.18) | -0.29 (-0.39 to -0.18) | +0.15 (-0.04 to +0.34) | +0.11 (-0.09 to +0.32) |
+| last layer from both minus network output | -0.26 (-0.33 to -0.19) | -0.28 (-0.37 to -0.19) | -0.09 (-0.24 to +0.06) | -0.26 (-0.44 to -0.08) |
+| last layer from both minus no signals | -0.59 (-0.73 to -0.47) | -0.65 (-0.84 to -0.47) | -2.92 (-3.29 to -2.55) | -2.98 (-3.40 to -2.57) |
+DONE 2437 s

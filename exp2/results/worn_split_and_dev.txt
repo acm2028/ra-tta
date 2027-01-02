@@ -1,0 +1,35 @@
+commit f866053; 30_split_and_dev_data.py 8328bd1bfbcf; exp2method.py 7f4538fed72f
+SPLIT: 200 development (50 of them teach in the locked run), 348 locked; numpy 2.1.3
+  sha256 of the list 'all, sorted': 5b198c3704046659da5010806b247c2f63f8189f838261447107b882da2db035
+  sha256 of the list 'development, drawn order': b3ce33b01c0948302f5dcc5811ae1fc82b38c0a1eb221c0fc75484f13548d22b
+  sha256 of the list 'teach, drawn order': 0d9923f70bcdd955a84f8df86c6af773be0e1f28bd67ab6ef1019edc50d05441
+  sha256 of the list 'locked, drawn order': a5eb4b8ee2a49675e2041a40e0f8a55bb2d930a6006db702136ecbdd407eeee1
+  sha256 of the list 'development, sorted': d9e4838076dfc2682c88c51c0a838f8d2147c8ba338887e94a0f27b116110c7b
+  sha256 of the list 'locked, sorted': 3ce12a09fc5421f669fd40d28819ad6516288741af072a101ae931477cb50c9a
+table: 200 people, 10032 lines, 9151 with a valid cuff reading, 8994 of these with a pulse recording
+pulse: 8495 of 9151 readings have a readable pulse; pulse rate found in 8495, between 40 and 150 in 99.8%, 60 s
+answers: participants.tsv, 80881 bytes, checksum as in the record (md5:0797bde95cb1d16874202e79818ae5e3)
+
+The 200 development people
+| answer | known for | average |
+|---|---|---|
+| age | 200 | 44.03 |
+| woman | 200 | 0.50 |
+| body mass index | 200 | 30.30 |
+| known high blood pressure | 200 | 0.47 |
+| medicine | 200 | 0.39 |
+| says high pressure is not treated | 200 | 0.17 |
+| skin tone (1 to 7) | 55 | 2.62 |
+| height in cm | 200 | 171.27 |
+| weight in kg | 200 | 89.13 |
+
+valid readings: first visit 2113, daily life 6418 (per person: median 34, a quarter has at most 28, a quarter at least 39), return visit 620
+people with at least 8 valid readings in daily life (they are judged): 194; without a single one: fewer than 10
+first own reading: Sitting arm lap 194, Sitting arm up none, Sitting arm down none, none of the three fewer than 10
+daily-life readings with a pulse recording 97.6%, with a readable pulse 91.2%
+SBP in daily life: average 125.9, between people SD 13.1, inside a person SD 14.0 mmHg
+DBP in daily life: average 78.4, between people SD 9.1, inside a person SD 10.9 mmHg
+daily-life readings by hour of the day: 0h 115, 1h 158, 2h 153, 3h 155, 4h 155, 5h 156, 6h 144, 7h 147, 8h 302, 9h 295, 10h 357, 11h 414, 12h 477, 13h 495, 14h 464, 15h 379, 16h 341, 17h 329, 18h 328, 19h 335, 20h 161, 21h 174, 22h 167, 23h 217
+names in the first visit: Sitting arm lap, Sitting arm up, Supine 2, Sitting arm down, Supine 1, Standing arm down, Standing arm up, Cool down 2, Cool down 1, Walking, Running
+saved: ['dev.npz', 'split.json'], 12 MB
+DONE 87 s

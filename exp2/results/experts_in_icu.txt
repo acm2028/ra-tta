@@ -1,0 +1,36 @@
+commit a674a2a; 36_experts_in_icu.py e4a8a60fbe6c; exp2method.py ec21e74378eb
+RULES, written down before the run. Three simpler versions of the method against the full one: (a) without personal weights: 120 experts whose weights never change after the volunteers;
+(b) without the 12 experts that keep the last reading; (c) one expert: the 14 numbers as they are, one trust for everybody. Everything else is the same, the 14 numbers too.
+Schedule of Boston: a reading that teaches at the start and then after at least 60 minutes; also one every 4 hours, and 1 or 3 at the start. Four folds, 50 volunteers, four times.
+A simpler version is GOOD ENOUGH in a group if its SBP error is at most 0.1 mmHg higher (upper end of the 95% interval at most 0.2) in each of the four cases, and if the share of people
+who are more than 2 mmHg worse than with the last reading kept (SBP or DBP, one an hour) rises by at most 2 points.
+If a version is good enough here in both groups AND on the worn sensor, the simplest such version becomes the method, because fewer parts are easier to check and to explain.
+If not, the 120 experts stay, and the paper shows what they are worth in each place.
+
+  8 of 32 folds done, 240 s
+  16 of 32 folds done, 461 s
+  24 of 32 folds done, 679 s
+  32 of 32 folds done, 887 s
+
+376 people (step E): mean SBP error in mmHg; in brackets: minus the method (95% interval)
+| | one an hour | one every 4 hours | 1 at the start | 3 at the start | more than 2 mmHg worse than the last reading kept, one an hour | raw 90% range, one an hour |
+|---|---|---|---|---|---|---|
+| last reading kept | 11.60 | 14.11 | 16.71 | 15.92 | | |
+| mean of the last three | 11.50 | 13.95 | 16.71 | 14.78 | | |
+| the method | 10.49 | 12.38 | 14.35 | 13.17 | 8.2% | 88.6% |
+| without personal weights | 10.55 (+0.06 (+0.01 to +0.11)) | 12.49 (+0.10 (+0.04 to +0.17)) | 14.53 (+0.19 (+0.07 to +0.32)) | 13.23 (+0.07 (-0.07 to +0.20)) | 9.3% | 88.4% |
+| without the 12 keep experts | 10.50 (+0.01 (-0.03 to +0.05)) | 12.34 (-0.04 (-0.09 to +0.01)) | 14.25 (-0.10 (-0.17 to -0.03)) | 12.98 (-0.19 (-0.34 to -0.05)) | 10.8% | 88.6% |
+| one expert | 10.56 (+0.07 (-0.00 to +0.15)) | 12.39 (+0.01 (-0.10 to +0.12)) | 14.31 (-0.03 (-0.25 to +0.19)) | 13.07 (-0.10 (-0.34 to +0.14)) | 14.6% | 89.3% |
+
+399 people (step J), PPG alone: mean SBP error in mmHg; in brackets: minus the method (95% interval)
+| | one an hour | one every 4 hours | 1 at the start | 3 at the start | more than 2 mmHg worse than the last reading kept, one an hour | raw 90% range, one an hour |
+|---|---|---|---|---|---|---|
+| last reading kept | 12.19 | 14.37 | 17.55 | 15.85 | | |
+| mean of the last three | 12.09 | 14.26 | 17.55 | 14.95 | | |
+| the method | 10.76 | 12.46 | 14.58 | 13.13 | 9.2% | 88.7% |
+| without personal weights | 10.78 (+0.02 (-0.04 to +0.08)) | 12.47 (+0.01 (-0.08 to +0.10)) | 14.70 (+0.12 (+0.01 to +0.23)) | 13.31 (+0.17 (+0.01 to +0.37)) | 10.3% | 88.6% |
+| without the 12 keep experts | 10.75 (-0.01 (-0.05 to +0.02)) | 12.37 (-0.08 (-0.16 to -0.02)) | 14.45 (-0.13 (-0.21 to -0.05)) | 13.09 (-0.05 (-0.13 to +0.03)) | 11.3% | 88.5% |
+| one expert | 10.79 (+0.03 (-0.07 to +0.12)) | 12.40 (-0.06 (-0.20 to +0.09)) | 14.42 (-0.16 (-0.38 to +0.07)) | 13.20 (+0.07 (-0.14 to +0.29)) | 14.8% | 88.7% |
+
+GOOD ENOUGH in both groups: none of the three
+DONE 889 s

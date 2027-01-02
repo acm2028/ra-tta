@@ -1,0 +1,15 @@
+commit eaa6187; 63_boston_data.py 41200059579e; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214
+WHO COUNTS (plan, sections 5 and 6): people of the database who were not used in experiment 1, not from the newborn unit, with one record (the longest of their first four) that holds the PPG in
+pieces of at least 10 minutes, one hour or more in total, and real cuff readings; at least four valid ones, at least 5 minutes apart, in the first 16 hours, at most 40. An ECG is not asked for,
+because the method uses the PPG alone.
+THE DRAW: the numbers of all never-used people are sorted and put into random order by numpy's default_rng(20261230). The first 50 who count teach the place and are never judged.
+
+
+60 used people asked for, 34 count as in step J; largest differences from the saved numbers: t 0.0e+00, y 0.0e+00, m 2.8e-05, art 0.0e+00
+THE REHEARSAL PASSES (all below 0.001)
+with the conditions of the locked run (no ECG needed, one hour of PPG): 34 count; left out: {'fewer than four cuff readings': 19, 'no hour of PPG together with a cuff': 7}
+DONE 940 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 409898 bytes to __results__.html

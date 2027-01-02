@@ -1,0 +1,32 @@
+commit 04ff067; 80_boston_rivals.py 1f1b387d9348; exp2method.py 6e8314fa6b15; exp2lib.py 35a39ce47332
+399 development patients, 50 volunteers, 2632 judged patients of main question 1
+stored estimates of the model: 9515f2c94f1e26436db103a2c0ae2b241e84c560a5b8824f4185d7c59e4f8665
+fingerprint of the teaching and judging readings: 00b917edc0ab5683079e2021ff89b98026aba88df48239b836f0d8057ce0a514
+[    9 s] the model again from its stored estimates: 10.20 mmHg, 1.7% of the people more than 2 mmHg worse than with the last reading kept
+[   52 s] Other versions on the schedule, taught by the 399 development patients and the 50 volunteers: average 115.1 mmHg, slope 0.44; chosen on the people who teach: own average pulled to the start level: (0.5,), error there 11.64; linear mixed model with the signal: (0.75, 0.5), error there 11.34; last layer fine-tuned on own readings: (300.0, 0.5), error there 10.99; whole network taught by the own readings: (1e-05, 20.0, 0.5); boosting that knows the age of the reading: (0.05, 250, 100, 7), error there 10.90
+
+Other versions on the schedule, taught by the 399 development patients and the 50 volunteers: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)
+| version | SBP | DBP | people more than 2 mmHg worse than with the last reading kept (SBP) | minus the method |
+|---|---|---|---|---|
+| the method | 10.20 | - | 1.7% | |
+| own average pulled to the start level | 11.23 (+1.04 (+0.95 to +1.12)) | - | 18.8% | +17.14 points (+15.69 to +18.54) |
+| linear mixed model with the signal | 10.96 (+0.77 (+0.69 to +0.84)) | - | 16.8% | +15.08 points (+13.72 to +16.45) |
+| last layer fine-tuned on own readings | 10.67 (+0.48 (+0.40 to +0.55)) | - | 14.5% | +12.84 points (+11.55 to +14.13) |
+| whole network taught by the own readings | 10.72 (+0.52 (+0.45 to +0.60)) | - | 14.7% | +12.99 points (+11.74 to +14.29) |
+| boosting that knows the age of the reading | 10.52 (+0.33 (+0.26 to +0.40)) | - | 9.2% | +7.48 points (+6.42 to +8.55) |
+nearest: boosting that knows the age of the reading +0.33 (+0.26 to +0.40). Every other method has a higher error, all intervals above 0
+
+[   77 s] The same, taught by the 50 volunteers alone: average 119.1 mmHg, slope 0.37; chosen on the people who teach: own average pulled to the start level: (0.5,), error there 10.64; linear mixed model with the signal: (0.75, 0.5), error there 10.47; last layer fine-tuned on own readings: (100.0, 0.5), error there 10.04; whole network taught by the own readings: (3e-05, 20.0, 0.5); boosting that knows the age of the reading: (0.03, 120, 100, 7), error there 10.02
+
+The same, taught by the 50 volunteers alone: mean error in mmHg, one value per person; in brackets: minus the method (95% interval)
+| version | SBP | DBP | people more than 2 mmHg worse than with the last reading kept (SBP) | minus the method |
+|---|---|---|---|---|
+| the method | 10.20 | - | 1.7% | |
+| own average pulled to the start level | 11.30 (+1.10 (+1.02 to +1.18)) | - | 19.4% | +17.71 points (+16.26 to +19.15) |
+| linear mixed model with the signal | 11.03 (+0.84 (+0.76 to +0.92)) | - | 17.3% | +15.65 points (+14.29 to +17.06) |
+| last layer fine-tuned on own readings | 10.77 (+0.57 (+0.50 to +0.65)) | - | 14.2% | +12.54 points (+11.28 to +13.83) |
+| whole network taught by the own readings | 10.95 (+0.75 (+0.67 to +0.83)) | - | 17.0% | +15.31 points (+13.94 to +16.76) |
+| boosting that knows the age of the reading | 10.88 (+0.68 (+0.61 to +0.75)) | - | 12.0% | +10.33 points (+9.16 to +11.55) |
+nearest: last layer fine-tuned on own readings +0.57 (+0.50 to +0.65). Every other method has a higher error, all intervals above 0
+
+[   78 s] DONE

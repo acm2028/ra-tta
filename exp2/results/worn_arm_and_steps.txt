@@ -1,0 +1,60 @@
+commit 22551a1; 40_arm_and_steps_test.py 6a73258573b8; exp2method.py f67e9a4c9194
+RULES, written down before the run (change 5). Same people, stream, schedule, folds, volunteers and method as in the first test. Three signals: the pulse as now (new last layer with the
+pulse rate) | arm angle, movement and the steps of the last 5 and 30 minutes, without the pulse | both, the pulse on what arm and steps leave open. Where one source is missing the
+other one still speaks.
+Arm and steps are taken into the method if, together with the pulse, they lower the SBP error on the schedule by at least 0.1 mmHg against the pulse as now, 95% interval below 0.
+If they are taken, every rival gets them too, and the comparison with the rivals is run again.
+
+197 people; arm, movement and steps known for 94% of the daily-life readings, for no reading at all in 10% of the people
+  1 of 20 folds done, 178 s
+  2 of 20 folds done, 180 s
+  3 of 20 folds done, 184 s
+  4 of 20 folds done, 185 s
+  5 of 20 folds done, 325 s
+  6 of 20 folds done, 328 s
+  7 of 20 folds done, 331 s
+  8 of 20 folds done, 334 s
+  9 of 20 folds done, 475 s
+  10 of 20 folds done, 475 s
+  11 of 20 folds done, 479 s
+  12 of 20 folds done, 482 s
+  13 of 20 folds done, 619 s
+  14 of 20 folds done, 628 s
+  15 of 20 folds done, 631 s
+  16 of 20 folds done, 632 s
+  17 of 20 folds done, 765 s
+  18 of 20 folds done, 777 s
+  19 of 20 folds done, 778 s
+  20 of 20 folds done, 780 s
+
+SBP: mean error in mmHg, 194 people; in brackets: minus the pulse as now (95% interval)
+| signal | schedule | no own reading | 1 at the start | 3 at the start |
+|---|---|---|---|---|
+| pulse as now | 10.09 | 13.01 | 11.23 | 10.92 |
+| arm, movement and steps | 10.11 (+0.02 (-0.09 to +0.12)) | 13.08 (+0.07 (-0.07 to +0.21)) | 11.16 (-0.07 (-0.20 to +0.06)) | 10.85 (-0.07 (-0.22 to +0.08)) |
+| pulse, arm, movement and steps | 9.99 (-0.10 (-0.18 to -0.02)) | 12.93 (-0.08 (-0.19 to +0.03)) | 11.07 (-0.16 (-0.25 to -0.07)) | 10.75 (-0.17 (-0.28 to -0.07)) |
+
+DBP: mean error in mmHg, 194 people; in brackets: minus the pulse as now (95% interval)
+| signal | schedule | no own reading | 1 at the start | 3 at the start |
+|---|---|---|---|---|
+| pulse as now | 7.44 | 9.25 | 8.31 | 8.04 |
+| arm, movement and steps | 7.39 (-0.05 (-0.13 to +0.03)) | 9.41 (+0.16 (-0.02 to +0.33)) | 8.21 (-0.11 (-0.23 to +0.01)) | 7.92 (-0.12 (-0.26 to +0.02)) |
+| pulse, arm, movement and steps | 7.28 (-0.16 (-0.22 to -0.09)) | 9.18 (-0.07 (-0.20 to +0.05)) | 8.11 (-0.21 (-0.30 to -0.12)) | 7.85 (-0.19 (-0.29 to -0.09)) |
+
+Average correlation with blood pressure inside a person, beyond answers and time of day (people with at least 8 readings): pulse as now SBP 0.30, DBP 0.33 (192 people); arm, movement and steps SBP 0.32, DBP 0.39 (177 people); pulse, arm, movement and steps SBP 0.34, DBP 0.39 (194 people)
+
+SBP on the schedule by the steps before the reading
+| group | readings | last reading kept | pulse as now | arm, movement and steps | pulse, arm, movement and steps |
+|---|---|---|---|---|---|
+| no step in the last 5 minutes | 2483 | 16.2 | 10.3 | 10.4 | 10.2 |
+| 1 to 100 steps | 2049 | 12.0 | 9.7 | 9.8 | 9.7 |
+| more than 100 steps | 1523 | 11.9 | 10.0 | 9.9 | 9.8 |
+| steps not known | 343 | 13.1 | 11.4 | 11.4 | 11.4 |
+people whose SBP error is more than 2 mmHg above that of the last reading kept: pulse as now 5.2%, arm, movement and steps 5.9%, pulse, arm, movement and steps 5.4%
+
+RULE: NOT taken: with arm, movement and steps beside the pulse -0.10 mmHg (-0.18 to -0.02) on the schedule
+DONE 782 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 364598 bytes to __results__.html

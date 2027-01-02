@@ -1,0 +1,25 @@
+commit 22551a1; 38b_arm_and_steps.py d792452a99a4; exp2method.py f67e9a4c9194
+table of 30 MB; its first person belongs to the 24-hour group
+read 19.9 of 30 MB in 463 pieces, 1 times asked again; the last person looked at: inside the 24-hour group; 9900 lines of 177 development people
+matched 8567 of 9151 readings, pressures the same in both tables. Daily life: arm angle 95%, movement 95%, steps 94% of 6418 readings; people with steps in at least 8 readings: 177
+our pulse rate against that of the authors: median difference +0.2 beats a minute, within 5 beats in 84% of 7520 readings
+
+Daily life, averages over readings, SBP and DBP as distance from the person's own average
+| group | readings | people | SBP | DBP |
+|---|---|---|---|---|
+| no step in 5 minutes | 2483 | 176 | -6.0 | -5.0 |
+| 1 to 50 steps | 1419 | 176 | +1.8 | +1.6 |
+| 51 to 150 | 1087 | 173 | +4.6 | +4.0 |
+| more than 150 | 1067 | 174 | +6.6 | +5.2 |
+| no step in 30 minutes | 732 | 167 | -12.6 | -10.8 |
+| more than 600 steps in 30 minutes | 1633 | 175 | +5.4 | +4.7 |
+| arm angle under 60 degrees | 2035 | 177 | +5.5 | +4.8 |
+| 60 to 120 | 3386 | 177 | -1.8 | -1.5 |
+| over 120 | 663 | 161 | -8.0 | -7.3 |
+| least movement (lowest third) | 2008 | 177 | -5.3 | -4.2 |
+| most movement (highest third) | 2008 | 177 | +5.5 | +4.6 |
+DONE 1273 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 359259 bytes to __results__.html

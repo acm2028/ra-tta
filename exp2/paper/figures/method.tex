@@ -1,0 +1,41 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=.92]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\begin{document}
+\fontsize{8.6}{10.2}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[
+  >={Stealth[length=5pt]}, line width=0.6pt,
+  box/.style={draw, rounded corners=2pt, align=center, text width=#1, inner sep=4pt, minimum height=11mm},
+  source/.style={box=34mm, fill=black!4},
+  mid/.style={box=30mm},
+  key/.style={box=47mm, line width=1.1pt},
+  result/.style={box=45mm, fill=black!4}]
+% inputs
+\node[source] (ppg) at (0,0) {\textbf{Pulse signal (PPG)}\\10-second windows,\\pulse rate};
+\node[source, below=6mm of ppg] (ask) {\textbf{Five answers and the clock}\\age, sex, body mass index,\\known high BP, medicine};
+\node[source, below=6mm of ask] (cuff) {\textbf{Own cuff readings}\\none, one or many,\\at any time};
+% middle
+\node[mid, right=9mm of ppg] (net) {\textbf{Frozen network}\\three training runs,\\one rough value};
+\node[mid, right=9mm of ask] (start) {\textbf{Start level}\\best guess before\\any own reading};
+\node[key, right=10mm of start, minimum height=33mm] (model) {\textbf{Personal model}\\[2pt]108 Gaussian process experts:\\how fast BP moves, how far\\the pulse can be trusted\\[3pt]12 experts that keep\\the last own reading\\[3pt]weights learned from volunteers,\\then from own readings};
+% outputs
+\node[result, right=10mm of model, yshift=12mm] (est) {\textbf{Estimate with a 90\% range}\\grows with the age\\of the last own reading};
+\node[result, below=8mm of est] (show) {\textbf{Number shown} only with an own\\reading, lower end $\geq$ 90 and at\\most 25\,mmHg to each side;\\otherwise: \textbf{please measure}};
+% volunteers
+\node[box=72mm, below=10mm of model, xshift=-17mm, dashed] (vol) {\textbf{50 volunteers with a cuff}\\teach a new device or hospital once; never judged};
+\draw[->] (ppg) -- (net);
+\draw[->] (ask) -- (start);
+\draw[->] (net.east) -- ($(net.east)+(4mm,0)$) |- ($(model.west)+(0,9mm)$);
+\draw[->] (start) -- (model);
+\draw[->] (cuff.east) -| ($(model.west)+(-5mm,-10mm)$) -- ($(model.west)+(0,-10mm)$);
+\draw[->] ($(model.east)+(0,9mm)$) -- ($(model.east)+(5mm,9mm)$) |- (est.west);
+\draw[->] (est) -- (show);
+\draw[->, dashed] (vol.north -| model.south) -- (model.south);
+\draw[->, dashed] (vol.east) -| ($(est.west)+(-2.4mm,-4mm)$) -- ($(est.west)+(0,-4mm)$);
+\coordinate (v) at ($(vol.north west)+(8mm,0)$);
+\draw[->, dashed] (v) -- (v |- start.south);
+\end{tikzpicture}
+\end{document}

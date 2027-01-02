@@ -1,0 +1,14 @@
+commit d900a01; 77_boston_windows.py e46360aea5d3; exp2method.py 6e8314fa6b15; exp2lib.py 35a39ce47332; EXP2_WHO=used
+used, part 1 of 1: 792 people asked for, 399 stored
+  100 people asked for, 57 found again, 676 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 2.8e-05
+  200 people asked for, 101 found again, 1364 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 2.8e-05
+  300 people asked for, 145 found again, 1954 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 3.1e-05
+  400 people asked for, 197 found again, 2594 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 3.1e-05
+  500 people asked for, 247 found again, 3190 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 3.1e-05
+  600 people asked for, 296 found again, 3707 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 3.1e-05
+  700 people asked for, 349 found again, 4305 s; largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 3.1e-05
+
+399 people found again with 8440 readings and 22834 windows; left out: {'fewer than four cuff readings': 312, 'no hour of PPG together with a cuff': 81}; places to ask for again: []
+largest differences from the stored numbers: t 0.0e+00, y 0.0e+00, m 3.1e-05
+THE CHECK PASSES (all below 0.001, nobody missing)
+DONE 4744 s

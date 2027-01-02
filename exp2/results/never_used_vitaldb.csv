@@ -1,0 +1,13 @@
+group,at_least_hours,people_all,people_used_in_experiment_1,people_never_used,cases_never_used,median_hours
+arterial line,1,3310,1787,1523,1553,2.79
+arterial line,2,2794,1668,1126,1142,3.35
+arterial line,3,2063,1379,684,689,4.13
+arterial line,4,1300,926,374,376,5.01
+real cuff no arterial line,1,2394,43,2351,2393,1.97
+real cuff no arterial line,2,1177,18,1159,1164,3.03
+real cuff no arterial line,3,595,7,588,589,4.00
+real cuff no arterial line,4,298,4,294,295,4.62
+either,1,5632,1787,3845,3946,2.25
+either,2,3945,1670,2275,2306,3.17
+either,3,2650,1380,1270,1278,4.05
+either,4,1596,928,668,671,4.83

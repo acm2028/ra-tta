@@ -1,0 +1,15 @@
+900 used patients asked for, 725 with a cuff reading while the arterial line was working, 3915 readings (159 s)
+  SBP, cuff minus arterial line at the same time: mean -6.9, SD 16.7; people with 3 or more: 596, SD between people 10.5, within a person 12.3; share beyond 15 mmHg 36%
+  DBP, cuff minus arterial line at the same time: mean +2.5, SD 11.0; people with 3 or more: 596, SD between people 7.2, within a person 8.1; share beyond 15 mmHg 14%
+
+Mean distance from the arterial line (mmHg), SBP / DBP, by the age of the reading; every person counts once per column
+| | 0 min | 1 min | 2 min | 3 min | 5 min | 10 min | 15 min | 20 min | 30 min | 45 min | 60 min | 90 min | 120 min |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cuff reading kept | 13.9 / 8.6 | 14.3 / 9.0 | 16.1 / 9.9 | 17.1 / 10.3 | 18.1 / 10.7 | 19.8 / 11.4 | 20.9 / 11.9 | 21.2 / 11.9 | 21.8 / 12.1 | 21.8 / 12.3 | 21.9 / 12.5 | 22.3 / 12.5 | 22.5 / 12.8 |
+| average of the cuff readings so far | 17.2 / 11.1 | 16.9 / 11.0 | 17.2 / 11.2 | 17.5 / 11.3 | 17.5 / 11.5 | 17.9 / 11.6 | 17.9 / 11.5 | 18.5 / 11.5 | 18.2 / 11.5 | 18.1 / 11.6 | 18.0 / 11.1 | 17.9 / 11.2 | 18.7 / 11.4 |
+| perfect reading kept (the line itself) | 0.0 / 0.0 | 9.1 / 5.2 | 11.4 / 6.4 | 12.8 / 7.1 | 14.4 / 7.8 | 16.9 / 9.0 | 17.8 / 9.6 | 18.7 / 9.9 | 19.2 / 10.4 | 19.6 / 10.5 | 20.4 / 11.0 | 20.5 / 11.1 | 20.7 / 11.3 |
+| the line's own average so far | 13.0 / 7.0 | 13.3 / 7.0 | 13.2 / 7.1 | 13.6 / 7.3 | 14.3 / 7.6 | 14.0 / 7.5 | 14.3 / 7.8 | 14.3 / 7.8 | 14.9 / 8.0 | 14.5 / 7.9 | 15.0 / 8.1 | 15.2 / 8.1 | 15.2 / 8.5 |
+| people | 725 | 723 | 721 | 721 | 723 | 722 | 721 | 719 | 715 | 706 | 689 | 647 | 589 |
+
+SD of the change of the arterial line since the reading (mmHg), SBP / DBP: 1 min 14.6 / 8.4, 2 min 18.1 / 10.2, 3 min 19.6 / 10.8, 5 min 21.3 / 11.5, 10 min 23.8 / 12.7, 15 min 24.7 / 13.2, 20 min 25.6 / 13.7, 30 min 26.0 / 14.0, 45 min 26.1 / 14.1, 60 min 26.5 / 14.4, 90 min 26.4 / 14.3, 120 min 26.8 / 14.9
+DONE 159 s

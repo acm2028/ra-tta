@@ -1,0 +1,100 @@
+commit 45db8fd; 46_range_again.py 7ef4b7a4d1f7; exp2method.py f67e9a4c9194
+RULES, those of the first range test, written down again before the networks were trained (exp2/log.md, commit ace6bf6). Same people, stream, schedule and folds; signal: 'whole network'.
+The width of the range is multiplied by a factor that the volunteers teach: each of the 50 is predicted by a model that 40 others taught. The factor depends on the number of own
+readings and on the age of the last one, and it never makes the range narrower ('smooth' of step O).
+A The range holds 85 to 95% of the SBP readings in every group: 0, 1, 2, 3 and 5 readings at the start, the schedule, last own reading under 1 h, 1 to 4 h and over 4 h old.
+B Width limit: the smallest of 25, 30 and 35 mmHg to each side that leaves a number in at least half of the moments on the schedule; if none does, 35.
+C With 'no number if the lower end is below 90 mmHg' at most 5% of the numbers shown on the schedule are followed by a reading below 90. The four numbers of the plan are reported
+together: shown numbers followed by low pressure, low readings missed, real falls missed (last own reading 100 or more), needless requests.
+
+  1 of 20 folds done, 223 s
+  2 of 20 folds done, 231 s
+  3 of 20 folds done, 231 s
+  4 of 20 folds done, 234 s
+  5 of 20 folds done, 423 s
+  6 of 20 folds done, 432 s
+  7 of 20 folds done, 435 s
+  8 of 20 folds done, 436 s
+  9 of 20 folds done, 620 s
+  10 of 20 folds done, 628 s
+  11 of 20 folds done, 630 s
+  12 of 20 folds done, 634 s
+  13 of 20 folds done, 814 s
+  14 of 20 folds done, 826 s
+  15 of 20 folds done, 828 s
+  16 of 20 folds done, 833 s
+  17 of 20 folds done, 1015 s
+  18 of 20 folds done, 1019 s
+  19 of 20 folds done, 1024 s
+  20 of 20 folds done, 1024 s
+
+A. SBP: share of readings inside the 90% range, and its mean half width in mmHg
+| group | people | before | after | people with fewer than 75% inside |
+|---|---|---|---|---|
+| no own reading | 194 | 88.8%, 26 | 91.1%, 28 | 9% |
+| 1 at the start | 194 | 90.0%, 23 | 91.4%, 25 | 6% |
+| 2 at the start | 194 | 90.0%, 23 | 92.0%, 25 | 6% |
+| 3 at the start | 194 | 90.2%, 23 | 91.5%, 24 | 7% |
+| 5 at the start | 194 | 90.8%, 22 | 91.8%, 23 | 4% |
+| schedule | 194 | 89.9%, 21 | 92.5%, 23 | 2% |
+| last own reading under 1 h | 194 | 89.0%, 18 | 91.5%, 20 | 8% |
+| 1 to 4 h | 194 | 89.9%, 21 | 92.3%, 23 | 6% |
+| over 4 h | 194 | 90.3%, 23 | 91.8%, 24 | 6% |
+| over 8 h | 192 | 90.3%, 23 | 91.6%, 24 | 7% |
+| schedule, day | 194 | 89.9%, 20 | 92.6%, 22 | 1% |
+| schedule, night (last over 8 h) | 188 | 89.6%, 23 | 91.8%, 24 | 11% |
+   RULE A PASSES: 91.1% to 92.5% in the 9 groups
+
+DBP: share of readings inside the 90% range, and its mean half width in mmHg
+| group | people | before | after | people with fewer than 75% inside |
+|---|---|---|---|---|
+| no own reading | 194 | 87.8%, 18 | 90.1%, 20 | 9% |
+| 1 at the start | 194 | 89.9%, 17 | 90.9%, 18 | 8% |
+| 2 at the start | 194 | 90.1%, 17 | 91.9%, 18 | 5% |
+| 3 at the start | 194 | 89.9%, 16 | 91.9%, 18 | 7% |
+| 5 at the start | 194 | 89.6%, 16 | 92.0%, 17 | 5% |
+| schedule | 194 | 89.9%, 15 | 91.5%, 16 | 2% |
+| last own reading under 1 h | 194 | 89.0%, 13 | 90.5%, 14 | 12% |
+| 1 to 4 h | 194 | 91.1%, 15 | 92.7%, 16 | 5% |
+| over 4 h | 194 | 89.5%, 17 | 91.3%, 18 | 6% |
+| over 8 h | 192 | 89.1%, 17 | 91.0%, 18 | 7% |
+| schedule, day | 194 | 90.5%, 15 | 92.0%, 16 | 3% |
+| schedule, night (last over 8 h) | 188 | 87.0%, 16 | 88.9%, 18 | 14% |
+
+B. Moments with a number, SBP, by the limit on the width alone, and together with 'lower end 90 or higher'
+| at most, to each side | schedule | 1 at the start | 3 at the start | 5 at the start |
+|---|---|---|---|---|
+| 20 mmHg | 19%, 18% | 0%, 0% | 7%, 6% | 18%, 16% |
+| 25 mmHg | 84%, 72% | 63%, 53% | 73%, 60% | 79%, 66% |
+| 30 mmHg | 97%, 81% | 98%, 78% | 96%, 77% | 97%, 80% |
+| 35 mmHg | 99%, 81% | 100%, 79% | 99%, 79% | 100%, 81% |
+| 40 mmHg | 100%, 82% | 100%, 79% | 100%, 80% | 100%, 81% |
+| no limit | 100%, 82% | 100%, 79% | 100%, 80% | 100%, 81% |
+   RULE B: the limit is 25 mmHg
+
+C. Low pressure (SBP below 90)
+| schedule | rule | moments with a number | numbers followed by a reading below 90 | low readings while a number was shown | real falls while a number was shown | needless requests because of low pressure | error at the numbers shown |
+|---|---|---|---|---|---|---|---|
+| schedule | no rule | 100% | 2.4% of 6398 | 100% of 155 | 100% of 123 | - | 9.8, last kept 13.6 |
+| schedule | lower end 90 or higher | 82% | 0.4% of 5224 | 15% of 155 | 19% of 123 | 89% of 1174 | 9.9, last kept 12.9 |
+| schedule | and at most 25 to each side | 72% | 0.4% of 4585 | 13% of 155 | 17% of 123 | 89% of 1174 | 9.6, last kept 12.1 |
+| 1 at the start | no rule | 100% | 2.7% of 5622 | 100% of 153 | 100% of 144 | - | 10.9, last kept 13.8 |
+| 1 at the start | lower end 90 or higher | 78% | 0.6% of 4404 | 18% of 153 | 19% of 144 | 90% of 1218 | 11.1, last kept 13.3 |
+| 1 at the start | and at most 25 to each side | 53% | 0.5% of 2983 | 10% of 153 | 11% of 144 | 90% of 1218 | 10.7, last kept 12.6 |
+| 3 at the start | no rule | 100% | 2.7% of 5622 | 100% of 153 | 100% of 140 | - | 10.5, last kept 14.9 |
+| 3 at the start | lower end 90 or higher | 80% | 0.6% of 4479 | 17% of 153 | 19% of 140 | 89% of 1143 | 10.6, last kept 14.4 |
+| 3 at the start | and at most 25 to each side | 60% | 0.6% of 3383 | 13% of 153 | 14% of 140 | 89% of 1143 | 10.2, last kept 13.3 |
+   RULE C PASSES: 0.4%
+
+D. Does the width tell how good a number is? Schedule, SBP
+| half width | moments | error of the method | error of the last reading kept | within 10 / 15 / 20 mmHg |
+|---|---|---|---|---|
+| 15 to 20 | 1234 | 8.3 | 10.3 | 68% / 86% / 94% |
+| 20 to 25 | 4136 | 9.8 | 13.4 | 60% / 78% / 89% |
+| 25 to 30 | 843 | 11.3 | 16.7 | 53% / 71% / 84% |
+| 30 to 35 | 123 | 13.4 | 25.6 | 47% / 64% / 75% |
+DONE 1026 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 384255 bytes to __results__.html

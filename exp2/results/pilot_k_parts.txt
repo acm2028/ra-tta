@@ -1,0 +1,47 @@
+399 people of step J, 376 of step E; surgery numbers learned (102 s)
+  SBP: learned earlier, done, 142 s
+  SBP fold 1 done, 196 s
+  SBP fold 2 done, 251 s
+  SBP fold 3 done, 306 s
+  SBP fold 4 done, 361 s
+  DBP: learned earlier, done, 403 s
+  DBP fold 1 done, 463 s
+  DBP fold 2 done, 520 s
+  DBP fold 3 done, 575 s
+  DBP fold 4 done, 632 s
+
+SBP / DBP error (mmHg), judged by the next real cuff reading; SBP minus the last reading held (95% interval); people more than 2 mmHg worse in SBP or DBP
+| method | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|
+| last reading held | 11.3 / 8.1 | 12.2 / 8.5 | 13.3 / 9.2 |
+| PPG alone, 0 people | 10.7 / 7.5; -0.63 (-1.00 to -0.27); 22% | 11.5 / 8.0; -0.71 (-1.20 to -0.24); 30% | 12.4 / 8.5; -0.84 (-1.37 to -0.30); 33% |
+| PPG alone, 5 people | 10.6 / 7.4; -0.75 (-1.04 to -0.46); 16% | 11.3 / 7.9; -0.86 (-1.25 to -0.46); 24% | 12.3 / 8.5; -0.91 (-1.36 to -0.46); 27% |
+| PPG alone, 10 people | 10.3 / 7.2; -0.98 (-1.27 to -0.70); 13% | 11.0 / 7.6; -1.20 (-1.60 to -0.84); 17% | 12.0 / 8.1; -1.30 (-1.72 to -0.88); 21% |
+| PPG alone, 25 people | 10.2 / 7.1; -1.11 (-1.39 to -0.83); 11% | 10.9 / 7.6; -1.28 (-1.65 to -0.94); 13% | 11.8 / 8.1; -1.43 (-1.83 to -1.03); 19% |
+| PPG alone, 50 people | 10.1 / 7.1; -1.24 (-1.49 to -1.00); 7% | 10.8 / 7.6; -1.38 (-1.67 to -1.10); 10% | 11.7 / 8.0; -1.59 (-1.94 to -1.23); 15% |
+| PPG alone, 100 people | 10.0 / 7.1; -1.28 (-1.52 to -1.04); 7% | 10.8 / 7.5; -1.43 (-1.73 to -1.14); 10% | 11.7 / 8.1; -1.59 (-1.92 to -1.25); 15% |
+| ECG and PPG, 50 people | 10.2 / 7.1; -1.10 (-1.35 to -0.86); 8% | 11.0 / 7.6; -1.23 (-1.53 to -0.95); 10% | 11.9 / 8.1; -1.39 (-1.73 to -1.04); 16% |
+| no signals, 50 people | 10.3 / 7.3; -0.98 (-1.22 to -0.75); 8% | 11.1 / 7.7; -1.11 (-1.38 to -0.85); 9% | 12.0 / 8.2; -1.25 (-1.57 to -0.93); 15% |
+| ECG and PPG, 50 people, one speed for everybody | 10.4 / 7.3; -0.94 (-1.23 to -0.66); 18% | 11.0 / 7.6; -1.20 (-1.53 to -0.87); 18% | 12.0 / 8.2; -1.23 (-1.63 to -0.83); 23% |
+| ECG and PPG, learned earlier from the 376 people of step E | 10.1 / 7.1; -1.16 (-1.38 to -0.95); 6% | 11.0 / 7.6; -1.23 (-1.51 to -0.95); 11% | 11.9 / 8.1; -1.37 (-1.66 to -1.08); 11% |
+
+What each part adds: SBP error of the first minus the second (95% interval)
+| pair | 30 min apart | 60 min apart | 120 min apart |
+|---|---|---|---|
+| ECG and PPG against no signals | -0.12 (-0.17 to -0.07) | -0.12 (-0.19 to -0.05) | -0.13 (-0.22 to -0.05) |
+| PPG alone against no signals | -0.26 (-0.33 to -0.19) | -0.27 (-0.36 to -0.17) | -0.34 (-0.48 to -0.21) |
+| PPG alone against ECG and PPG | -0.14 (-0.19 to -0.08) | -0.15 (-0.21 to -0.08) | -0.21 (-0.30 to -0.12) |
+| the person's own speed against one speed for all | -0.16 (-0.24 to -0.08) | -0.04 (-0.11 to +0.04) | -0.15 (-0.26 to -0.05) |
+| 50 people of this place against none | -0.61 (-0.82 to -0.41) | -0.67 (-0.93 to -0.40) | -0.76 (-1.07 to -0.44) |
+| numbers of the 376 earlier people against 50 people of the group | -0.06 (-0.12 to +0.00) | +0.01 (-0.05 to +0.07) | +0.02 (-0.09 to +0.13) |
+
+90% interval: share inside, half width, SBP: PPG alone, 50 people: 90% 21, 89% 22, 88% 24; ECG and PPG, 50 people: 90% 22, 89% 22, 88% 24
+
+Does it warn? One reading every 60 min; ranking of the next SBP reading (AUROC, 95% interval over people)
+| next reading | how many | last reading held | ECG and PPG, 50 people | PPG alone, 50 people | PPG alone, 50 people minus held |
+|---|---|---|---|---|---|
+| below 90 mmHg | 848 of 8041 | 0.809 (0.776 to 0.837) | 0.819 (0.788 to 0.846) | 0.823 (0.794 to 0.851) | +0.014 (+0.005 to +0.022) |
+| below 100 mmHg | 2130 of 8041 | 0.818 (0.792 to 0.840) | 0.832 (0.808 to 0.853) | 0.836 (0.812 to 0.857) | +0.019 (+0.011 to +0.026) |
+| above 140 mmHg | 838 of 8041 | 0.898 (0.876 to 0.920) | 0.913 (0.893 to 0.933) | 0.915 (0.895 to 0.934) | +0.016 (+0.009 to +0.022) |
+| above 160 mmHg | 263 of 8041 | 0.952 (0.918 to 0.971) | 0.969 (0.946 to 0.982) | 0.970 (0.949 to 0.982) | +0.018 (+0.009 to +0.032) |
+DONE 640 s

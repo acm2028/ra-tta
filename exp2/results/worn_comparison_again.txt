@@ -1,0 +1,97 @@
+commit 45db8fd; 45_comparison_again.py fa2da8e85a32; exp2method.py f67e9a4c9194
+RULES, written down before the networks were trained (exp2/log.md, commit ace6bf6). Same people, stream, schedule, folds and volunteers as in the first tests, four repeats. The signal is the
+whole network, for the method and for every comparison method. SBP, one value per person.
+1 THE METHOD STAYS if every other kind of method has a higher error on the schedule, interval above 0. If one has not, the method is thought over before anything is locked. One expert
+instead of 120 is not a rival here (decided in intensive care by the people who get worse); it is reported.
+2 THE UPDATE WITHOUT TRUE READINGS is taken only if it lowers the error on the schedule by at least 0.1 mmHg, interval below 0. Otherwise the network stays fixed between cuff readings.
+3 WITHOUT AN OWN READING the answer of week 2 becomes yes if the error of the person's average in daily life is lower than that of the simple guess, interval below 0. The same at rest in
+both study visits, as in main question 3, is reported beside it.
+
+  1 of 20 folds done, 389 s
+  2 of 20 folds done, 391 s
+  3 of 20 folds done, 392 s
+  4 of 20 folds done, 394 s
+  5 of 20 folds done, 745 s
+  6 of 20 folds done, 747 s
+  7 of 20 folds done, 750 s
+  8 of 20 folds done, 759 s
+  9 of 20 folds done, 1112 s
+  10 of 20 folds done, 1113 s
+  11 of 20 folds done, 1116 s
+  12 of 20 folds done, 1126 s
+  13 of 20 folds done, 1484 s
+  14 of 20 folds done, 1486 s
+  15 of 20 folds done, 1492 s
+  16 of 20 folds done, 1496 s
+  17 of 20 folds done, 1854 s
+  18 of 20 folds done, 1856 s
+  19 of 20 folds done, 1860 s
+  20 of 20 folds done, 1864 s
+194 people. Whole network in training people who were left out: explains 11.7% of SBP (9.6% to 13.6%) and 15.7% of DBP; epochs 2 to 6; learning rate 0.0003 in 60% of the folds
+
+1. Other kinds of methods, all with the new signal. SBP, mean error in mmHg; in brackets: minus the method (95% interval)
+| method | schedule | 1 at the start | 3 at the start | no own reading | people more than 2 mmHg worse than with the last reading kept (schedule) | minus the method |
+|---|---|---|---|---|---|---|
+| the method | 9.96 | 11.10 | 10.74 | 12.83 | 5.0% |  |
+| last reading kept | 13.51 (+3.55 (+3.06 to +4.02)) | 13.80 (+2.70 (+2.10 to +3.28)) | 15.01 (+4.26 (+3.48 to +5.04)) | - |  |  |
+| mean of the last three | 12.53 (+2.57 (+2.17 to +2.95)) | 13.80 (+2.70 (+2.10 to +3.28)) | 13.44 (+2.69 (+2.17 to +3.22)) | - | 4.6% | -0.39 points (-4.12 to +3.35) |
+| own average | 12.46 (+2.50 (+2.11 to +2.89)) | 13.80 (+2.70 (+2.10 to +3.28)) | 13.44 (+2.69 (+2.17 to +3.22)) | - | 4.1% | -0.90 points (-4.64 to +2.71) |
+| own average and time of day | 11.03 (+1.07 (+0.81 to +1.33)) | 12.54 (+1.44 (+0.90 to +1.98)) | 11.88 (+1.14 (+0.75 to +1.53)) | - | 7.1% | +2.06 points (-0.77 to +5.15) |
+| simple guess | 13.33 (+3.37 (+2.62 to +4.22)) | 13.33 (+2.23 (+1.59 to +2.90)) | 13.33 (+2.58 (+1.81 to +3.40)) | 13.33 (+0.50 (+0.34 to +0.65)) |  |  |
+| whole network, last offset | 11.57 (+1.61 (+1.29 to +1.93)) | 12.36 (+1.26 (+0.70 to +1.81)) | 13.17 (+2.42 (+1.76 to +3.10)) | - | 6.3% | +1.29 points (-2.06 to +4.77) |
+| own average pulled to the simple guess | 10.67 (+0.71 (+0.54 to +0.89)) | 11.56 (+0.46 (+0.28 to +0.64)) | 11.22 (+0.48 (+0.23 to +0.72)) | 13.33 (+0.50 (+0.34 to +0.65)) | 9.4% | +4.38 points (+1.80 to +7.35) |
+| linear mixed model with the signal | 10.14 (+0.18 (+0.04 to +0.32)) | 11.10 (+0.00 (-0.08 to +0.09)) | 10.68 (-0.06 (-0.24 to +0.13)) | 12.75 (-0.08 (-0.22 to +0.06)) | 8.2% | +3.22 points (+1.16 to +5.67) |
+| last layer fine-tuned on own readings | 10.12 (+0.16 (+0.03 to +0.30)) | 11.10 (+0.01 (-0.09 to +0.11)) | 10.68 (-0.06 (-0.26 to +0.14)) | 12.75 (-0.08 (-0.23 to +0.07)) | 8.6% | +3.61 points (+1.42 to +6.19) |
+| whole network taught by the own readings | 10.11 (+0.15 (+0.01 to +0.29)) | - | 10.69 (-0.05 (-0.24 to +0.14)) | - | 8.5% | +3.48 points (+1.29 to +5.93) |
+| boosting that knows the age of the reading | 10.36 (+0.39 (+0.23 to +0.56)) | 11.61 (+0.51 (+0.25 to +0.77)) | 10.98 (+0.24 (+0.03 to +0.45)) | 12.95 (+0.12 (-0.13 to +0.37)) | 8.1% | +3.09 points (+0.77 to +5.67) |
+
+2. Other versions of the method. SBP, mean error in mmHg; in brackets: minus the method (95% interval)
+| method | schedule | 1 at the start | 3 at the start | no own reading | people more than 2 mmHg worse than with the last reading kept (schedule) | minus the method |
+|---|---|---|---|---|---|---|
+| the method | 9.96 | 11.10 | 10.74 | 12.83 | 5.0% |  |
+| the method with the closed last layer | 10.09 (+0.13 (+0.07 to +0.19)) | 11.23 (+0.13 (+0.05 to +0.22)) | 10.92 (+0.17 (+0.08 to +0.26)) | 13.01 (+0.17 (+0.09 to +0.27)) | 5.4% | +0.39 points (-0.77 to +1.42) |
+| the method without any signal | 10.44 (+0.47 (+0.36 to +0.59)) | 11.53 (+0.43 (+0.25 to +0.61)) | 11.24 (+0.50 (+0.30 to +0.69)) | 13.33 (+0.50 (+0.34 to +0.65)) | 5.5% | +0.52 points (-0.90 to +1.93) |
+| the method with a step counter instead of the pulse | 10.11 (+0.15 (+0.04 to +0.26)) | 11.16 (+0.06 (-0.09 to +0.22)) | 10.85 (+0.11 (-0.07 to +0.28)) | 13.08 (+0.24 (+0.08 to +0.40)) | 6.1% | +1.03 points (-0.77 to +2.96) |
+| the method with a network updated without true readings | 9.99 (+0.03 (-0.00 to +0.06)) | 11.11 (+0.01 (-0.05 to +0.07)) | 10.81 (+0.07 (-0.00 to +0.15)) | 12.86 (+0.03 (-0.04 to +0.09)) | 4.9% | -0.13 points (-0.64 to +0.39) |
+| updated, 1 steps | 9.99 (+0.03 (-0.01 to +0.06)) | 11.10 (+0.01 (-0.05 to +0.06)) | 10.81 (+0.06 (-0.01 to +0.14)) | 12.85 (+0.02 (-0.04 to +0.09)) | 4.9% | -0.13 points (-0.64 to +0.39) |
+| updated, 3 steps | 10.07 (+0.10 (+0.04 to +0.16)) | 11.18 (+0.08 (-0.02 to +0.18)) | 10.92 (+0.18 (+0.05 to +0.30)) | 12.97 (+0.14 (+0.02 to +0.25)) | 4.5% | -0.52 points (-2.06 to +0.64) |
+| updated, 10 steps | 10.21 (+0.25 (+0.17 to +0.33)) | 11.34 (+0.25 (+0.09 to +0.39)) | 11.10 (+0.36 (+0.19 to +0.52)) | 13.20 (+0.37 (+0.20 to +0.54)) | 4.8% | -0.26 points (-1.80 to +0.90) |
+| without personal weights | 9.94 (-0.02 (-0.06 to +0.02)) | 11.07 (-0.03 (-0.07 to +0.00)) | 10.77 (+0.02 (-0.07 to +0.12)) | 12.83 (+0.00 (+0.00 to +0.00)) | 5.4% | +0.39 points (+0.00 to +0.90) |
+| without the 12 keep experts | 9.91 (-0.05 (-0.12 to +0.02)) | 11.13 (+0.03 (-0.04 to +0.10)) | 10.68 (-0.07 (-0.23 to +0.10)) | 12.83 (-0.00 (-0.00 to +0.00)) | 6.3% | +1.29 points (+0.39 to +2.45) |
+| one expert, one trust for everybody | 9.92 (-0.04 (-0.13 to +0.05)) | 11.15 (+0.05 (-0.07 to +0.17)) | 10.72 (-0.03 (-0.20 to +0.16)) | 12.82 (-0.01 (-0.06 to +0.04)) | 6.3% | +1.29 points (+0.13 to +2.71) |
+
+DBP
+| method | schedule | 1 at the start | 3 at the start | no own reading |
+|---|---|---|---|---|
+| the method | 7.28 | 8.15 | 7.78 | 9.12 |
+| the method with the closed last layer | 7.43 (+0.16 (+0.10 to +0.22)) | 8.32 (+0.16 (+0.07 to +0.26)) | 8.04 (+0.26 (+0.18 to +0.34)) | 9.26 (+0.14 (+0.02 to +0.26)) |
+| the method without any signal | 7.83 (+0.55 (+0.44 to +0.66)) | 8.69 (+0.54 (+0.38 to +0.71)) | 8.35 (+0.57 (+0.40 to +0.74)) | 9.83 (+0.70 (+0.50 to +0.91)) |
+| the method with a step counter instead of the pulse | 7.39 (+0.11 (+0.01 to +0.21)) | 8.20 (+0.05 (-0.10 to +0.20)) | 7.92 (+0.14 (-0.02 to +0.30)) | 9.41 (+0.28 (+0.07 to +0.49)) |
+| the method with a network updated without true readings | 7.31 (+0.03 (+0.00 to +0.06)) | 8.20 (+0.05 (-0.00 to +0.11)) | 7.87 (+0.09 (+0.02 to +0.16)) | 9.15 (+0.02 (-0.04 to +0.09)) |
+| last reading kept | 10.19 (+2.92 (+2.56 to +3.26)) | 11.58 (+3.43 (+2.87 to +4.00)) | 11.44 (+3.65 (+3.08 to +4.25)) | - |
+| mean of the last three | 9.75 (+2.48 (+2.15 to +2.80)) | 11.58 (+3.43 (+2.87 to +4.00)) | 10.58 (+2.80 (+2.35 to +3.24)) | - |
+| own average | 9.67 (+2.39 (+2.07 to +2.72)) | 11.58 (+3.43 (+2.87 to +4.00)) | 10.58 (+2.80 (+2.35 to +3.24)) | - |
+| own average and time of day | 8.18 (+0.90 (+0.71 to +1.10)) | 9.46 (+1.31 (+0.93 to +1.68)) | 8.61 (+0.82 (+0.53 to +1.12)) | - |
+| simple guess | 9.75 (+2.48 (+1.98 to +3.01)) | 9.83 (+1.68 (+1.19 to +2.17)) | 9.83 (+2.04 (+1.52 to +2.59)) | 9.83 (+0.70 (+0.50 to +0.91)) |
+
+3. Without an own reading: error of the person's average in mmHg; in brackets: minus the simple guess (95% interval)
+|  | daily life (194 people): SBP | DBP | at rest, both visits (189 people): SBP | DBP |
+|---|---|---|---|---|
+| simple guess | 9.46 | 6.54 | 10.03 | 7.05 |
+| the method | 9.29 (-0.17 (-0.37 to +0.03)) | 6.17 (-0.37 (-0.66 to -0.07)) | 9.94 (-0.09 (-0.20 to +0.02)) | 6.73 (-0.32 (-0.64 to +0.01)) |
+| the method with the closed last layer | 9.37 (-0.08 (-0.25 to +0.08)) | 6.14 (-0.40 (-0.66 to -0.15)) | - | - |
+| the method without any signal | 9.46 (+0.00 (+0.00 to +0.00)) | 6.54 (+0.00 (+0.00 to +0.00)) | - | - |
+| the method with a step counter instead of the pulse | 9.60 (+0.14 (+0.00 to +0.29)) | 6.53 (-0.01 (-0.13 to +0.10)) | - | - |
+
+Chosen on the training people: schedule: gain of the signal 0.96, readings added 0.9, strength of the last layer [100.0, 300.0, 1000.0, 100000.0]; 1 at the start: gain of the signal 0.90, readings added 1.0, strength of the last layer [100.0]; 3 at the start: gain of the signal 1.00, readings added 2.0, strength of the last layer [100.0, 300.0, 1000.0, 3000.0]; no own reading: gain of the signal 0.94, readings added 0.2, strength of the last layer [100.0]
+personal training: schedule: 1e-05, 5 steps (14), 1e-05, 20 steps (3), 3e-05, 5 steps (3); 3 at the start: 1e-05, 5 steps (14), 3e-05, 5 steps (4), 1e-05, 20 steps (2). Update without true readings: 1 steps (19), 3 steps (1)
+spread of the gain between people (SD, mmHg), for the power table: against the best simple rule 1.88, against the last reading kept 3.43, without an own reading against the simple guess in daily life 1.45, at rest 0.81
+
+RULE 1: the method STAYS: every other kind of method has a higher error, interval above 0; nearest: whole network taught by the own readings +0.15 (+0.01 to +0.29)
+RULE 2: the update without true readings is NOT taken: +0.03 (-0.00 to +0.06)
+RULE 3: without an own reading, better than the simple guess in daily life: NO: -0.17 (-0.37 to +0.03); at rest -0.09 (-0.20 to +0.02)
+DONE 1867 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 473929 bytes to __results__.html

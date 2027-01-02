@@ -1,0 +1,98 @@
+commit e48182b; 81_other_volunteers.py 6500518da830; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2net.py 7c16d4c89bb5; exp2raw.py 81416af91af8; exp2lib.py 35a39ce47332
+[  841 s] 2682 patients in intensive care; worn sensor: 197 development people with a stream, 342 judged in daily life, 667 with two visits; 20 other draws of 50 volunteers for every question
+[ 1294 s] question 3 done
+[ 2517 s] question 2 done
+[ 4078 s] question 1 done
+
+QUESTION 1, intensive care, 2632 people judged. SBP, one value per person
+| volunteers | the method | minus 'mean of the last three' (98.333% interval) | minus the last reading kept | more than 2 mmHg worse than with the last reading kept | by chance | all three rules |
+|---|---|---|---|---|---|---|
+| registered | 10.20 | -0.99 (-1.08 to -0.90) | -1.42 (-1.51 to -1.33) | 1.7% | 5.6% | yes |
+| draw 1 | 10.18 | -0.99 (-1.09 to -0.90) | -1.43 (-1.52 to -1.33) | 2.2% | 6.2% | yes |
+| draw 2 | 10.26 | -0.93 (-1.02 to -0.83) | -1.37 (-1.46 to -1.27) | 2.4% | 6.6% | yes |
+| draw 3 | 10.21 | -0.93 (-1.01 to -0.85) | -1.37 (-1.46 to -1.28) | 2.0% | 6.2% | yes |
+| draw 4 | 10.21 | -0.98 (-1.07 to -0.89) | -1.41 (-1.51 to -1.31) | 2.7% | 6.8% | yes |
+| draw 5 | 10.28 | -0.91 (-0.98 to -0.84) | -1.34 (-1.42 to -1.26) | 1.7% | 5.4% | yes |
+| draw 6 | 10.21 | -0.96 (-1.05 to -0.88) | -1.38 (-1.48 to -1.28) | 3.6% | 7.5% | yes |
+| draw 7 | 10.25 | -0.93 (-1.01 to -0.85) | -1.36 (-1.46 to -1.25) | 3.5% | 7.8% | yes |
+| draw 8 | 10.17 | -1.00 (-1.09 to -0.91) | -1.44 (-1.53 to -1.34) | 2.2% | 6.5% | yes |
+| draw 9 | 10.34 | -0.85 (-0.92 to -0.78) | -1.28 (-1.38 to -1.19) | 3.3% | 7.4% | yes |
+| draw 10 | 10.28 | -0.89 (-0.97 to -0.81) | -1.32 (-1.41 to -1.24) | 1.6% | 5.4% | yes |
+| draw 11 | 10.29 | -0.90 (-0.98 to -0.82) | -1.33 (-1.42 to -1.23) | 2.7% | 6.6% | yes |
+| draw 12 | 10.13 | -1.04 (-1.14 to -0.94) | -1.47 (-1.56 to -1.37) | 2.3% | 6.6% | yes |
+| draw 13 | 10.23 | -0.96 (-1.05 to -0.87) | -1.40 (-1.50 to -1.31) | 2.7% | 6.9% | yes |
+| draw 14 | 10.19 | -0.98 (-1.07 to -0.89) | -1.41 (-1.52 to -1.31) | 3.3% | 7.6% | yes |
+| draw 15 | 10.15 | -1.02 (-1.12 to -0.92) | -1.46 (-1.56 to -1.37) | 2.1% | 6.3% | yes |
+| draw 16 | 10.26 | -0.92 (-1.01 to -0.84) | -1.36 (-1.47 to -1.26) | 3.3% | 7.3% | yes |
+| draw 17 | 10.23 | -0.95 (-1.04 to -0.86) | -1.39 (-1.49 to -1.30) | 2.2% | 6.4% | yes |
+| draw 18 | 10.22 | -0.95 (-1.04 to -0.87) | -1.38 (-1.48 to -1.28) | 3.0% | 7.2% | yes |
+| draw 19 | 10.28 | -0.87 (-0.98 to -0.77) | -1.32 (-1.42 to -1.21) | 4.8% | 8.3% | yes |
+| draw 20 | 10.19 | -0.95 (-1.04 to -0.86) | -1.39 (-1.49 to -1.29) | 3.3% | 7.5% | yes |
+    error: registered 10.20; other draws 10.13 to 10.34, middle 10.22 mmHg
+    gain over the best simple rule: registered +0.99; other draws +0.85 to +1.04, middle +0.95 mmHg
+    gain over the last reading kept: registered +1.42; other draws +1.28 to +1.47, middle +1.38 mmHg
+    people more than 2 mmHg worse: registered 1.7; other draws 1.6 to 4.8, middle 2.7%
+    all three rules hold in 20 of 20 other draws
+
+QUESTION 2, worn sensor, 342 people judged. SBP, one value per person
+| volunteers | the method | minus 'own average and time of day' (98.333% interval) | minus the last reading kept | more than 2 mmHg worse than with the last reading kept | by chance | all three rules |
+|---|---|---|---|---|---|---|
+| registered | 10.31 | -0.82 (-1.08 to -0.56) | -3.12 (-3.61 to -2.66) | 4.4% | 11.1% | yes |
+| draw 1 | 10.27 | -0.86 (-1.11 to -0.60) | -3.16 (-3.62 to -2.72) | 4.7% | 11.0% | yes |
+| draw 2 | 10.33 | -0.80 (-1.05 to -0.54) | -3.10 (-3.57 to -2.65) | 4.4% | 10.7% | yes |
+| draw 3 | 10.27 | -0.86 (-1.11 to -0.61) | -3.16 (-3.63 to -2.72) | 5.0% | 11.1% | yes |
+| draw 4 | 10.26 | -0.87 (-1.12 to -0.61) | -3.17 (-3.64 to -2.72) | 5.0% | 11.0% | yes |
+| draw 5 | 10.33 | -0.80 (-1.03 to -0.56) | -3.10 (-3.56 to -2.66) | 2.9% | 10.5% | yes |
+| draw 6 | 10.30 | -0.83 (-1.05 to -0.60) | -3.13 (-3.60 to -2.69) | 4.4% | 10.7% | yes |
+| draw 7 | 10.36 | -0.77 (-1.02 to -0.51) | -3.07 (-3.56 to -2.62) | 4.4% | 11.1% | yes |
+| draw 8 | 10.31 | -0.82 (-1.04 to -0.59) | -3.12 (-3.58 to -2.68) | 4.1% | 10.7% | yes |
+| draw 9 | 10.36 | -0.77 (-1.03 to -0.51) | -3.07 (-3.54 to -2.63) | 4.7% | 10.8% | yes |
+| draw 10 | 10.33 | -0.80 (-1.06 to -0.53) | -3.10 (-3.58 to -2.64) | 5.0% | 11.4% | yes |
+| draw 11 | 10.25 | -0.88 (-1.09 to -0.66) | -3.18 (-3.63 to -2.75) | 2.6% | 10.4% | yes |
+| draw 12 | 10.31 | -0.82 (-1.07 to -0.56) | -3.12 (-3.60 to -2.67) | 4.4% | 11.1% | yes |
+| draw 13 | 10.29 | -0.84 (-1.08 to -0.60) | -3.14 (-3.61 to -2.70) | 4.7% | 11.0% | yes |
+| draw 14 | 10.37 | -0.75 (-1.02 to -0.47) | -3.05 (-3.55 to -2.59) | 4.7% | 11.3% | yes |
+| draw 15 | 10.24 | -0.89 (-1.10 to -0.66) | -3.19 (-3.64 to -2.75) | 2.6% | 10.7% | yes |
+| draw 16 | 10.24 | -0.89 (-1.10 to -0.68) | -3.19 (-3.64 to -2.76) | 2.9% | 10.4% | yes |
+| draw 17 | 10.26 | -0.87 (-1.11 to -0.61) | -3.17 (-3.63 to -2.72) | 4.4% | 11.0% | yes |
+| draw 18 | 10.35 | -0.78 (-1.03 to -0.52) | -3.08 (-3.57 to -2.62) | 4.4% | 11.2% | yes |
+| draw 19 | 10.28 | -0.84 (-1.09 to -0.60) | -3.14 (-3.61 to -2.70) | 4.4% | 10.6% | yes |
+| draw 20 | 10.24 | -0.89 (-1.13 to -0.64) | -3.19 (-3.65 to -2.75) | 4.1% | 10.7% | yes |
+    error: registered 10.31; other draws 10.24 to 10.37, middle 10.29 mmHg
+    gain over the best simple rule: registered +0.82; other draws +0.75 to +0.89, middle +0.83 mmHg
+    gain over the last reading kept: registered +3.12; other draws +3.05 to +3.19, middle +3.13 mmHg
+    people more than 2 mmHg worse: registered 4.4; other draws 2.6 to 5.0, middle 4.4%
+    all three rules hold in 20 of 20 other draws
+
+QUESTION 3, worn sensor without an own reading, 617 people judged. Error of the person's average SBP
+| volunteers | the method | simple guess | difference (98.333% interval) | run 1 alone | run 2 alone | run 3 alone |
+|---|---|---|---|---|---|---|
+| registered | 11.35 | 11.52 | -0.17 (-0.31 to -0.04) | 11.57 (+0.05) | 11.09 (-0.43) | 11.46 (-0.06) |
+| draw 1 | 11.21 | 11.35 | -0.14 (-0.42 to +0.13) | 11.46 (+0.11) | 11.06 (-0.29) | 11.46 (+0.11) |
+| draw 2 | 11.12 | 11.25 | -0.13 (-0.26 to -0.01) | 11.19 (-0.06) | 11.06 (-0.19) | 11.19 (-0.06) |
+| draw 3 | 11.45 | 11.62 | -0.17 (-0.29 to -0.05) | 11.45 (-0.17) | 11.45 (-0.17) | 11.56 (-0.06) |
+| draw 4 | 11.29 | 11.45 | -0.15 (-0.26 to -0.05) | 11.30 (-0.15) | 11.28 (-0.17) | 11.36 (-0.09) |
+| draw 5 | 12.27 | 12.56 | -0.29 (-0.68 to +0.10) | 12.65 (+0.09) | 12.34 (-0.21) | 12.58 (+0.02) |
+| draw 6 | 11.77 | 11.86 | -0.09 (-0.19 to +0.02) | 12.03 (+0.17) | 11.48 (-0.38) | 11.85 (-0.01) |
+| draw 7 | 11.09 | 11.17 | -0.08 (-0.17 to +0.01) | 11.03 (-0.14) | 11.13 (-0.04) | 11.13 (-0.04) |
+| draw 8 | 10.95 | 11.12 | -0.17 (-0.40 to +0.06) | 10.96 (-0.16) | 11.02 (-0.11) | 11.08 (-0.04) |
+| draw 9 | 11.45 | 11.81 | -0.36 (-0.60 to -0.13) | 11.55 (-0.26) | 11.47 (-0.34) | 11.61 (-0.20) |
+| draw 10 | 11.10 | 11.29 | -0.19 (-0.32 to -0.06) | 11.20 (-0.09) | 10.96 (-0.33) | 11.18 (-0.10) |
+| draw 11 | 11.40 | 11.38 | +0.02 (-0.27 to +0.32) | 11.38 (+0.00) | 11.66 (+0.28) | 11.54 (+0.16) |
+| draw 12 | 11.18 | 11.30 | -0.12 (-0.27 to +0.04) | 11.29 (-0.01) | 11.07 (-0.23) | 11.30 (-0.00) |
+| draw 13 | 11.60 | 11.59 | +0.01 (+0.00 to +0.02) | 11.60 (+0.02) | 11.59 (+0.01) | 11.59 (+0.01) |
+| draw 14 | 10.96 | 11.17 | -0.20 (-0.35 to -0.06) | 10.97 (-0.20) | 10.96 (-0.20) | 11.04 (-0.12) |
+| draw 15 | 11.36 | 11.30 | +0.05 (+0.02 to +0.08) | 11.36 (+0.06) | 11.37 (+0.07) | 11.34 (+0.04) |
+| draw 16 | 11.03 | 11.23 | -0.21 (-0.33 to -0.08) | 11.08 (-0.15) | 10.98 (-0.25) | 11.10 (-0.13) |
+| draw 17 | 11.07 | 11.33 | -0.26 (-0.46 to -0.07) | 11.09 (-0.24) | 11.04 (-0.29) | 11.23 (-0.10) |
+| draw 18 | 11.07 | 11.33 | -0.26 (-0.43 to -0.08) | 11.10 (-0.23) | 11.09 (-0.24) | 11.17 (-0.15) |
+| draw 19 | 12.50 | 12.09 | +0.42 (+0.25 to +0.58) | 12.14 (+0.05) | 12.97 (+0.88) | 12.53 (+0.44) |
+| draw 20 | 12.08 | 12.18 | -0.09 (-0.30 to +0.12) | 12.55 (+0.38) | 11.70 (-0.48) | 12.17 (-0.01) |
+    error: registered 11.35; other draws 10.95 to 12.50, middle 11.25 mmHg
+    simple guess: registered 11.52; other draws 11.12 to 12.56, middle 11.34 mmHg
+    gain over the simple guess: registered +0.17; other draws -0.42 to +0.36, middle +0.15 mmHg
+    gain with training run 1 alone: registered -0.05; other draws -0.38 to +0.26, middle +0.07 mmHg
+    gain with training run 2 alone: registered +0.43; other draws -0.88 to +0.48, middle +0.21 mmHg
+    gain with training run 3 alone: registered +0.06; other draws -0.44 to +0.20, middle +0.04 mmHg
+    the rule holds in 9 of 20 other draws; the gain is above 0 in 16, and at least 0.5 mmHg in 0
+[ 4078 s] DONE

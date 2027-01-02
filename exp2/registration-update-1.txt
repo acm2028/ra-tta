@@ -1,0 +1,20 @@
+UPDATE OF THE REGISTRATION osf.io/8yprc
+Copy what stands under each line of dashes into the field of that name.
+
+
+[ Justification ]
+----------------------------------------
+On 1 January 2027 the locked run for question 2 (people with the worn sensor, 24 hours) stopped for a technical reason after 15 seconds, while the measurement table was read. No estimate was made and no error was calculated.
+
+Reason: fewer than 10 of the 17,601 lines of the 348 locked people have no time stamp, and the registered script then reads all times in the wrong form. None of the 200 development people has such a line, so the rehearsal could not show it.
+
+The registration says that a stopped run is started again unchanged. It would stop at the same place. Therefore lines without a time stamp are now taken out of the table before the registered script reads it. The registered scripts themselves are unchanged. None of these lines has a pulse recording.
+
+Checks before any error was calculated: on the development people the rehearsal comes out the same to the last digit. For the 348 locked people every estimate is stored; 342 of them have at least 8 valid readings in daily life and will be judged. Fingerprint (sha256) of all stored estimates: db4202abbdf26fd0b69548022b315d22de31a593810140fdca06a0ada34d2af9
+
+State of the other questions: question 3 was answered on 1 January 2027, before this update. The data for question 1 are still being read. Nothing else in the plan changes.
+
+
+[ Missing data ]   (add this sentence at the end of the text that is already there)
+----------------------------------------
+Lines of the measurement table without a time stamp are taken out before the table is read, because such a reading cannot be placed in the schedule (added on 1 January 2027, see the justification).

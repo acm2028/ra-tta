@@ -1,0 +1,35 @@
+commit 06efc42; 39_no_own_reading.py 62ac70aaa708; exp2method.py e986c1b765e8
+RULES, written down before the run (change 6). No own cuff reading is ever used. Two situations: (A) at rest, as in main question 3: the sitting and lying readings of both study visits,
+people with at least 3; (B) daily life, people with at least 8 readings. Measure: the error of the person's average (average of the estimates against average of the readings), SBP.
+Five folds by person, four times; everything is learned from the other people. The pulse may use only the moments up to now.
+Five ways to add the pulse to the simple guess (questions and clock): the network's value as it is (SBP and DBP) | the pulse rate | both | a level layer: ridge between people on the 384
+frozen features and the pulse rate | the level layer and the network's value.
+The way with the lowest error in (A) is taken if its error is below that of the simple guess, 95% interval below 0, and if in (B) it is not above it. Otherwise the start level stays without
+the pulse, and a person without an own reading gets a range and the request for a reading.
+Five ways are tried on the same people, so the best one looks a little too good. Only the locked people decide.
+
+
+A. at rest, both visits: 194 people, 1396 readings. Mean error in mmHg; in brackets: minus the simple guess (95% interval)
+| | SBP, person's average | DBP, person's average | SBP, single readings | share of the level explained in people left out, SBP / DBP |
+|---|---|---|---|---|
+| one value for everybody | 10.72 (+0.83 (+0.20 to +1.43)) | 7.48 (+0.38 (-0.02 to +0.76)) | 12.04 (+0.62 (+0.10 to +1.11)) |  |
+| simple guess | 9.89 | 7.10 | 11.42 |  |
+| network's value as it is | 9.72 (-0.17 (-0.49 to +0.15)) | 7.17 (+0.07 (+0.00 to +0.14)) | 11.32 (-0.10 (-0.35 to +0.15)) | 5.1% / 0.6% |
+| pulse rate | 9.95 (+0.06 (-0.00 to +0.13)) | 6.94 (-0.16 (-0.46 to +0.14)) | 11.47 (+0.05 (-0.00 to +0.11)) | 0.3% / 7.5% |
+| network's value and pulse rate | 9.73 (-0.15 (-0.51 to +0.20)) | 6.90 (-0.21 (-0.57 to +0.16)) | 11.32 (-0.10 (-0.39 to +0.19)) | 5.9% / 10.8% |
+| level layer | 9.78 (-0.11 (-0.53 to +0.30)) | 6.85 (-0.25 (-0.65 to +0.15)) | 11.38 (-0.04 (-0.37 to +0.29)) | 8.0% / 12.4% |
+| level layer and network's value | 9.79 (-0.10 (-0.54 to +0.32)) | 6.85 (-0.25 (-0.65 to +0.15)) | 11.38 (-0.04 (-0.38 to +0.31)) | 0.1% / 0.0% |
+
+B. daily life: 194 people, 6403 readings. Mean error in mmHg; in brackets: minus the simple guess (95% interval)
+| | SBP, person's average | DBP, person's average | SBP, single readings | share of the level explained in people left out, SBP / DBP |
+|---|---|---|---|---|
+| one value for everybody | 10.21 (+0.78 (+0.20 to +1.34)) | 7.14 (+0.60 (+0.23 to +0.96)) | 15.14 (+1.82 (+1.42 to +2.21)) |  |
+| simple guess | 9.43 | 6.54 | 13.32 |  |
+| network's value as it is | 9.35 (-0.08 (-0.26 to +0.11)) | 6.54 (+0.00 (-0.00 to +0.00)) | 13.30 (-0.02 (-0.14 to +0.11)) | 1.8% / -0.0% |
+| pulse rate | 9.46 (+0.03 (-0.04 to +0.09)) | 6.21 (-0.33 (-0.63 to -0.03)) | 13.33 (+0.00 (-0.04 to +0.05)) | 0.2% / 9.1% |
+| network's value and pulse rate | 9.25 (-0.18 (-0.44 to +0.09)) | 6.15 (-0.38 (-0.71 to -0.07)) | 13.25 (-0.07 (-0.25 to +0.12)) | 2.8% / 9.6% |
+| level layer | 9.26 (-0.17 (-0.63 to +0.30)) | 6.15 (-0.39 (-0.72 to -0.08)) | 13.40 (+0.08 (-0.24 to +0.42)) | 6.4% / 11.7% |
+| level layer and network's value | 9.26 (-0.17 (-0.63 to +0.30)) | 6.15 (-0.39 (-0.72 to -0.08)) | 13.40 (+0.08 (-0.24 to +0.42)) | -0.0% / -0.0% |
+
+RULE: lowest error at rest: 'network's value as it is'. NOT taken: at rest -0.17 (-0.49 to +0.15), daily life -0.08 mmHg against the simple guess
+DONE 37 s

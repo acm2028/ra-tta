@@ -1,0 +1,122 @@
+commit d5b8e19; 82_frozen_numbers.py e4b246675fe5; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2lib.py 35a39ce47332
+fingerprint of intensive care: 94e7d1363ad161152570fc4c628bc985832986169edc97a794874338f626792d
+fingerprint of worn, 24 hours: 7c6e18073f22bfbb4f05c0cca269558aaae3bf04c3f316f1bf760cfe30ba90bc
+fingerprint of worn, two visits: 8085363d26dc235ea895d2de7d628d5e570a208ce5a70b2f075b05b86774686b
+fingerprint of surgery: e3e301ae096fb44c058b29d56567336aff160dfaa0717643a01db73ec3f785eb
+
+The 14 numbers, SBP
+| number | start (266 surgery patients) | intensive care | worn, 24 hours | worn, two visits | surgery |
+|---|---|---|---|---|---|
+| average of b (mmHg) | 118.6 | 119.4 | 0.0 | 0.0 | 116.9 |
+| average of m (mmHg) | 117.9 | 119.1 | 0.0 | 0.0 | 117.5 |
+| sigma_A (mmHg) | 9.9 | 13.8 | 9.1 | 14.5 | 9.9 |
+| sigma_1 (mmHg) | 15.5 | 7.2 | 5.4 | 5.3 | 15.7 |
+| tau_1 (min) | 5.5 | 18.9 | 5.1 | 14.7 | 8.2 |
+| sigma_2 (mmHg) | 10.7 | 13.6 | 10.5 | 3.8 | 9.0 |
+| tau_2 (min) | 58.9 | 412 | 164 | 27.0 | 48.1 |
+| g_A | 0.14 | -0.25 | 0.07 | 0.07 | -0.31 |
+| g_D | 0.38 | 0.21 | 0.18 | 0.01 | 0.36 |
+| sigma_O (mmHg) | 5.1 | 9.2 | 3.3 | 3.5 | 4.0 |
+| sigma_E (mmHg) | 8.6 | 6.9 | 2.9 | 4.0 | 6.8 |
+| tau_E (min) | 59.1 | 57.3 | 191 | 23.1 | 9.9 |
+| sigma_W (mmHg) | 4.4 | 4.4 | 2.9 | 1.1 | 4.3 |
+| sigma_R (mmHg) | 11.2 | 4.4 | 5.8 | 2.8 | 7.1 |
+
+Start weight of the 12 keep experts together, SBP: intensive care 10%; worn, 24 hours 10%; worn, two visits 10%; surgery 10%
+
+Factor of the range, SBP: natural logarithm = number of its class + slope x ln(1 + hours since the last own reading), never below factor 1
+| place | no own reading | 1 | 2 | 3 or 4 | 5 or more | slope |
+|---|---|---|---|---|---|---|
+| intensive care | +0.063 | +0.372 | +0.225 | +0.145 | +0.223 | -0.061 |
+| worn, 24 hours | +0.105 | +0.208 | +0.192 | +0.151 | +0.130 | -0.048 |
+| worn, two visits | +0.116 | +0.221 | +0.165 | +0.141 | -3.000 | -0.016 |
+| surgery | +0.021 | +0.320 | +0.268 | +0.165 | +0.064 | -0.371 |
+
+The 14 numbers, DBP
+| number | start (266 surgery patients) | intensive care | worn, 24 hours | worn, two visits | surgery |
+|---|---|---|---|---|---|
+| average of b (mmHg) | 63.4 | 61.9 | 0.0 | 0.0 | 67.2 |
+| average of m (mmHg) | 64.2 | 68.8 | 0.0 | 0.0 | 63.8 |
+| sigma_A (mmHg) | 6.9 | 10.1 | 7.1 | 8.8 | 7.0 |
+| sigma_1 (mmHg) | 8.0 | 4.0 | 3.3 | 3.2 | 7.5 |
+| tau_1 (min) | 4.4 | 13.2 | 4.4 | 15.3 | 7.0 |
+| sigma_2 (mmHg) | 6.7 | 6.9 | 8.0 | 4.8 | 4.9 |
+| tau_2 (min) | 59.7 | 181 | 101 | 43.7 | 63.1 |
+| g_A | 0.06 | 0.30 | 0.14 | 0.11 | -0.08 |
+| g_D | 0.37 | 0.20 | 0.20 | 0.14 | 0.44 |
+| sigma_O (mmHg) | 3.4 | 5.7 | 2.6 | 2.8 | 3.0 |
+| sigma_E (mmHg) | 5.1 | 4.7 | 2.7 | 3.0 | 4.7 |
+| tau_E (min) | 42.7 | 95.3 | 66.2 | 16.1 | 11.7 |
+| sigma_W (mmHg) | 2.0 | 3.2 | 2.1 | 0.9 | 2.6 |
+| sigma_R (mmHg) | 9.0 | 5.6 | 4.3 | 2.6 | 4.9 |
+
+Start weight of the 12 keep experts together, DBP: intensive care 10%; worn, 24 hours 10%; worn, two visits 10%; surgery 10%
+
+Factor of the range, DBP: natural logarithm = number of its class + slope x ln(1 + hours since the last own reading), never below factor 1
+| place | no own reading | 1 | 2 | 3 or 4 | 5 or more | slope |
+|---|---|---|---|---|---|---|
+| intensive care | +0.051 | +0.168 | +0.051 | +0.179 | +0.078 | +0.005 |
+| worn, 24 hours | +0.119 | -0.061 | +0.021 | +0.039 | +0.015 | +0.042 |
+| worn, two visits | +0.079 | +0.203 | +0.025 | +0.078 | -3.000 | -0.004 |
+| surgery | +0.134 | +0.314 | +0.225 | +0.133 | +0.111 | -0.149 |
+
+worn, 24 hours, start level (simple guess): constant + sum of (answer - average) / spread x weight + time of day
+| term | average of the answer | spread of the answer | SBP | DBP |
+|---|---|---|---|---|
+| constant |  |  | 122.94 | 75.87 |
+| age | 43.99 | 8.83 | +0.36 | -0.27 |
+| woman | 0.50 | 0.50 | -0.81 | -0.89 |
+| body mass index | 30.36 | 7.28 | +0.97 | -0.31 |
+| known high blood pressure | 0.47 | 0.50 | +2.38 | +1.70 |
+| medicine | 0.39 | 0.49 | +1.14 | +0.66 |
+| cos(2 pi h / 24) |  |  | -7.00 | -6.76 |
+| sin(2 pi h / 24) |  |  | -8.51 | -5.83 |
+| cos(4 pi h / 24) |  |  | +0.93 | +0.66 |
+| sin(4 pi h / 24) |  |  | -3.08 | -2.59 |
+| at the study visit |  |  | -1.32 | +2.34 |
+
+worn, 24 hours, the same formula for the network's value: constant + sum of (answer - average) / spread x weight + time of day
+| term | average of the answer | spread of the answer | SBP | DBP |
+|---|---|---|---|---|
+| constant |  |  | -2.84 | -1.98 |
+| age | 43.99 | 8.83 | +0.12 | +0.10 |
+| woman | 0.50 | 0.50 | +0.17 | +0.14 |
+| body mass index | 30.36 | 7.28 | -0.03 | +0.02 |
+| known high blood pressure | 0.47 | 0.50 | +0.19 | +0.12 |
+| medicine | 0.39 | 0.49 | +0.16 | +0.17 |
+| cos(2 pi h / 24) |  |  | -0.97 | -0.79 |
+| sin(2 pi h / 24) |  |  | -0.94 | -0.79 |
+| cos(4 pi h / 24) |  |  | +0.11 | +0.06 |
+| sin(4 pi h / 24) |  |  | -0.41 | -0.35 |
+| at the study visit |  |  | +0.90 | +0.94 |
+
+worn, two visits, start level (simple guess): constant + sum of (answer - average) / spread x weight + time of day
+| term | average of the answer | spread of the answer | SBP | DBP |
+|---|---|---|---|---|
+| constant |  |  | 128.68 | 78.34 |
+| age | 45.34 | 12.25 | +2.66 | +1.53 |
+| woman | 0.48 | 0.50 | -2.93 | -1.17 |
+| body mass index | 29.02 | 5.39 | +4.23 | +2.22 |
+| known high blood pressure | 0.34 | 0.47 | +2.71 | +1.47 |
+| medicine | 0.24 | 0.43 | +1.10 | -0.58 |
+| cos(2 pi h / 24) |  |  | +1.29 | +0.88 |
+| sin(2 pi h / 24) |  |  | +2.38 | +0.95 |
+| cos(4 pi h / 24) |  |  | +2.80 | +2.87 |
+| sin(4 pi h / 24) |  |  | +3.73 | +1.38 |
+| at the study visit |  |  | +0.00 | +0.00 |
+
+worn, two visits, the same formula for the network's value: constant + sum of (answer - average) / spread x weight + time of day
+| term | average of the answer | spread of the answer | SBP | DBP |
+|---|---|---|---|---|
+| constant |  |  | -8.02 | -7.57 |
+| age | 45.34 | 12.25 | +0.81 | +0.64 |
+| woman | 0.48 | 0.50 | -0.40 | -0.28 |
+| body mass index | 29.02 | 5.39 | -0.46 | -0.41 |
+| known high blood pressure | 0.34 | 0.47 | +0.94 | +0.72 |
+| medicine | 0.24 | 0.43 | +0.18 | +0.04 |
+| cos(2 pi h / 24) |  |  | -1.41 | -1.22 |
+| sin(2 pi h / 24) |  |  | +0.85 | +0.33 |
+| cos(4 pi h / 24) |  |  | -0.79 | -0.65 |
+| sin(4 pi h / 24) |  |  | +0.45 | +0.09 |
+| at the study visit |  |  | +0.00 | +0.00 |
+DONE

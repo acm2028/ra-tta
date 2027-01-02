@@ -1,0 +1,78 @@
+commit c62d9b2; 34_parts_and_rivals.py 8f89d8a643cf; exp2method.py ec21e74378eb
+RULES, written down before the run (plan, sections 9 and 12). People, stream, schedule, folds and signal ('new last layer and pulse rate') as in the first test. SBP, one value per person.
+A PARTS. Each part is taken out once and everything else is learned again: signal, questions, time of day, personal weights, the 12 experts that keep the last reading, all experts but
+one, and the number of volunteers (0, 10, 25, 50, 100). A part has shown its use if without it the error is at least 0.1 mmHg higher, interval above 0, in at least one of three cases:
+the schedule, one reading at the start, no own reading. A part that has not is looked at again in intensive care before it may leave, because the method is one for all places.
+B RIVALS. All get the same readings, signals and answers at the same moments and are tuned on the same training people. 'One expert, one trust for everybody' is also a rival (fixed trust
+in each reading). The method stays if every rival has a higher error on the schedule, interval above 0. If one has not, the method is thought over before anything is locked (stop
+rule of week 3).
+
+  1 of 20 folds done, 302 s
+  2 of 20 folds done, 302 s
+  3 of 20 folds done, 306 s
+  4 of 20 folds done, 307 s
+  5 of 20 folds done, 569 s
+  6 of 20 folds done, 573 s
+  7 of 20 folds done, 574 s
+  8 of 20 folds done, 579 s
+  9 of 20 folds done, 836 s
+  10 of 20 folds done, 841 s
+  11 of 20 folds done, 844 s
+  12 of 20 folds done, 846 s
+  13 of 20 folds done, 1106 s
+  14 of 20 folds done, 1108 s
+  15 of 20 folds done, 1112 s
+  16 of 20 folds done, 1114 s
+  17 of 20 folds done, 1379 s
+  18 of 20 folds done, 1380 s
+  19 of 20 folds done, 1382 s
+  20 of 20 folds done, 1384 s
+
+194 people. Mean SBP error in mmHg; in brackets: minus the method (95% interval)
+
+A. Parts
+|  | schedule | 1 at the start | 3 at the start | no own reading | no own reading: person's average |
+|---|---|---|---|---|---|
+| the method | 10.09 | 11.23 | 10.92 | 13.01 | 9.37 |
+| without the signal | 10.44 (+0.34 (+0.24 to +0.44)) | 11.53 (+0.30 (+0.14 to +0.45)) | 11.24 (+0.32 (+0.16 to +0.48)) | 13.33 (+0.32 (+0.18 to +0.45)) | 9.46 |
+| without the questions | 10.11 (+0.02 (-0.04 to +0.07)) | 11.28 (+0.05 (-0.09 to +0.18)) | 11.03 (+0.11 (+0.01 to +0.20)) | 13.57 (+0.56 (+0.22 to +0.89)) | 10.13 |
+| without the time of day | 10.60 (+0.50 (+0.30 to +0.70)) | 11.78 (+0.55 (+0.32 to +0.79)) | 11.38 (+0.46 (+0.22 to +0.69)) | 13.53 (+0.52 (+0.31 to +0.73)) | 9.38 |
+| without personal weights | 10.08 (-0.01 (-0.05 to +0.03)) | 11.20 (-0.03 (-0.08 to +0.00)) | 10.92 (+0.01 (-0.09 to +0.11)) | 13.01 (+0.00 (+0.00 to +0.00)) | 9.37 |
+| without the 12 keep experts | 10.06 (-0.03 (-0.10 to +0.04)) | 11.27 (+0.04 (-0.03 to +0.11)) | 10.85 (-0.06 (-0.25 to +0.12)) | 13.01 (+0.00 (-0.00 to +0.00)) | 9.37 |
+| one expert, one trust for everybody | 10.08 (-0.02 (-0.10 to +0.07)) | 11.31 (+0.08 (-0.03 to +0.20)) | 10.92 (+0.00 (-0.19 to +0.21)) | 13.01 (+0.00 (-0.04 to +0.05)) | 9.39 |
+| 0 volunteers (surgery numbers) | 10.41 (+0.32 (+0.15 to +0.50)) | 11.51 (+0.28 (+0.07 to +0.48)) | 11.00 (+0.08 (-0.07 to +0.23)) | 13.11 (+0.11 (+0.02 to +0.19)) | 9.36 |
+| 10 volunteers | 10.17 (+0.08 (+0.04 to +0.13)) | 11.32 (+0.08 (+0.00 to +0.16)) | 11.05 (+0.13 (+0.06 to +0.20)) | 13.11 (+0.11 (-0.00 to +0.21)) | 9.46 |
+| 25 volunteers | 10.09 (-0.00 (-0.02 to +0.02)) | 11.22 (-0.01 (-0.05 to +0.02)) | 10.93 (+0.01 (-0.02 to +0.04)) | 13.00 (-0.00 (-0.06 to +0.05)) | 9.37 |
+| 100 volunteers | 10.10 (+0.01 (-0.01 to +0.03)) | 11.25 (+0.01 (-0.02 to +0.05)) | 10.92 (+0.01 (-0.02 to +0.03)) | 13.03 (+0.03 (-0.02 to +0.07)) | 9.39 |
+
+B. Rivals
+|  | schedule | 1 at the start | 3 at the start | no own reading | no own reading: person's average |
+|---|---|---|---|---|---|
+| the method | 10.09 | 11.23 | 10.92 | 13.01 | 9.37 |
+| last reading kept | 13.51 (+3.42 (+2.93 to +3.90)) | 13.80 (+2.57 (+1.96 to +3.15)) | 15.01 (+4.09 (+3.31 to +4.87)) | - | - |
+| mean of the last three | 12.53 (+2.44 (+2.04 to +2.82)) | 13.80 (+2.57 (+1.96 to +3.15)) | 13.44 (+2.52 (+2.00 to +3.05)) | - | - |
+| own average | 12.46 (+2.37 (+1.98 to +2.75)) | 13.80 (+2.57 (+1.96 to +3.15)) | 13.44 (+2.52 (+2.00 to +3.05)) | - | - |
+| own average and time of day | 11.03 (+0.94 (+0.69 to +1.19)) | 12.54 (+1.31 (+0.76 to +1.85)) | 11.88 (+0.96 (+0.58 to +1.35)) | - | - |
+| simple guess | 13.33 (+3.24 (+2.49 to +4.08)) | 13.33 (+2.09 (+1.48 to +2.74)) | 13.33 (+2.41 (+1.64 to +3.23)) | 13.33 (+0.32 (+0.18 to +0.45)) | 9.46 |
+| network as it is, last offset | 14.63 (+4.54 (+4.00 to +5.08)) | 15.36 (+4.13 (+3.29 to +5.00)) | 16.01 (+5.09 (+4.22 to +5.96)) | - | - |
+| new layer, last offset | 11.65 (+1.56 (+1.22 to +1.91)) | 12.44 (+1.20 (+0.63 to +1.79)) | 13.48 (+2.57 (+1.89 to +3.25)) | - | - |
+| own average pulled to the simple guess | 10.67 (+0.58 (+0.43 to +0.74)) | 11.56 (+0.32 (+0.17 to +0.47)) | 11.22 (+0.30 (+0.09 to +0.51)) | 13.33 (+0.32 (+0.18 to +0.45)) | 9.46 |
+| the same with the signal (linear mixed model) | 10.30 (+0.21 (+0.07 to +0.35)) | 11.26 (+0.03 (-0.04 to +0.10)) | 10.91 (-0.01 (-0.19 to +0.19)) | 12.93 (-0.07 (-0.21 to +0.06)) | 9.30 |
+| last layer fine-tuned on own readings | 10.28 (+0.19 (+0.05 to +0.33)) | 11.23 (-0.01 (-0.10 to +0.08)) | 10.83 (-0.08 (-0.30 to +0.13)) | 12.92 (-0.09 (-0.23 to +0.05)) | 9.29 |
+| boosting that knows the age of the reading | 10.41 (+0.32 (+0.16 to +0.48)) | 11.74 (+0.50 (+0.22 to +0.78)) | 11.10 (+0.18 (-0.05 to +0.41)) | 13.12 (+0.11 (-0.16 to +0.39)) | 9.45 |
+
+RULE A
+  without the signal: the part has shown its use (schedule, 1 at the start, no own reading)
+  without the questions: the part has shown its use (no own reading)
+  without the time of day: the part has shown its use (schedule, 1 at the start, no own reading)
+  without personal weights: no use of 0.1 mmHg or more shown
+  without the 12 keep experts: no use of 0.1 mmHg or more shown
+  one expert, one trust for everybody: no use of 0.1 mmHg or more shown
+  0 volunteers (surgery numbers): the part has shown its use (schedule, 1 at the start, no own reading)
+  10 volunteers: no use of 0.1 mmHg or more shown
+  25 volunteers: no use of 0.1 mmHg or more shown
+  100 volunteers: no use of 0.1 mmHg or more shown
+RULE B fails: not clearly worse than the method: one expert, one trust for everybody
+
+Settings that the training people chose (median over folds): schedule: pull 1; mixed model gain 1 x slope, pull 1; fine-tuning strength 1000, pull 1; boosting setting [2, 0, 1, 17, 0, 0]; 1 at the start: pull 1; mixed model gain 0.75 x slope, pull 1; fine-tuning strength 100, pull 1; boosting setting [3, 0, 0, 17, 0, 0]; 3 at the start: pull 2; mixed model gain 1 x slope, pull 2; fine-tuning strength 1000, pull 2; boosting setting [4, 0, 0, 16, 0, 0]; no own reading: pull 0.25; mixed model gain 1 x slope, pull 0.25; fine-tuning strength 100, pull 0.5; boosting setting [1, 0, 0, 19, 0, 0]; slope of pressure on the signal 0.99
+DONE 1386 s

@@ -1,0 +1,69 @@
+commit 5c21798; 42_last_rivals_test.py 88a11dd8d41e; exp2method.py f67e9a4c9194
+RULES, written down before the runs of 41 and 42 (plan, section 9). First repeat of the five folds of the first test: same people, stream, schedule and volunteers. SBP, one value per person.
+1 THE METHOD STAYS if each of the two rivals has a higher error on the schedule, interval above 0: (a) the whole network taught by the own cuff readings: trained on the training people, then
+again on the own readings of the person, plus the average rest of these readings; its best of 18 settings is chosen on the training people. (b) The network that is updated without true
+readings, with everything else as in the method; its best of six settings is chosen on the volunteers.
+2 THE WHOLE NETWORK AS A SIGNAL inside the method, in place of the closed last layer. It is taken if it lowers the error on the schedule by at least 0.1 mmHg, interval below 0; then every
+rival gets it too and the comparison is run again. Otherwise the closed last layer stays: it is one formula and needs no training on a graphics card.
+3 HARM is reported for every method: the share of the people whose error is more than 2 mmHg above that of the last reading kept, and for the update without true readings also above that of
+the method with the frozen network, with and without own readings.
+
+  fold 0 done, 355 s
+  fold 3 done, 356 s
+  fold 2 done, 357 s
+  fold 1 done, 357 s
+  fold 4 done, 548 s
+194 people. The signal of the method from the windows and from the development file: largest difference 0.000 mmHg
+| fold | learning rate of A | usual training mode | epochs | share explained, whole network: SBP | DBP | closed last layer: SBP | DBP |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.0003 | no | 6 | 0.116 | 0.163 | 0.091 | 0.119 |
+| 1 | 0.0001 | yes | 9 | 0.125 | 0.156 | 0.092 | 0.111 |
+| 2 | 0.0003 | no | 3 | 0.116 | 0.153 | 0.083 | 0.117 |
+| 3 | 0.0003 | no | 5 | 0.129 | 0.168 | 0.092 | 0.113 |
+| 4 | 0.0003 | no | 3 | 0.101 | 0.146 | 0.076 | 0.110 |
+chosen for the personal training (setting, readings added to the average): schedule: (0.0001, 5 steps, 1), (0.0001, 5 steps, 1), (0.0001, 5 steps, 0.5), (0.0001, 5 steps, 0.5), (0.0001, 5 steps, 0.5); 3 at the start: (0.0001, 5 steps, 2), (0.0001, 5 steps, 2), (0.0001, 5 steps, 1), (0.0001, 5 steps, 2), (0.0001, 5 steps, 2)
+chosen for the update without true readings: 0.001, 1 steps; 0.0003, 1 steps; 0.001, 1 steps; 0.001, 1 steps; 0.001, 1 steps
+
+SBP: mean error in mmHg; in brackets: minus the method (95% interval)
+| method | schedule | 1 at the start | 3 at the start | no own reading |
+|---|---|---|---|---|
+| the method | 10.12 | 11.32 | 10.99 | 13.10 |
+| the method with the whole network as signal | 9.96 (-0.16 (-0.24 to -0.08)) | 11.12 (-0.20 (-0.32 to -0.07)) | 10.74 (-0.25 (-0.37 to -0.12)) | 12.79 (-0.31 (-0.43 to -0.19)) |
+| the method with a network updated without true readings | 10.13 (+0.02 (-0.00 to +0.04)) | 11.34 (+0.03 (-0.01 to +0.06)) | 11.01 (+0.02 (-0.03 to +0.06)) | 13.11 (+0.01 (-0.03 to +0.05)) |
+| whole network taught by the own readings | 10.30 (+0.19 (-0.02 to +0.40)) | - | 10.85 (-0.14 (-0.41 to +0.13)) | - |
+| whole network, own average pulled to the guess | 10.14 (+0.02 (-0.13 to +0.20)) | 11.13 (-0.19 (-0.36 to -0.02)) | 10.73 (-0.26 (-0.50 to -0.01)) | 12.72 (-0.38 (-0.59 to -0.17)) |
+| whole network, last offset | 11.62 (+1.50 (+1.16 to +1.84)) | 12.38 (+1.06 (+0.47 to +1.66)) | 13.11 (+2.12 (+1.44 to +2.80)) | - |
+| own average and time of day | 11.03 (+0.91 (+0.67 to +1.16)) | 12.55 (+1.23 (+0.67 to +1.77)) | 11.88 (+0.89 (+0.50 to +1.27)) | 13.38 (+0.28 (+0.13 to +0.43)) |
+| last reading kept | 13.51 (+3.39 (+2.91 to +3.87)) | 13.80 (+2.48 (+1.86 to +3.07)) | 15.01 (+4.02 (+3.24 to +4.79)) | 13.38 (+0.28 (+0.13 to +0.43)) |
+without own reading the last two lines are the simple guess
+
+DBP
+| method | schedule | 1 at the start | 3 at the start | no own reading |
+|---|---|---|---|---|
+| the method | 7.44 | 8.33 | 8.04 | 9.31 |
+| the method with the whole network as signal | 7.25 (-0.19 (-0.26 to -0.12)) | 8.12 (-0.21 (-0.32 to -0.09)) | 7.74 (-0.31 (-0.40 to -0.22)) | 8.97 (-0.34 (-0.49 to -0.19)) |
+| the method with a network updated without true readings | 7.44 (+0.00 (-0.02 to +0.02)) | 8.34 (+0.01 (-0.02 to +0.04)) | 8.04 (+0.00 (-0.03 to +0.03)) | 9.30 (-0.01 (-0.05 to +0.03)) |
+| last reading kept | 10.19 (+2.75 (+2.41 to +3.09)) | 11.58 (+3.25 (+2.70 to +3.81)) | 11.44 (+3.39 (+2.82 to +3.99)) | 9.84 (+0.53 (+0.34 to +0.72)) |
+
+Error of the person's average without an own reading, SBP: the method 9.43; the method with the whole network as signal 9.19 (-0.24 (-0.41 to -0.08)); the method with a network updated without true readings 9.42 (-0.01 (-0.05 to +0.04)); own average and time of day 9.51 (+0.08 (-0.11 to +0.28))
+
+All settings of the update without true readings, SBP on the schedule and without own reading (minus the method)
+| learning rate, steps | schedule | no own reading | people more than 2 mmHg worse than with the frozen network: schedule | no own reading |
+|---|---|---|---|---|
+| 0.0003, 1 steps | 10.14 (+0.02 (-0.00 to +0.04)) | 13.11 (+0.01 (-0.03 to +0.04)) | 0.0% | 0.0% |
+| 0.0003, 3 steps | 10.18 (+0.06 (+0.03 to +0.10)) | 13.16 (+0.06 (+0.00 to +0.12)) | 0.0% | 0.0% |
+| 0.0003, 10 steps | 10.27 (+0.15 (+0.09 to +0.21)) | 13.26 (+0.16 (+0.07 to +0.26)) | 0.0% | 2.1% |
+| 0.001, 1 steps | 10.13 (+0.02 (-0.00 to +0.04)) | 13.11 (+0.01 (-0.03 to +0.05)) | 0.0% | 0.0% |
+| 0.001, 3 steps | 10.18 (+0.06 (+0.03 to +0.10)) | 13.16 (+0.06 (+0.00 to +0.12)) | 0.0% | 0.0% |
+| 0.001, 10 steps | 10.26 (+0.14 (+0.09 to +0.20)) | 13.26 (+0.16 (+0.06 to +0.26)) | 0.0% | 2.1% |
+
+People whose SBP error on the schedule is more than 2 mmHg above that of the last reading kept: the method 4.6%; the method with the whole network as signal 5.2%; the method with a network updated without true readings 4.6%; whole network taught by the own readings 8.8%; whole network, own average pulled to the guess 6.7%; whole network, last offset 7.7%; own average and time of day 7.2%
+People whose SBP error is more than 2 mmHg above that of the method: the method with a network updated without true readings: schedule 0.0%, 1 at the start 0.0%, 3 at the start 0.0%, no own reading 0.0%; more than 2 mmHg below: schedule 0.0%, 1 at the start 0.0%, 3 at the start 0.0%, no own reading 0.0%
+
+RULE 1: the method must be thought over: whole network taught by the own readings +0.19 (-0.02 to +0.40); the method with a network updated without true readings +0.02 (-0.00 to +0.04)
+RULE 2: the whole network as a signal is TAKEN: -0.16 mmHg (-0.24 to -0.08) on the schedule
+DONE 549 s
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 408356 bytes to __results__.html

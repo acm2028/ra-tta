@@ -1,0 +1,5 @@
+commit deb2071; 67_locked_steps.py 88cfe3b84a07; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2lib.py 35a39ce47332; EXP2_WHO=locked; EXP2_REGISTERED=https://osf.io/8yprc; EXP2_SECOND_YES=2026-12-31 guide (told by the student), 2027-01-01 student
+Aurora-BP, 24 hours, arm position and steps: opened once. Registration: https://osf.io/8yprc. Second yes: 2026-12-31 guide (told by the student), 2027-01-01 student.
+read 20.0 MB in 475 pieces, 0 times asked again; matched 14855 of 16035 readings, pressures the same in both tables
+daily life: arm angle 94%, movement 94%, steps 94% of 11189 readings
+DONE 742 s

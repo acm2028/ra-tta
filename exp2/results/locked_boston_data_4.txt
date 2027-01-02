@@ -1,0 +1,33 @@
+commit c01d9bc; 63_boston_data.py a6110e22fb16; exp2method.py 6e8314fa6b15; exp2final.py 6f92b3dac214; exp2lib.py 35a39ce47332; EXP2_WHO=locked; EXP2_REGISTERED=https://osf.io/8yprc; EXP2_SECOND_YES=2027-01-01 student: yes open the closed data (asked for the yes of student and guide); EXP2_ORDER_SHA=26d33a81eacc1ed001dcc8ae96c770ba36a4969732b8bc7047c669220c2ca5eb; EXP2_PART=4/4
+WHO COUNTS (plan, sections 5 and 6): people of the database who were not used in experiment 1, not from the newborn unit, with one record (the longest of their first four) that holds the PPG in
+pieces of at least 10 minutes, one hour or more in total, and real cuff readings; at least four valid ones, at least 5 minutes apart, in the first 16 hours, at most 40. An ECG is not asked for,
+because the method uses the PPG alone.
+THE DRAW: the numbers of all never-used people are sorted and put into random order by numpy's default_rng(20261230). The first 50 who count teach the place and are never judged.
+
+Boston, never-used people: opened once. Registration: https://osf.io/8yprc. Second yes: 2027-01-01 student: yes open the closed data (asked for the yes of student and guide).
+people with waveforms 10099, never used 8607; sha256 of the drawn order 26d33a81eacc1ed001dcc8ae96c770ba36a4969732b8bc7047c669220c2ca5eb
+  100 people asked for, 29 count, 237 s
+  200 people asked for, 53 count, 424 s
+  300 people asked for, 82 count, 654 s
+  400 people asked for, 123 count, 966 s
+  500 people asked for, 149 count, 1222 s
+  600 people asked for, 174 count, 1409 s
+  700 people asked for, 207 count, 1684 s
+  800 people asked for, 241 count, 1965 s
+  900 people asked for, 267 count, 2181 s
+  1000 people asked for, 293 count, 2385 s
+  1100 people asked for, 330 count, 2688 s
+  1200 people asked for, 357 count, 2923 s
+  1300 people asked for, 388 count, 3171 s
+  1400 people asked for, 411 count, 3352 s
+  1500 people asked for, 437 count, 3557 s
+  1600 people asked for, 463 count, 3785 s
+  1700 people asked for, 492 count, 3979 s
+  1800 people asked for, 519 count, 4155 s
+  1900 people asked for, 542 count, 4339 s
+  2000 people asked for, 570 count, 4539 s
+  2100 people asked for, 600 count, 4737 s
+
+part 4 of 4: 2151 people asked for, 617 count, 16351 readings; left out: {'no hour of PPG together with a cuff': 1501, 'fewer than four cuff readings': 33}
+readings per person, 10/25/50/75/90%: [13.0, 17.0, 27.0, 38.0, 40.0]; readings with a usable pulse just before: 89%; people with an arterial line at three or more readings: 31
+DONE 4871 s
